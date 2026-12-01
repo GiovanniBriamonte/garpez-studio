@@ -1,58 +1,21 @@
 'use client';
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { MouseEvent, ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { createGlitchOverlay } from '../src/transition/glitch-overlay';
 import { createPixelWave } from '../src/transition/pixel-wave';
 import { freezePage } from '../src/transition/freeze';
 import { armTvOn, reveal, setArrival } from '../src/transition/store';
+import { ChannelNav, type NavOptions } from '../src/site/nav';
+import { SoundProvider } from '../src/site/sound';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 
-function osloTime(date: Date) {
-  return new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Oslo',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).format(date);
-}
+/* kept for the old imports (landing, television) */
+export { useChannelNav } from '../src/site/nav';
 
-function OsloClock() {
-  const [time, setTime] = useState<string | null>(null);
-
-  useEffect(() => {
-    let timer = 0;
-    const arm = () => {
-      window.clearTimeout(timer);
-      const now = new Date();
-      setTime(osloTime(now));
-      const wait = (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 50;
-      timer = window.setTimeout(arm, Math.max(wait, 1000));
-    };
-    arm();
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') arm();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, []);
-
-  return (
-    <span className="site-oslo" data-ready={time ? 'true' : 'false'}>
-      OSLO {time ?? '00:00'}
-    </span>
-  );
-}
-
-type NavOptions = { from?: 'dive' };
-const ChannelNav = createContext<(href: string, options?: NavOptions) => void>(() => {});
-
-export function useChannelNav() {
-  return useContext(ChannelNav);
-}
+const ChannelNavProvider = ChannelNav.Provider;
 
 /* plain links (logo, privacy, back from /tv): 'wave' = pixel wave, 'glitch' = static tear */
 const PLAIN_NAV: 'wave' | 'glitch' = 'wave';
@@ -159,42 +122,24 @@ export default function Shell({ children }: { children: ReactNode }) {
     if (pending && pathname === pending.href) open();
   }, [pathname]);
 
-  const follow = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    event.preventDefault();
-    go(href);
-  };
+  const tv = pathname === '/tv' || pathname === '/tv/';
+
+  /* /tv sits under the navbar, full screen, without the footer */
+  useEffect(() => {
+    document.body.classList.toggle('tv-mode', tv);
+  }, [tv]);
 
   return (
-    <ChannelNav.Provider value={go}>
-      <header className="site-header">
-        <a className="site-logo" href="/" onClick={(event) => follow(event, '/')}>
-          <img src="/system/logo.svg" alt="garpez" />
-        </a>
-        <div className="site-actions">
-          <OsloClock />
-          <a className="site-talk" href="mailto:ciao@garpez.studio">
-            Talk
-          </a>
+    <SoundProvider>
+      <ChannelNavProvider value={go}>
+        <div className="site-frame">
+          <Navbar />
+          <main className="site-main">{children}</main>
+          {tv ? null : <Footer />}
         </div>
-      </header>
-      <div className="site-frame">{children}</div>
-      <footer className="site-footer">
-        <span className="site-copy">© 2026 GARPEZ</span>
-        <nav className="site-social" aria-label="Social">
-          <a href="https://google.com" target="_blank" rel="noopener">
-            Insta
-          </a>
-          <a href="https://www.linkedin.com/company/garpezstudio/" target="_blank" rel="noopener">
-            LinkedIn
-          </a>
-        </nav>
-        <a className="site-privacy" href="/privacy" onClick={(event) => follow(event, '/privacy')}>
-          Privacy
-        </a>
-      </footer>
-      <canvas ref={waveCanvasRef} className="pixel-wave" aria-hidden="true" />
-      <canvas ref={canvasRef} className="channel-wipe" aria-hidden="true" />
-    </ChannelNav.Provider>
+        <canvas ref={waveCanvasRef} className="pixel-wave" aria-hidden="true" />
+        <canvas ref={canvasRef} className="channel-wipe" aria-hidden="true" />
+      </ChannelNavProvider>
+    </SoundProvider>
   );
 }

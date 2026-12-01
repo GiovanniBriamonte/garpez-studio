@@ -1,11 +1,9 @@
 'use client';
 
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { mountLandingTv } from '../src/landing/tv-stage';
 import { createAudio } from '../src/audio';
-import { EyesCursor } from '@/src/components/cursors/eyes';
 import { useChannelNav } from './shell';
 
 /* breaks match the wide layout; below 1400px they collapse back into one paragraph */
@@ -27,7 +25,6 @@ export default function Landing() {
   const goRef = useRef(go);
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
-  const [cursorReady, setCursorReady] = useState(false);
 
   useEffect(() => {
     goRef.current = go;
@@ -39,7 +36,6 @@ export default function Landing() {
     /* Next keeps the page alive between visits: start clean every time we come back */
     busy.current = false;
     setLeaving(false);
-    setCursorReady(true);
     stage.removeAttribute('data-eyes-target');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     router.prefetch('/tv');
@@ -105,14 +101,6 @@ export default function Landing() {
           aria-label="Open garpez.tv"
         />
       </div>
-      {cursorReady &&
-        createPortal(
-          <EyesCursor
-            label="Watch some TV"
-            typeface="var(--font-geist-sans), sans-serif"
-          />,
-          document.body,
-        )}
     </>
   );
 }

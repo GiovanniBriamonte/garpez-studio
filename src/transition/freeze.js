@@ -1,11 +1,11 @@
 /*
- * Freezes the page that is leaving: a static copy of header, frame and footer
+ * Freezes the page that is leaving: a static copy of the page frame
  * laid over the viewport, so the next page can load underneath and be
  * revealed cell by cell. Canvases are copied as pixels (WebGL canvases need
  * `preserveDrawingBuffer: true`), videos become a still of their frame.
  */
 
-/* header/footer are styled from body classes (tv-mode…), so pin their look */
+/* parts of the page are styled from body classes (tv-mode…), so pin their look */
 const PIN = [
   'color',
   'background-color',
@@ -61,9 +61,9 @@ function copyPixels(from, to) {
  * @returns {{ el: HTMLElement, clip: (d: string) => void, remove: () => void } | null}
  */
 export function freezePage() {
-  const header = document.querySelector('.site-header');
+  /* the whole page (navbar, content, footer) lives in .site-frame and scrolls
+     with the document: copy it and hold it where the visitor was looking */
   const frame = document.querySelector('.site-frame');
-  const footer = document.querySelector('.site-footer');
   if (!frame) return null;
 
   const ghost = document.createElement('div');
@@ -74,19 +74,15 @@ export function freezePage() {
   ghost.style.backgroundColor = body.backgroundColor;
   ghost.style.backgroundImage = body.backgroundImage;
 
-  for (const part of [frame, header, footer]) {
-    if (!part) continue;
-    const copy = /** @type {HTMLElement} */ (part.cloneNode(true));
-    if (part !== frame) pinStyles(part, copy);
-    copyPixels(part, copy);
-    if (part === frame) {
-      /* keep its box, drop the class so frame animations don't touch the copy */
-      copy.className = 'page-ghost-frame';
-    }
-    /* ids stay: the TV styles hang on them. The copy lives ~1 s and every
-       engine queries its own root, so the duplicates are harmless. */
-    ghost.appendChild(copy);
-  }
+  const copy = /** @type {HTMLElement} */ (frame.cloneNode(true));
+  /* only /tv restyles the page from a body class: pin it there, skip the cost elsewhere */
+  if (document.body.classList.contains('tv-mode')) pinStyles(frame, copy);
+  copyPixels(frame, copy);
+  copy.className = 'page-ghost-frame';
+  copy.style.transform = `translateY(${-window.scrollY}px)`;
+  /* ids stay: the TV styles hang on them. The copy lives ~1 s and every
+     engine queries its own root, so the duplicates are harmless. */
+  ghost.appendChild(copy);
 
   document.body.appendChild(ghost);
   return {

@@ -11,7 +11,8 @@
  * edges, so it costs almost nothing.
  */
 
-export const WAVE_COLOR = '#ce343e';
+/* blu (Figma token): the transition is blue, decided 30/11 */
+export const WAVE_COLOR = '#083bf7';
 
 /* target cell size in CSS px; the grid always fills the width exactly */
 const CELL = 60;
