@@ -12,6 +12,7 @@ import { SoundProvider } from '../src/site/sound';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import TalkButton from '../components/TalkButton';
+import Chat from '../components/Chat';
 
 /* kept for the old imports (landing, television) */
 export { useChannelNav } from '../src/site/nav';
@@ -140,6 +141,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           {tv || home ? null : <Footer />}
         </div>
         <TalkButton className="talk--float" />
+        <Chat />
         <canvas ref={waveCanvasRef} className="pixel-wave" aria-hidden="true" />
         <canvas ref={canvasRef} className="channel-wipe" aria-hidden="true" />
       </ChannelNavProvider>

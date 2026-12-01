@@ -9,6 +9,7 @@ import Shell from './shell';
 import '../styles/tokens.css';
 import '../styles/components.css';
 import '../styles/landing.css';
+import '../styles/chat.css';
 import '../styles/tv.css';
 import '../styles/shell.css';
 

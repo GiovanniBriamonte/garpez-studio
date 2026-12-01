@@ -5,10 +5,12 @@
  * Purple pill, viola circle with the pixel gamepad, LET'S TALK and a blinking
  * cursor. With unread messages the number takes the gamepad's place.
  */
+import { useChat } from '@/src/site/chat-store';
 import { Gamepad } from './icons';
 import { openChat } from './Navbar';
 
-export default function TalkButton({ unread = 0, className }: { unread?: number; className?: string }) {
+export default function TalkButton({ className }: { className?: string }) {
+  const { unread } = useChat();
   return (
     <button
       type="button"

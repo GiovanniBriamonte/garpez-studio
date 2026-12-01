@@ -11,6 +11,7 @@ import type { MouseEvent } from 'react';
 import { usePathname } from 'next/navigation';
 import { useChannelNav } from '@/src/site/nav';
 import { useSound } from '@/src/site/sound';
+import { chat } from '@/src/site/chat-store';
 import { Logo, SoundIcon } from './icons';
 import { SmallButton } from './ui';
 import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL } from '@/src/site/links';
@@ -70,9 +71,9 @@ export function OsloClock({ className }: { className?: string }) {
   );
 }
 
-/* the chat lives in the shell; anything can open it with this event */
+/* the chat lives in the shell; anything can open it */
 export function openChat() {
-  window.dispatchEvent(new CustomEvent('garpez:open-chat'));
+  chat.open();
 }
 
 function useFollow() {
