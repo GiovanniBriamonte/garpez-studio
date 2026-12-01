@@ -16,6 +16,7 @@ import { chat, useChat } from '@/src/site/chat-store';
 import { CODES, foundCount, nextHint, trigger, turnOff, useCheats } from '@/src/site/cheats';
 import { EMAIL } from '@/src/site/links';
 import { Button, Pill, SmallButton, type Tint } from './ui';
+import { toast } from './Toast';
 
 type Who = 'andrea' | 'giovanni' | 'you';
 type Msg = { id: number; who: Who; text: string };
@@ -66,7 +67,7 @@ function smallTalk(text: string): { who: 'andrea' | 'giovanni'; text: string }[]
 }
 
 export default function Chat() {
-  const { open } = useChat();
+  const { open, inbox } = useChat();
   const { found, active } = useCheats();
   const { bip } = useSound();
   const go = useChannelNav();
@@ -90,6 +91,18 @@ export default function Chat() {
   const say = useCallback((...lines: { who: Who; text: string }[]) => {
     setMsgs((m) => [...m, ...lines.map((l) => ({ id: nextId.current++, ...l }))]);
   }, []);
+
+  /* messages posted from the pages (404…), with an optional button */
+  const [action, setAction] = useState<{ label: string; href: string } | null>(null);
+  useEffect(() => {
+    const list = chat.take();
+    if (!list.length) return;
+    greeted.current = true;
+    say(...list.map(({ who, text }) => ({ who, text })));
+    const last = list[list.length - 1];
+    setAction(last.action ?? null);
+    setStep('menu');
+  }, [inbox, say]);
 
   /* the conversation starts the first time the chat opens */
   useEffect(() => {
@@ -248,6 +261,7 @@ export default function Chat() {
       });
       if (!res.ok) throw new Error(String(res.status));
       bip([523, 659, 784], 0.09, 0.08);
+      toast('sent', 'Message sent');
       say({ who: 'andrea', text: `Got it, ${answers.name}! It's in our inbox. Expect a reply within two days.` });
       setStep('sent');
     } catch {
@@ -258,6 +272,7 @@ export default function Chat() {
 
   /* ───────── menu ───────── */
   const choose = (key: string, label: string) => {
+    setAction(null);
     say({ who: 'you', text: label });
     if (key === 'project') {
       say({ who: 'giovanni', text: "Nice. A few quick questions and we're done." });
@@ -287,6 +302,7 @@ export default function Chat() {
     const hit = trigger(text);
     if (hit) {
       bip(hit.on ? [523, 659, 784, 1047] : [784, 523], 0.07, 0.07);
+      toast('cheat', hit.on ? 'Cheat activated' : `Cheat off · ${hit.code}`);
       if (!hit.on) say({ who: 'andrea', text: `Cheat off · ${hit.code}` });
       else if (hit.all) say({ who: 'andrea', text: `${hit.code} unlocked. That's all 5! There's a secret channel on the TV now.` });
       else say({ who: 'andrea', text: `${hit.code} unlocked. ${foundCount()}/${CODES.length}.` });
@@ -358,7 +374,23 @@ export default function Chat() {
   /* ───────── what sits under the last message ───────── */
   let widget: ReactNode = null;
   if (!typing) {
-    if (step === 'menu' || step === 'sent')
+    if (action && step === 'menu')
+      widget = (
+        <div className="chat-scelte">
+          <Button
+            size="sm"
+            color="blu"
+            onClick={() => {
+              setAction(null);
+              chat.close();
+              go(action.href);
+            }}
+          >
+            {action.label}
+          </Button>
+        </div>
+      );
+    else if (step === 'menu' || step === 'sent')
       widget = (
         <div className="chat-scelte">
           {MENU.map((m) => (

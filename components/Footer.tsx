@@ -13,6 +13,7 @@ import { SFX, useSound } from '@/src/site/sound';
 import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL } from '@/src/site/links';
 import { Ladybug } from './icons';
 import { SmallButton } from './ui';
+import { toast } from './Toast';
 import { WORDMARK_LETTERS } from './wordmark';
 
 /* dot grid: 2×2 dots every 24px from (16,16), white at 14%; yellow within 110px */
@@ -137,6 +138,7 @@ function CopyEmail() {
       /* clipboard blocked: the address is on screen anyway */
     }
     bip([...SFX.copy]);
+    toast('email', 'Email copied');
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 2000);

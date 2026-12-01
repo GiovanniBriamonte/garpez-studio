@@ -1,0 +1,22 @@
+/* Product · Figma 190:598 (desktop), 281:3494 (mobile). */
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import { PRODUCTS, productBySlug } from '@/src/site/store';
+import { ProductDetail } from '@/components/Store';
+
+export function generateStaticParams() {
+  return PRODUCTS.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<'/store/[slug]'>): Promise<Metadata> {
+  const { slug } = await params;
+  const p = productBySlug(slug);
+  return { title: p ? `${p.name} · Garpez` : 'Garpez' };
+}
+
+export default async function ProductPage({ params }: PageProps<'/store/[slug]'>) {
+  const { slug } = await params;
+  const p = productBySlug(slug);
+  if (!p) notFound();
+  return <ProductDetail p={p} />;
+}

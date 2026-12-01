@@ -13,6 +13,8 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import TalkButton from '../components/TalkButton';
 import Chat from '../components/Chat';
+import Toaster from '../components/Toast';
+import CartDrawer from '../components/CartDrawer';
 
 /* kept for the old imports (landing, television) */
 export { useChannelNav } from '../src/site/nav';
@@ -142,6 +144,8 @@ export default function Shell({ children }: { children: ReactNode }) {
         </div>
         <TalkButton className="talk--float" />
         <Chat />
+        <CartDrawer />
+        <Toaster />
         <canvas ref={waveCanvasRef} className="pixel-wave" aria-hidden="true" />
         <canvas ref={canvasRef} className="channel-wipe" aria-hidden="true" />
       </ChannelNavProvider>
