@@ -7,6 +7,7 @@
  * Desktop ≥ 1200px; below that (tablet included) the mobile navbar + menu.
  */
 import { useEffect, useRef, useState } from 'react';
+import { CODES, useCheats } from '@/src/site/cheats';
 import type { MouseEvent } from 'react';
 import { usePathname } from 'next/navigation';
 import { useChannelNav } from '@/src/site/nav';
@@ -120,6 +121,7 @@ export default function Navbar({ cartCount = 0 }: { cartCount?: number }) {
           <a className="nav-logo" href="/" aria-label="Garpez, home" onClick={(e) => follow(e, '/')}>
             <Logo />
           </a>
+          <CheatCounter />
           <nav className="nav-voci" aria-label="Pages">
             {PAGES.map((p) => (
               <a
@@ -280,5 +282,15 @@ function MobileMenu({ page, onClose }: { page: PageKey; onClose: () => void }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/* KONAMI mode only (Figma "Navbar cheat counter"): CHEATS n/5 next to the logo */
+function CheatCounter() {
+  const { found } = useCheats();
+  return (
+    <span className="nav-cheats" aria-hidden="true">
+      {`Cheats ${found.length}/${CODES.length}`}
+    </span>
   );
 }

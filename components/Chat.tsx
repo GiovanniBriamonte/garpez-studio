@@ -69,7 +69,7 @@ function smallTalk(text: string): { who: 'andrea' | 'giovanni'; text: string }[]
 export default function Chat() {
   const { open, inbox } = useChat();
   const { found, active } = useCheats();
-  const { bip } = useSound();
+  const { bip, on: soundOn, toggle: toggleSound } = useSound();
   const go = useChannelNav();
 
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -302,10 +302,15 @@ export default function Chat() {
     const hit = trigger(text);
     if (hit) {
       bip(hit.on ? [523, 659, 784, 1047] : [784, 523], 0.07, 0.07);
-      toast('cheat', hit.on ? 'Cheat activated' : `Cheat off · ${hit.code}`);
+      toast('cheat', hit.isNew ? `Cheat found · ${hit.code}` : `Cheat ${hit.on ? 'on' : 'off'} · ${hit.code}`);
       if (!hit.on) say({ who: 'andrea', text: `Cheat off · ${hit.code}` });
       else if (hit.all) say({ who: 'andrea', text: `${hit.code} unlocked. That's all 5! There's a secret channel on the TV now.` });
       else say({ who: 'andrea', text: `${hit.code} unlocked. ${foundCount()}/${CODES.length}.` });
+      return;
+    }
+    if (lower === 'mute') {
+      toggleSound();
+      say({ who: 'andrea', text: soundOn ? 'Sound off.' : 'Sound on.' });
       return;
     }
     if (lower === 'off') {

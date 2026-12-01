@@ -3,8 +3,18 @@
  * Copied 1:1 from the Figma variable collections "Garpez / colori" and
  * "Garpez / misure" (file LY5HIX6lw5Rl9hMA97XbGQ). Same names, "/" becomes "-".
  * The cream variables ("_non usare/…") are retired and are not exported.
+ *
+ * The colour block is re-declared on the parts of the page that keep their normal
+ * colours in the cheat modes NEGATIVE and KONAMI (styles/cheats.css): footer, chat,
+ * toasts, cart, small round buttons, filled pills, price tags…
  */
-:root {
+:root,
+html.fx-negative
+  :is(.foot, .chat-wrap, .menu, .toast-zona, .cart-wrap, .nav-cart, .tag--prezzo, .g-sbtn,
+    .g-btn:not([data-colore='grigio']), .g-pill[data-stile='pieno']:not([data-tint='neutro'])),
+html.fx-konami
+  :is(.chat-wrap, .menu, .toast-zona, .cart-wrap, .tag--prezzo, .g-sbtn, .g-btn[data-colore='giallo'], .home-card,
+    .g-pill[data-stile='pieno']:not([data-tint='neutro'])) {
   /* palette: 9 colours + white */
   --blu: #083bf7;
   --verde: #00f84e;
@@ -69,7 +79,9 @@
   --bianco-14: rgb(255 255 255 / 0.14);
   --bianco-30: rgb(255 255 255 / 0.3);
   --bianco-60: rgb(255 255 255 / 0.6);
+}
 
+:root {
   /* misure */
   --raggio-0: 0px;
   --raggio-2: 2px;

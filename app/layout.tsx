@@ -13,6 +13,7 @@ import '../styles/chat.css';
 import '../styles/pages.css';
 import '../styles/tv.css';
 import '../styles/shell.css';
+import '../styles/cheats.css';
 
 /* Every font is self-hosted: no request to Google at build or run time. */
 

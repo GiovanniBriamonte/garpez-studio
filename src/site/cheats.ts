@@ -4,6 +4,7 @@
  * Cheats (CODICI-ed-easter-egg.md).
  * 5 counted codes: GARPEZ, ARCADE, PIXEL, KONAMI, NEGATIVE ("Cheats n/5").
  * Typing a code again, or its ✕, turns the effect off; "off" turns all off.
+ * Effects last for the visit (sessionStorage); found codes stay (localStorage).
  * Effects are classes on <html> (fx-konami, fx-negative, fx-pixel, fx-arcade),
  * styled in styles/cheats.css. Found codes stay in localStorage.
  */
@@ -35,7 +36,8 @@ function load() {
   loaded = true;
   try {
     const f = JSON.parse(localStorage.getItem(FOUND_KEY) ?? '[]') as string[];
-    const a = JSON.parse(localStorage.getItem(ACTIVE_KEY) ?? '[]') as string[];
+    /* effects last for the visit only (sessionStorage); found codes stay forever */
+    const a = JSON.parse(sessionStorage.getItem(ACTIVE_KEY) ?? '[]') as string[];
     state = {
       found: CODES.filter((c) => f.includes(c)),
       active: TOGGLES.filter((c) => a.includes(c)),
@@ -49,7 +51,7 @@ function load() {
 function save() {
   try {
     localStorage.setItem(FOUND_KEY, JSON.stringify(state.found));
-    localStorage.setItem(ACTIVE_KEY, JSON.stringify(state.active));
+    sessionStorage.setItem(ACTIVE_KEY, JSON.stringify(state.active));
   } catch {
     /* ignore */
   }
@@ -62,6 +64,7 @@ function apply() {
   html.classList.toggle('fx-konami', on.has('KONAMI'));
   html.classList.toggle('fx-negative', on.has('NEGATIVE') && !on.has('KONAMI'));
   html.classList.toggle('fx-pixel', on.has('PIXEL'));
+  html.classList.toggle('has-fx', on.size > 0);
 }
 
 function emit() {
@@ -101,8 +104,13 @@ export function playJingle() {
   void jingle.play().catch(() => {});
 }
 
+export const isFound = (code: Code) => {
+  load();
+  return state.found.includes(code);
+};
+
 /* ARCADE: every pill changes colour at random every 220 ms for 5 s */
-function arcadeBurst() {
+export function arcadeBurst() {
   const html = document.documentElement;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   html.classList.add('fx-arcade');

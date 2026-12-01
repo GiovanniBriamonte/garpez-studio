@@ -14,6 +14,7 @@ import Footer from '../components/Footer';
 import TalkButton from '../components/TalkButton';
 import Chat from '../components/Chat';
 import Toaster from '../components/Toast';
+import Effects from '../components/Effects';
 import CartDrawer from '../components/CartDrawer';
 
 /* kept for the old imports (landing, television) */
@@ -146,6 +147,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         <Chat />
         <CartDrawer />
         <Toaster />
+        <Effects />
         <canvas ref={waveCanvasRef} className="pixel-wave" aria-hidden="true" />
         <canvas ref={canvasRef} className="channel-wipe" aria-hidden="true" />
       </ChannelNavProvider>

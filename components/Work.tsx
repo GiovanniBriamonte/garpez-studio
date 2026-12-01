@@ -60,6 +60,21 @@ function CardMedia({ p, hover }: { p: Project; hover: boolean }) {
   );
 }
 
+/* each discipline in its own span: KONAMI mode colours them one by one */
+function Disciplines({ p }: { p: Project }) {
+  if (p.label) return <span style={{ ['--k' as string]: `var(--${DISCIPLINE_TINT[p.disciplines[0]]})` }}>{p.label}</span>;
+  return (
+    <>
+      {p.disciplines.map((d, i) => (
+        <span key={d}>
+          {i ? ', ' : ''}
+          <span style={{ ['--k' as string]: `var(--${DISCIPLINE_TINT[d]})` }}>{d}</span>
+        </span>
+      ))}
+    </>
+  );
+}
+
 function Card({ p }: { p: Project }) {
   const [hover, setHover] = useState(false);
   return (
@@ -67,7 +82,11 @@ function Card({ p }: { p: Project }) {
       <WaveLink
         href={`/work/${p.slug}`}
         className="work-card-media"
-        style={{ ['--ar' as string]: `626 / ${p.card.h}`, ['--ar-m' as string]: `350 / ${p.mobileH}` }}
+        style={{
+          ['--ar' as string]: `626 / ${p.card.h}`,
+          ['--ar-m' as string]: `350 / ${p.mobileH}`,
+          ['--k' as string]: `var(--${p.arcade})`,
+        }}
         aria-label={`${p.name}, ${labelOf(p)}`}
         onFocus={() => setHover(true)}
         onBlur={() => setHover(false)}
@@ -77,7 +96,10 @@ function Card({ p }: { p: Project }) {
       <p className="work-card-label">
         <span>
           <strong>{p.name}</strong>
-          <span className="work-card-disc">{`  ${labelOf(p)}`}</span>
+          <span className="work-card-disc">
+            {'  '}
+            <Disciplines p={p} />
+          </span>
         </span>
         <span className="work-card-ch">{ch(p.channel)}</span>
       </p>

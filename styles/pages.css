@@ -113,6 +113,7 @@ html.cart-open { overflow: hidden; }
   gap: 8px;
   overflow-x: auto;
   scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--margine);
   scrollbar-width: none;
   margin-inline: calc(-1 * var(--margine));
   padding-inline: var(--margine);
@@ -305,6 +306,7 @@ html.cart-open { overflow: hidden; }
   flex-direction: row;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--margine);
   scrollbar-width: none;
   margin-inline: calc(-1 * var(--margine));
   padding-inline: var(--margine);
@@ -500,7 +502,7 @@ html.cart-open { overflow: hidden; }
 .pd-acc-riga[data-open='true'] .pd-acc-corpo p { padding-bottom: 18px; }
 .pd-altri { margin-top: 72px; }
 .pd-altri h2 { margin: 0; font: 400 14px/1.2 var(--f-pixel); letter-spacing: 0.06em; text-transform: uppercase; }
-.st-grid--row { grid-auto-flow: column; grid-auto-columns: 70%; grid-template-columns: none; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--margine)); padding-inline: var(--margine); scroll-snap-type: x mandatory; }
+.st-grid--row { grid-auto-flow: column; grid-auto-columns: 70%; grid-template-columns: none; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--margine)); padding-inline: var(--margine); scroll-snap-type: x mandatory; scroll-padding-inline: var(--margine); }
 .st-grid--row > * { scroll-snap-align: start; }
 @media (min-width: 768px) {
   .st-grid--row { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; margin-inline: 0; padding-inline: 0; }
