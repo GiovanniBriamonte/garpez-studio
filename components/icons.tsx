@@ -105,3 +105,40 @@ export function Ladybug(props: P) {
     </svg>
   );
 }
+
+/* Let's talk button: gamepad (18×12) */
+export function Gamepad(props: P) {
+  return (
+    <svg width="18" height="12" viewBox="0 0 18 12" {...base} {...props}>
+      <path
+        d="M3 0H15V1.5H3ZM1.5 1.5H16.5V3H1.5ZM0 3H4.5V4.5H0ZM6 3H12V4.5H6ZM13.5 3H18V4.5H13.5ZM0 4.5H3V6H0ZM7.5 4.5H10.5V6H7.5ZM15 4.5H18V6H15ZM0 6H4.5V7.5H0ZM6 6H12V7.5H6ZM13.5 6H18V7.5H13.5ZM0 7.5H18V9H0ZM0 9H6V10.5H0ZM12 9H18V10.5H12ZM0 10.5H4.5V12H0ZM13.5 10.5H18V12H13.5Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+/* playback bar: play (from Figma) and pause (same grid, two bars) */
+export function PlayIcon(props: P) {
+  return (
+    <svg width="8" height="14" viewBox="0 0 8 14" {...base} {...props}>
+      <path d="M0 0H2V14H0V0ZM2 2H4V12H2V2ZM4 4H6V10H4V4ZM6 6H8V8H6V6Z" fill="currentColor" />
+    </svg>
+  );
+}
+export function PauseIcon(props: P) {
+  return (
+    <svg width="8" height="14" viewBox="0 0 8 14" {...base} {...props}>
+      <path d="M0 0H3V14H0V0ZM5 0H8V14H5V0Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+/* the ↗ of the Showreel card */
+export function ArrowNE(props: P) {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" {...base} {...props}>
+      <path d="M4 0H12V2H4V0ZM10 2H12V8H10V2ZM8 2H10V4H8V2ZM6 4H8V6H6V4ZM4 6H6V8H4V6ZM2 8H4V10H2V8ZM0 10H2V12H0V10Z" fill="currentColor" />
+    </svg>
+  );
+}

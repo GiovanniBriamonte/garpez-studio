@@ -766,3 +766,36 @@ body.is-diving .foot {
     font-size: 14px;
   }
 }
+
+/* ───────────── floating Let's talk ───────────── */
+.talk--float {
+  position: fixed;
+  z-index: 60;
+  right: 20px;
+  bottom: 16px;
+}
+@media (min-width: 1200px) {
+  .talk--float {
+    right: var(--margine);
+    bottom: 48px;
+  }
+  /* landing: 48px above the playback strip */
+  html[data-page='home'] .talk--float {
+    bottom: 96px;
+  }
+}
+/* landing on mobile: the button sits in the page, above the TV */
+@media (max-width: 1199px) {
+  html[data-page='home'] .talk--float {
+    display: none;
+  }
+}
+@media (min-width: 1200px) {
+  .talk--inline {
+    display: none;
+  }
+}
+html.menu-open .talk--float,
+body.is-diving .talk--float {
+  display: none;
+}

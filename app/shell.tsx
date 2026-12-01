@@ -11,6 +11,7 @@ import { ChannelNav, type NavOptions } from '../src/site/nav';
 import { SoundProvider } from '../src/site/sound';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import TalkButton from '../components/TalkButton';
 
 /* kept for the old imports (landing, television) */
 export { useChannelNav } from '../src/site/nav';
@@ -123,8 +124,9 @@ export default function Shell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   const tv = pathname === '/tv' || pathname === '/tv/';
+  const home = pathname === '/';
 
-  /* /tv sits under the navbar, full screen, without the footer */
+  /* /tv sits under the navbar, full screen, without the footer (the landing has none either) */
   useEffect(() => {
     document.body.classList.toggle('tv-mode', tv);
   }, [tv]);
@@ -135,8 +137,9 @@ export default function Shell({ children }: { children: ReactNode }) {
         <div className="site-frame">
           <Navbar />
           <main className="site-main">{children}</main>
-          {tv ? null : <Footer />}
+          {tv || home ? null : <Footer />}
         </div>
+        <TalkButton className="talk--float" />
         <canvas ref={waveCanvasRef} className="pixel-wave" aria-hidden="true" />
         <canvas ref={canvasRef} className="channel-wipe" aria-hidden="true" />
       </ChannelNavProvider>

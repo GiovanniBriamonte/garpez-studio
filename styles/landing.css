@@ -1,134 +1,489 @@
-.landing {
-  position: fixed;
-  z-index: 1;
-  top: var(--header-h);
-  right: 0;
-  bottom: var(--footer-h);
-  left: 0;
-  background: #fff;
-  color: #141414;
+/*
+ * Landing · Figma 97:2045 (desktop, 2088×1350) and 116:2136 (mobile, 390×838).
+ * One screen: navbar, hero, the TV standing on the blue playback strip.
+ * Desktop measures are taken from the 1350px frame: the TV is 874/1238 of the
+ * hero's height (70.6%), its bottom sits 31px above the hero's bottom edge.
+ */
+
+.home {
+  --H: max(560px, 100svh - var(--header-h));
+  position: relative;
+  box-sizing: border-box;
+  height: var(--H);
   overflow: hidden;
-}
-
-.landing-statement {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  bottom: 0;
-  left: 0;
   display: flex;
-  align-items: center;
-  width: min(54%, 680px);
-  margin: 0;
-  padding: 0 4vw 0 40px;
-  font-family: var(--font-serif), Georgia, serif;
-  font-weight: 400;
-  font-size: 42px;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  transition: opacity 320ms ease, transform 420ms cubic-bezier(0.5, 0, 0.75, 0), filter 320ms ease;
+  flex-direction: column;
+  padding: 8px 16px 0;
+  color: var(--inchiostro);
 }
 
-.landing-break {
-  display: none;
-}
-
-.landing.is-leaving .landing-statement {
+/* the <video> is only a texture for the 3D screen */
+.home-video {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   opacity: 0;
-  transform: translate3d(-24px, 0, 0);
-  filter: blur(4px);
   pointer-events: none;
 }
 
-.landing-stage {
-  position: absolute;
-  z-index: 1;
-  top: 8%;
-  right: 6vw;
-  width: min(32vw, 440px);
-  height: 78%;
+/* ───────── shared bits ───────── */
+.home-about {
+  margin: 33px 0 0;
+  font-family: var(--f-pixel);
+  font-size: 16px;
+  line-height: 1.18;
+  text-align: center;
+  text-transform: uppercase;
+}
+.home-about a {
+  color: inherit;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .home-about a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
 }
 
-.landing-stage canvas {
+/* unique visits */
+.visits {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  font-family: var(--f-pixel);
+  color: var(--inchiostro);
+}
+.visits-label {
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.visits-num {
+  padding: 2px 7px;
+  border: 1px solid var(--inchiostro);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.12em;
+}
+
+/* ───────── Cookie banner ───────── */
+.cookie {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 24px;
+  border-radius: 8px;
+  background: var(--nero);
+  color: var(--bianco);
+}
+.cookie-title {
+  margin: 0;
+  font-family: var(--f-pixel);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.1;
+}
+.cookie-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.cookie-azioni {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* "No thanks": white with a 1px nero border (instance override in Figma) */
+.g-sbtn.cookie-no {
+  --bg: var(--bianco);
+  box-shadow: inset 0 0 0 1px var(--nero);
+  padding: 11px 16px;
+}
+
+/* ───────── Let's talk (CTA fluttuante) ───────── */
+.talk {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 8px 20px 8px 8px;
+  border: 0;
+  border-radius: var(--tondo);
+  /* Figma: #994DFF on the component (not a palette token) */
+  background: #994dff;
+  color: var(--bianco);
+  cursor: pointer;
+}
+.talk-icona {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--viola);
+}
+.talk-pad {
+  display: block;
+}
+.talk:hover .talk-pad {
+  animation: led-blink 0.5s steps(1) 1;
+}
+.talk-num {
+  font-family: var(--f-pixel);
+  font-size: 18px;
+  line-height: 1;
+}
+.talk-label {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--f-pixel);
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.talk-cursor {
+  margin-left: 2px;
+  font-size: 18px;
+  animation: talk-blink 1s steps(1) infinite;
+}
+@keyframes talk-blink {
+  50% { opacity: 0; }
+}
+.talk:focus-visible {
+  outline: 2px solid var(--blu);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .talk-cursor,
+  .talk:hover .talk-pad { animation: none; }
+}
+
+/* ───────── the TV ───────── */
+.home-tv {
+  position: relative;
+  flex: none;
+  width: min(100%, 560px);
+  aspect-ratio: 359 / 336;
+  margin: 0 auto;
+}
+.home-stage {
+  position: absolute;
+  inset: -5%;
+  z-index: 1;
+  outline: none;
+}
+.home-stage canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
-
-.landing-stage.is-hot {
+.home-stage.is-hot {
   cursor: pointer;
 }
-
-.landing-stage:focus-visible {
-  outline: 1px solid #141414;
-  outline-offset: 6px;
+.home-stage:focus-visible {
+  outline: 2px solid var(--blu);
+  outline-offset: -5%;
 }
-
 /* the dive: the canvas takes the whole window, the camera does the rest */
-.landing-stage.is-diving {
+.home-stage.is-diving {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 5;
-  margin: 0;
+  z-index: 75;
   cursor: default;
-}
-
-.landing-stage.is-diving:focus-visible {
   outline: none;
 }
 
-/* wide desktop: statement and set sit together on the lower half, above the footer */
-@media (min-width: 1400px) {
-  .landing-statement {
-    top: auto;
-    bottom: 38px;
+/* ───────── playback strip (OSD) ───────── */
+.osd {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 56px;
+  padding: 5px 20px;
+  border: 0;
+  background: var(--blu);
+  color: var(--bianco);
+  font-family: var(--f-pixel);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.osd:focus-visible {
+  outline: 2px solid var(--bianco);
+  outline-offset: -6px;
+}
+.osd-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.osd-play svg {
+  display: block;
+  flex: none;
+}
+.osd-tape {
+  display: flex;
+  gap: 4px;
+}
+.osd-tape i {
+  width: 3px;
+  height: 10px;
+  background: var(--bianco);
+  opacity: 0.35;
+}
+.osd-tape i.on {
+  opacity: 1;
+}
+.osd-tape--desk {
+  display: none;
+}
+.osd-ch {
+  white-space: pre;
+}
+.osd-time {
+  letter-spacing: 0.1em;
+}
+
+/* ───────── mobile + tablet (< 1200) ───────── */
+.home-reel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 75px;
+  padding: 12px 24px;
+  border: 1px solid var(--inchiostro);
+  border-radius: var(--quadro);
+  background: var(--bianco);
+  color: var(--inchiostro);
+  text-decoration: none;
+}
+.home-reel-bug {
+  width: 48px;
+  height: 48px;
+}
+.home-reel-label {
+  font-family: var(--f-pixel);
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.home-reel-arrow {
+  display: block;
+}
+.home-deck,
+.home-col,
+.visits--desk,
+.cookie--desk {
+  display: none;
+}
+.home-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: auto 0 14px;
+  padding-top: 16px;
+}
+.visits--mob {
+  margin-bottom: 4px;
+}
+.talk--inline {
+  margin-left: auto;
+}
+.visits--mob .visits-label {
+  display: none;
+}
+.visits--mob .visits-num {
+  padding: 2px 6px;
+  font-size: 11px;
+  line-height: 14px;
+}
+/* cookies inside the screen (Figma: 270 wide, 44/45 from the TV corner) */
+.cookie--tv {
+  position: absolute;
+  z-index: 2;
+  left: 12.26%;
+  top: 13.39%;
+  width: 75.2%;
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .home {
+    padding-inline: var(--margine);
+  }
+}
+
+/* ───────── desktop (≥ 1200) ───────── */
+@media (min-width: 1200px) {
+  .home {
+    --tvh: calc(var(--H) * 0.706);
+    --tvw: calc(var(--tvh) * 933 / 874);
+    --tvtop: calc(var(--H) - 31px - var(--tvh));
     display: block;
-    box-sizing: content-box;
-    width: max-content;
-    max-width: calc(100% - 31vw - 40px);
-    padding: 0 0 0 40px;
-    font-size: clamp(46px, 3.5vw, 64px);
+    padding: 0;
+  }
+  .home-reel--mob,
+  .home-row {
+    display: none;
   }
 
-  .landing-break {
-    display: inline;
+  .home-about {
+    position: absolute;
+    top: 20px;
+    left: var(--margine);
+    margin: 0;
+    font-size: 20px;
+    text-align: left;
+    text-transform: none;
   }
 
-  .landing-stage {
-    top: auto;
-    right: max(16px, 1.05vw);
-    bottom: 4px;
-    width: min(28.54vw, 699px);
-    height: auto;
-    aspect-ratio: 411 / 383;
-  }
-}
-
-@media (max-width: 860px) {
-  .landing-statement {
-    top: 8px;
-    right: 0;
-    bottom: auto;
+  .home-deck {
+    position: absolute;
+    top: 20px;
+    right: var(--margine);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
     align-items: flex-start;
-    width: auto;
-    padding: 8px 20px 0;
-    font-size: 28px;
+    width: 269px;
+    height: 142px;
+    padding: 20px;
+    border: 0;
+    border-radius: var(--contenitore);
+    background: linear-gradient(rgb(0 0 0 / 0.63), rgb(0 0 0 / 0.63)), url('/assets/landing/pitch-deck.jpg') center / cover;
+    color: var(--bianco);
+    text-align: left;
+    line-height: 22px;
+    cursor: pointer;
+  }
+  .home-deck-title {
+    font-family: var(--f-pixel);
+    font-size: 20px;
+    letter-spacing: 0.06em;
+  }
+  .home-deck-sub {
+    font-size: 15px;
+  }
+  .home-deck:focus-visible {
+    outline: 2px solid var(--blu);
+    outline-offset: 3px;
   }
 
-  .landing-stage {
-    top: auto;
+  /* left column: cookie at the TV's top, showreel card 96px from the bottom.
+     When the window is short the two stack upwards instead of overlapping. */
+  .home-col {
+    position: absolute;
+    left: var(--margine);
+    top: calc(var(--tvtop) + 5px);
+    bottom: 96px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .cookie--desk {
+    display: flex;
+    /* 390 in Figma; narrower when the TV is close (never over it) */
+    width: min(390px, 50vw - var(--tvw) / 2 - var(--margine) - 24px);
+    margin-bottom: auto;
+  }
+  .cookie--tv {
+    display: none;
+  }
+  .home-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    flex: none;
+    width: 256px;
+    height: 333px;
+    padding: 18px;
+    border-radius: var(--contenitore);
+    background: var(--grigio-100);
+    color: var(--inchiostro);
+    font-family: var(--f-pixel);
+    font-size: 14px;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color 0.08s steps(2);
+  }
+  .home-card:hover {
+    background: var(--superficie);
+  }
+  .home-card:focus-visible {
+    outline: 2px solid var(--blu);
+    outline-offset: 3px;
+  }
+  .home-card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .home-card-dur {
+    color: var(--grigio-600);
+  }
+  .home-card-bug {
+    width: 141px;
+    height: 141px;
+  }
+
+  .home-tv {
+    position: absolute;
+    left: calc(50% - var(--tvw) / 2);
+    top: var(--tvtop);
+    width: var(--tvw);
+    height: var(--tvh);
+    margin: 0;
+    aspect-ratio: auto;
+  }
+  .visits--desk {
+    display: inline-flex;
+    position: absolute;
     right: 0;
-    bottom: 0;
-    left: 0;
-    width: auto;
-    height: 46%;
+    bottom: calc(100% + 15px);
+    white-space: nowrap;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .landing-statement {
-    transition: none;
+  .osd {
+    justify-content: center;
+    gap: 28px;
+    height: 48px;
+    padding: 0;
+    font-size: 18px;
+  }
+  .osd-play {
+    gap: 10px;
+  }
+  .osd-tape--mob {
+    display: none;
+  }
+  .osd-tape--desk {
+    display: flex;
+    gap: 10px;
+  }
+  .osd-tape i {
+    width: 6px;
+    height: 14px;
+  }
+  .osd-time {
+    letter-spacing: 0.06em;
   }
 }

@@ -8,6 +8,7 @@ import geo from '../src/tv-geometry.json';
 import Shell from './shell';
 import '../styles/tokens.css';
 import '../styles/components.css';
+import '../styles/landing.css';
 import '../styles/tv.css';
 import '../styles/shell.css';
 
