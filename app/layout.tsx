@@ -95,7 +95,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "if(location.pathname==='/tv'||location.pathname==='/tv/')document.body.classList.add('tv-mode')",
+              "if(location.pathname==='/tv'||location.pathname==='/tv/')document.body.classList.add('tv-mode');" +
+              "(function(){var p=location.pathname.replace(/\\/$/,'');" +
+              "if((p==='/info'||p==='/store')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){" +
+              "document.body.setAttribute('data-reveal-boot','');" +
+              "setTimeout(function(){document.body.removeAttribute('data-reveal-boot')},2500)}})()",
           }}
         />
         <Shell>{children}</Shell>

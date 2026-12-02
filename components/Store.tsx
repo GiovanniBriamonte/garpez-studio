@@ -1,7 +1,7 @@
 'use client';
 
 /* Store · Figma 190:437 (grid), 190:598 (product), 281:3316 / 281:3494 (mobile). Everything is sold out. */
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { PRODUCTS, type Category, type Product } from '@/src/site/store';
 import { SFX, useSound } from '@/src/site/sound';
 import { ArrowLarge } from './icons';
@@ -11,9 +11,69 @@ import { toast } from './Toast';
 
 const CATS: Category[] = ['Apparel', 'Objects', 'Nonsense'];
 
+/* per-group hop: gap between pieces, distance. See components/Reveal.tsx. */
+const rise = (step: string, y = '16px'): CSSProperties => ({ '--reveal-step': step, '--reveal-y': y });
+
+/* Soft filter motion. Scale stays tiny and grows downward, so the cards never reach the filters. */
+const POP_OUT = 180;
+const POP_IN = 320;
+const POP_MOVE = 340;
+const STAGGER = 16;
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+function gridCards(grid: HTMLElement) {
+  return [...grid.querySelectorAll<HTMLElement>(':scope > .st-card')];
+}
+
+/* after the pop is cancelled, keep the card painted over the scroll-reveal hide */
+function holdCard(el: HTMLElement) {
+  el.animate([{ opacity: 1, transform: 'translateY(0px)' }], { duration: 1, fill: 'forwards', id: 'reveal-hold' });
+}
+
+function releaseMotion(grid: HTMLElement) {
+  grid.style.height = '';
+  grid.style.overflow = '';
+  grid.style.pointerEvents = '';
+  grid.getAnimations().forEach((a) => a.cancel());
+  gridCards(grid).forEach((el) => {
+    el.getAnimations().forEach((a) => a.cancel());
+    el.style.zIndex = '';
+    el.style.transformOrigin = '';
+    holdCard(el);
+  });
+}
+
+function arm(el: HTMLElement) {
+  el.style.zIndex = '1';
+  el.style.transformOrigin = 'center top';
+}
+
+function popOut(el: HTMLElement, delay: number) {
+  arm(el);
+  return el.animate(
+    [
+      { transform: 'scale(1)', opacity: 1 },
+      { transform: 'scale(0.98)', opacity: 0 },
+    ],
+    { duration: POP_OUT, delay, easing: EASE, fill: 'forwards' },
+  ).finished;
+}
+
+function popIn(el: HTMLElement, delay: number) {
+  arm(el);
+  return el.animate(
+    [
+      { transform: 'scale(0.98)', opacity: 0 },
+      { transform: 'scale(1.015)', opacity: 1, offset: 0.72 },
+      { transform: 'scale(1)', opacity: 1 },
+    ],
+    { duration: POP_IN, delay, easing: EASE, fill: 'both' },
+  );
+}
+
 export function ProductCard({ p }: { p: Product }) {
   return (
-    <WaveLink href={`/store/${p.slug}`} className="st-card">
+    <WaveLink href={`/store/${p.slug}`} className="st-card" data-slug={p.slug}>
       <span className="st-foto">
         <img src={p.icon} alt="" width={p.size[0]} height={p.size[1]} style={{ ['--w' as string]: `${p.size[0]}px` }} />
         <span className="tag tag--sold t-ui">Sold out</span>
@@ -28,24 +88,129 @@ export function ProductCard({ p }: { p: Product }) {
 
 export function StoreGrid() {
   const [cat, setCat] = useState<Category | null>(null);
-  const shown = cat ? PRODUCTS.filter((p) => p.category === cat) : PRODUCTS;
+  const [shown, setShown] = useState<Category | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const run = useRef(0);
+  const incoming = useRef(false);
+  const fromHeight = useRef(0);
+  const fromSlots = useRef(new Map<string, { x: number; y: number }>());
+  const products = shown ? PRODUCTS.filter((p) => p.category === shown) : PRODUCTS;
+
+  useEffect(() => () => {
+    run.current += 1;
+  }, []);
+
+  function select(next: Category | null) {
+    if (next === cat && next === shown) return;
+    setCat(next);
+    const id = ++run.current;
+    const grid = gridRef.current;
+    if (!grid || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (grid) releaseMotion(grid);
+      setShown(next);
+      return;
+    }
+
+    releaseMotion(grid);
+    grid.style.pointerEvents = 'none';
+    const keep = new Set((next ? PRODUCTS.filter((p) => p.category === next) : PRODUCTS).map((p) => p.slug));
+    const origin = grid.getBoundingClientRect();
+    const stay = new Map<string, { x: number; y: number }>();
+    const leavers: HTMLElement[] = [];
+    gridCards(grid).forEach((el) => {
+      const slug = el.dataset.slug || '';
+      const box = el.getBoundingClientRect();
+      if (keep.has(slug)) stay.set(slug, { x: box.left - origin.left, y: box.top - origin.top });
+      else leavers.push(el);
+    });
+    fromSlots.current = stay;
+
+    Promise.all(leavers.map((el, i) => popOut(el, i * 12)))
+      .then(() => {
+        if (run.current !== id) return;
+        fromHeight.current = grid.offsetHeight;
+        incoming.current = true;
+        setShown(next);
+      })
+      .catch(() => {});
+  }
+
+  useLayoutEffect(() => {
+    if (!incoming.current) return;
+    incoming.current = false;
+    const grid = gridRef.current;
+    if (!grid) return;
+    const id = run.current;
+    const from = fromHeight.current;
+    const slots = fromSlots.current;
+    fromHeight.current = 0;
+    fromSlots.current = new Map();
+    const to = grid.offsetHeight;
+    let end = 0;
+
+    if (from > 0 && Math.abs(from - to) > 1) {
+      grid.style.overflow = 'hidden';
+      grid.style.height = `${from}px`;
+    }
+
+    const cards = gridCards(grid);
+    const origin = grid.getBoundingClientRect();
+
+    cards.forEach((el, i) => {
+      const slug = el.dataset.slug || '';
+      const prev = slots.get(slug);
+      if (!prev) {
+        popIn(el, i * STAGGER);
+        end = Math.max(end, i * STAGGER + POP_IN);
+        return;
+      }
+      const box = el.getBoundingClientRect();
+      const dx = prev.x - (box.left - origin.left);
+      const dy = prev.y - (box.top - origin.top);
+      el.style.zIndex = '2';
+      el.style.transformOrigin = 'center top';
+      el.animate(
+        [
+          { transform: `translate(${dx}px, ${dy}px)` },
+          { transform: 'translate(0px, 0px)' },
+        ],
+        { duration: POP_MOVE, easing: EASE, fill: 'both' },
+      );
+      end = Math.max(end, POP_MOVE);
+    });
+
+    const span = Math.max(end, 1);
+    if (from > 0 && Math.abs(from - to) > 1) {
+      grid.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+        duration: span,
+        easing: EASE,
+        fill: 'forwards',
+      });
+    }
+
+    window.setTimeout(() => {
+      if (run.current !== id) return;
+      releaseMotion(grid);
+    }, span + 40);
+  }, [shown]);
+
   return (
     <div className="st">
-      <div className="st-bar">
+      <div className="st-bar" data-reveal="children" style={rise('100ms')}>
         <div className="work-filtri" role="group" aria-label="Filter">
-          <Pill tint="blu" active={!cat} led={false} onClick={() => setCat(null)}>
+          <Pill tint="blu" active={!cat} led={false} onClick={() => select(null)}>
             {`All (${PRODUCTS.length})`}
           </Pill>
           {CATS.map((c) => (
-            <Pill key={c} tint="neutro" active={cat === c} led={false} onClick={() => setCat(cat === c ? null : c)}>
+            <Pill key={c} tint="neutro" active={cat === c} led={false} onClick={() => select(cat === c ? null : c)}>
               {c}
             </Pill>
           ))}
         </div>
         <p className="st-nota">Everything is sold out. Come back later, or bribe us in the chat.</p>
       </div>
-      <div className="st-grid">
-        {shown.map((p) => (
+      <div className="st-grid" ref={gridRef} data-reveal="children" style={rise('80ms', '20px')}>
+        {products.map((p) => (
           <ProductCard key={p.slug} p={p} />
         ))}
       </div>

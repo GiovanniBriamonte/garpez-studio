@@ -98,7 +98,7 @@ function SoundButton({ className }: { className?: string }) {
       data-on={on ? 'true' : 'false'}
       onClick={toggle}
     >
-      <SoundIcon />
+      <SoundIcon on={on} />
     </button>
   );
 }

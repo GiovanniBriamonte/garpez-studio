@@ -252,10 +252,18 @@ html.cart-open { overflow: hidden; }
   .work-card-label .work-card-disc { color: var(--nero); white-space: pre; }
   .work-card-ch { color: var(--grigio-600); }
   .work-card--you .work-card-label { display: none; }
-  .work-you { aspect-ratio: 625 / 505; padding: 40px; border-radius: var(--contenitore); }
+  .work-you {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    aspect-ratio: 625 / 505;
+    padding: 40px;
+    border-radius: var(--contenitore);
+  }
   .work-you-title { display: block; font: 400 72px/1 var(--f-pixel); }
   .work-you-title-m, .work-you-right { display: none; }
-  .work-you-down { display: block; position: absolute; right: 40px; bottom: 40px; width: 135px; height: 201px; }
+  .work-you-down { display: block; position: static; align-self: flex-end; flex: none; width: 135px; height: 201px; margin-top: 32px; }
 }
 @media (max-width: 1199px) {
   .work-list { display: none; }
@@ -409,7 +417,8 @@ html.cart-open { overflow: hidden; }
 .info-who { margin-top: 56px; }
 .info-persone { display: grid; grid-template-columns: 1fr; gap: 40px; margin-top: 24px; }
 .info-persona { margin: 0; display: flex; flex-direction: column; gap: 16px; }
-.info-foto { display: block; aspect-ratio: 350 / 400; border-radius: var(--card); box-shadow: inset 0 0 0 1px var(--nero-08); background-size: cover; }
+.info-foto { display: block; position: relative; overflow: hidden; aspect-ratio: 350 / 400; border-radius: var(--card); box-shadow: inset 0 0 0 1px var(--nero-08); }
+.info-foto img { position: absolute; left: 50%; top: 50%; width: auto; max-width: none; }
 .info-persona figcaption { display: flex; flex-direction: column; gap: 16px; }
 .info-nome { font: 400 40px/1 var(--f-pixel); }
 .info-ruoli { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -465,7 +474,7 @@ html.cart-open { overflow: hidden; }
   .st { padding: 238px var(--margine) 246px; }
   .st-bar { flex-direction: row; justify-content: space-between; align-items: center; }
   .st-nota { font-size: 17px; }
-  .st-grid { gap: 25px; margin-top: 47px; }
+  .st-grid { gap: 120px 25px; margin-top: 47px; }
   .st-card { gap: 20px; }
   .st-foto { transition: background-color 0.08s steps(2); }
   .st-foto img { width: var(--w); }
@@ -584,4 +593,31 @@ html.cart-open { overflow: hidden; }
   .pv-sez { scroll-margin-top: 24px; }
   .pv-sez h2 { font-size: 28px; }
   .pv-sez p { margin-top: 16px; font-size: 22px; }
+}
+
+/* ───────── Reveal on scroll (info, store) ─────────
+   Same stepped hop as the toasts and the work rows. Distance and the gap
+   between pieces live on the group: --reveal-y, --reveal-step.
+   reveal-boot (inline, before paint) holds the pieces back until hydration;
+   reveal-live keeps later ones — and cards swapped in by the store filter —
+   hidden until their turn. */
+@media (prefers-reduced-motion: no-preference) {
+  /* the hop itself is a WAAPI steps() animation, so it never writes attributes React hydrates */
+  body[data-reveal-boot] [data-reveal='self'],
+  body[data-reveal-live] [data-reveal='self'],
+  body[data-reveal-boot] [data-reveal='items'] [data-reveal-item],
+  body[data-reveal-live] [data-reveal='items'] [data-reveal-item],
+  body[data-reveal-boot] [data-reveal='children'] > *,
+  body[data-reveal-live] [data-reveal='children'] > * {
+    opacity: 0;
+    transform: translateY(var(--reveal-y, 16px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-reveal-boot] [data-reveal='self'],
+  body[data-reveal-boot] [data-reveal='items'] [data-reveal-item],
+  body[data-reveal-boot] [data-reveal='children'] > * {
+    opacity: 1;
+    transform: none;
+  }
 }

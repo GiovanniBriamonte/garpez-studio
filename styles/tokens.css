@@ -106,7 +106,7 @@ html.fx-konami
   --f-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --f-ui: var(--font-archivo), 'Archivo', ui-sans-serif, system-ui, sans-serif;
 
-  /* page margins: mobile 20 · tablet 40 · desktop 80 */
+  /* page margins: mobile 20 · tablet 40 · desktop matches the space above the navbar */
   --margine: 20px;
 }
 
@@ -114,7 +114,7 @@ html.fx-konami
   :root { --margine: 40px; }
 }
 @media (min-width: 1200px) {
-  :root { --margine: 80px; }
+  :root { --margine: 28px; }
 }
 
 /* the UI label style shared by pill, buttons and navbar (Archivo 13, upper, +3%) */

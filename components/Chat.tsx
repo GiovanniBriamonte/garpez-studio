@@ -3,18 +3,21 @@
 /*
  * Let's talk · chat (Figma 332:4543, states Inizio / Conversazione / Progetto /
  * Riepilogo; mobile 277:2817). Andrea and Giovanni on the left, the visitor on
- * the right in viola. Their lines are typed one character every 20 ms after a
+ * the right in blue. Their lines are typed one character every 20 ms after a
  * 260 ms pause, one message at a time; the choices appear when they're done.
  * "Start a project" asks one question at a time, shows the recap, sends it to
  * /api/lets-talk.
+ *
+ * The panel grows out of the Let's talk button and shrinks back into it.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { useChannelNav } from '@/src/site/nav';
 import { useSound } from '@/src/site/sound';
 import { chat, useChat } from '@/src/site/chat-store';
 import { CODES, foundCount, nextHint, trigger, turnOff, useCheats } from '@/src/site/cheats';
 import { EMAIL } from '@/src/site/links';
+import { Icon } from './icons';
 import { Button, Pill, SmallButton, type Tint } from './ui';
 import { toast } from './Toast';
 
@@ -49,6 +52,53 @@ const NAME = { andrea: 'Andrea', giovanni: 'Giovanni', you: '' } as const;
 const TONE = { andrea: 560, giovanni: 440 } as const;
 
 const match = (list: string[], text: string) => list.find((o) => o.toLowerCase() === text.trim().toLowerCase());
+
+const GROW_MS = 600;
+const SHRINK_MS = 520;
+const GROW_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const CONTENT_IN_DELAY = 280;
+const CONTENT_OUT_MS = 200;
+
+type Box = Pick<DOMRect, 'top' | 'left' | 'width' | 'height'>;
+
+/* the visible Let's talk button, even while chat-open hides it */
+function talkOrigin(): DOMRect | null {
+  const buttons = document.querySelectorAll<HTMLElement>('.talk');
+  for (const el of buttons) {
+    if (getComputedStyle(el).display === 'none') continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) return rect;
+  }
+  return null;
+}
+
+function pinShell(shell: HTMLElement, rect: Box, radius: string) {
+  shell.classList.add('is-flying');
+  shell.style.top = `${rect.top}px`;
+  shell.style.left = `${rect.left}px`;
+  shell.style.width = `${rect.width}px`;
+  shell.style.height = `${rect.height}px`;
+  shell.style.borderRadius = radius;
+}
+
+function unpinShell(shell: HTMLElement) {
+  shell.classList.remove('is-flying');
+  shell.style.top = '';
+  shell.style.left = '';
+  shell.style.width = '';
+  shell.style.height = '';
+  shell.style.borderRadius = '';
+}
+
+function frame(rect: Box, radius: string): Keyframe {
+  return {
+    top: `${rect.top}px`,
+    left: `${rect.left}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+    borderRadius: radius,
+  };
+}
 
 /* small talk: a few things people actually type */
 function smallTalk(text: string): { who: 'andrea' | 'giovanni'; text: string }[] | null {
@@ -86,7 +136,12 @@ export default function Chat() {
   const inputRef = useRef<HTMLInputElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const flightRef = useRef<Animation | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  /* stays mounted through the close animation */
+  const [present, setPresent] = useState(false);
 
   const say = useCallback((...lines: { who: Who; text: string }[]) => {
     setMsgs((m) => [...m, ...lines.map((l) => ({ id: nextId.current++, ...l }))]);
@@ -178,7 +233,127 @@ export default function Chat() {
     if (el) el.scrollTop = el.scrollHeight;
   }, [msgs.length, shown, step]);
 
-  /* open / close: focus, Esc, return focus */
+  /* open / close: focus, Esc, return focus. The button stays hidden until the shell is gone. */
+  useLayoutEffect(() => {
+    if (open) setPresent(true);
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (!present) {
+      document.documentElement.classList.remove('chat-open');
+      return;
+    }
+    const shell = shellRef.current;
+    const content = panelRef.current;
+    const wrap = wrapRef.current;
+    if (!shell || !content || !wrap) return;
+
+    let cancelled = false;
+    let timer = 0;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const dropFlight = () => {
+      const current = flightRef.current;
+      if (shell.classList.contains('is-flying') && current) {
+        const rect = shell.getBoundingClientRect();
+        const radius = getComputedStyle(shell).borderRadius;
+        current.cancel();
+        flightRef.current = null;
+        pinShell(shell, rect, radius);
+      } else {
+        current?.cancel();
+        flightRef.current = null;
+      }
+    };
+
+    if (open) {
+      const origin = talkOrigin();
+      const to = wrap.getBoundingClientRect();
+      const radius = getComputedStyle(wrap).borderRadius || '12px';
+      const flying = shell.classList.contains('is-flying');
+      document.documentElement.classList.add('chat-open');
+      content.classList.remove('is-out');
+      shell.style.pointerEvents = '';
+      if (reduce || (!origin && !flying)) {
+        dropFlight();
+        unpinShell(shell);
+        content.style.width = '';
+        content.style.height = '';
+        content.classList.add('is-in');
+      } else {
+        const start = flying ? shell.getBoundingClientRect() : origin!;
+        const startRadius = flying ? getComputedStyle(shell).borderRadius : '999px';
+        dropFlight();
+        pinShell(shell, start, startRadius);
+        /* lock the copy to the final box so it doesn't reflow while the shell is small */
+        content.style.width = `${to.width}px`;
+        content.style.height = `${to.height}px`;
+        content.classList.remove('is-in');
+        const anim = shell.animate([frame(start, startRadius), frame(to, radius)], {
+          duration: GROW_MS,
+          easing: GROW_EASE,
+          fill: 'forwards',
+        });
+        flightRef.current = anim;
+        timer = window.setTimeout(() => {
+          if (!cancelled) content.classList.add('is-in');
+        }, CONTENT_IN_DELAY);
+        anim.onfinish = () => {
+          if (cancelled) return;
+          content.style.width = '';
+          content.style.height = '';
+          unpinShell(shell);
+          anim.cancel();
+          if (flightRef.current === anim) flightRef.current = null;
+        };
+      }
+    } else {
+      const done = () => {
+        if (!cancelled) setPresent(false);
+      };
+      const revealed = content.classList.contains('is-in');
+      content.classList.remove('is-in');
+      shell.style.pointerEvents = 'none';
+      if (revealed) content.classList.add('is-out');
+      else content.classList.remove('is-out');
+      if (reduce) {
+        done();
+      } else {
+        timer = window.setTimeout(() => {
+          if (cancelled) return;
+          const origin = talkOrigin();
+          if (!origin) {
+            done();
+            return;
+          }
+          const from = shell.getBoundingClientRect();
+          const fromRadius = getComputedStyle(shell).borderRadius || '12px';
+          dropFlight();
+          pinShell(shell, from, fromRadius);
+          const anim = shell.animate([frame(from, fromRadius), frame(origin, '999px')], {
+            duration: SHRINK_MS,
+            easing: GROW_EASE,
+            fill: 'forwards',
+          });
+          flightRef.current = anim;
+          anim.onfinish = () => {
+            if (!cancelled) done();
+          };
+        }, revealed ? CONTENT_OUT_MS : 0);
+      }
+    }
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      dropFlight();
+    };
+  }, [present, open]);
+
+  useEffect(() => {
+    return () => document.documentElement.classList.remove('chat-open');
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     returnFocus.current = document.activeElement as HTMLElement | null;
@@ -200,10 +375,8 @@ export default function Chat() {
       }
     };
     window.addEventListener('keydown', onKey);
-    document.documentElement.classList.add('chat-open');
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.documentElement.classList.remove('chat-open');
       returnFocus.current?.focus?.();
     };
   }, [open]);
@@ -499,11 +672,15 @@ export default function Chat() {
       );
   }
 
-  if (!open) return null;
+  if (!present) return null;
 
   return (
-    <div className="chat-wrap" role="dialog" aria-modal="true" aria-label="Let's talk">
+    <div className="chat-wrap" ref={wrapRef} role="dialog" aria-modal="true" aria-label="Let's talk">
+      <div className="chat-shell" ref={shellRef}>
       <div className="chat" ref={panelRef}>
+        <button type="button" className="chat-x" onClick={() => chat.close()} aria-label="Close">
+          <Icon name="chiudi" />
+        </button>
         <header className="chat-head">
           <h2 className="chat-title">Let&rsquo;s talk</h2>
           <div className="chat-head-azioni">
@@ -512,10 +689,7 @@ export default function Chat() {
                 {c} ✕
               </Pill>
             ))}
-            <Pill className="chat-cheats">{`Cheats ${found.length}/${CODES.length}`}</Pill>
-            <SmallButton className="chat-close" after="chiudi" onClick={() => chat.close()}>
-              Close
-            </SmallButton>
+            <Pill className="chat-cheats" tint="blu">{`Cheats ${found.length}/${CODES.length}`}</Pill>
           </div>
         </header>
         <hr className="chat-linea" />
@@ -564,11 +738,12 @@ export default function Chat() {
           />
           {/* honeypot: hidden from people, bots fill it */}
           <input className="chat-honey" tabIndex={-1} value={honey} onChange={(e) => setHoney(e.target.value)} aria-hidden="true" autoComplete="off" />
-          <SmallButton className="chat-send" tint="viola" filled type="submit" aria-label="Send" />
+          <SmallButton className="chat-send" tint="blu" filled type="submit" aria-label="Send" />
         </form>
         <p className="chat-nota">
           Or just write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
         </p>
+      </div>
       </div>
     </div>
   );

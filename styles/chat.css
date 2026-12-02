@@ -1,45 +1,110 @@
 /*
- * Let's talk · chat — Figma 332:4543 (480×780) and Let's talk · Mobile 277:2817.
- * Viola theme. Panel #F9F5FF (Figma value, not a palette token).
+ * Let's talk · chat. Desktop panel is a compact blue card (360×600) that grows
+ * out of the Let's talk button. Mobile stays full screen (Figma 277:2817).
+ * Panel #f4f7ff, bubbles #e4ebff — not palette tokens.
  */
+.chat-wrap,
+.chat-shell,
+.chat {
+  box-sizing: border-box;
+}
 .chat-wrap {
   position: fixed;
   z-index: 96;
   right: var(--margine);
   bottom: 48px;
+  width: 360px;
+  height: min(600px, calc(100svh - var(--header-h) - 80px));
+  border-radius: var(--contenitore);
   pointer-events: none;
 }
-.chat {
-  pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 480px;
-  /* 780 in Figma; never under the navbar */
-  height: min(780px, 100svh - var(--header-h) - 64px);
-  padding: 24px 24px 20px;
-  border-radius: var(--contenitore);
-  background: #f9f5ff;
-  color: var(--nero);
-  animation: chat-in 0.16s steps(4) both;
+/* home: the button sits above the playback strip, so the panel shares its corner */
+@media (min-width: 1200px) {
+  html:is([data-page='home'], :has(.home)) .chat-wrap {
+    bottom: calc(48px + var(--margine));
+    height: min(600px, calc(100svh - var(--header-h) - 80px - var(--margine)));
+  }
 }
-@keyframes chat-in {
-  from { opacity: 0; transform: translateY(12px); }
+.chat-shell {
+  pointer-events: auto;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #f4f7ff;
+  color: var(--nero);
+}
+.chat-shell.is-flying {
+  position: fixed;
+  z-index: 96;
 }
 
+/* content arrives after the shell has mostly grown */
+.chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 16px 16px 14px;
+  opacity: 0;
+  transform: scale(0.96);
+  transform-origin: bottom right;
+}
+.chat.is-in {
+  animation: chat-content-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.chat.is-out {
+  animation: chat-content-out 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+}
+@keyframes chat-content-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes chat-content-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(0.96); }
+}
+
+.chat-x {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--quadro);
+  background: transparent;
+  color: var(--blu);
+  cursor: pointer;
+}
+.chat-x:hover {
+  background: var(--blu-chiaro);
+}
+.chat-x:focus-visible {
+  outline: 2px solid var(--blu);
+  outline-offset: 2px;
+}
 .chat-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-right: 26px;
 }
 .chat-title {
   margin: 0;
   font-family: var(--f-pixel);
   font-weight: 400;
-  font-size: 36px;
+  font-size: 28px;
   line-height: 1;
-  color: var(--viola-testo);
+  color: var(--blu);
 }
 .chat-head-azioni {
   display: flex;
@@ -48,17 +113,12 @@
   align-items: center;
   gap: 8px;
 }
-/* Cheats pill and Close: white on the panel (instance overrides) */
-.g-pill.chat-cheats,
-.g-sbtn.chat-close {
-  --bg: var(--bianco);
-}
 .chat-linea {
   flex: none;
   height: 1px;
   margin: 0;
   border: 0;
-  background: var(--nero-15);
+  background: var(--blu-chiaro);
 }
 
 .chat-thread {
@@ -77,7 +137,7 @@
 .chat-thread-inner {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   margin-top: auto;
 }
 
@@ -89,26 +149,26 @@
 .chat-avatar {
   position: relative;
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
   overflow: hidden;
   border-radius: var(--quadro);
-  background: var(--viola);
+  background: var(--blu);
 }
 .chat-avatar img {
   position: absolute;
   image-rendering: pixelated;
 }
-.chat-avatar--giovanni img { left: 7px; top: 5px; width: 28px; height: 37px; }
-.chat-avatar--andrea img { left: 6px; top: 4px; width: 29px; height: 38px; }
+.chat-avatar--giovanni img { left: 5px; top: 4px; width: 22px; height: 29px; }
+.chat-avatar--andrea img { left: 5px; top: 3px; width: 22px; height: 29px; }
 .chat-testo {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 14px 12px;
+  gap: 4px;
+  padding: 8px 12px 10px;
   border-radius: var(--card);
-  background: var(--viola-chiaro);
+  background: #e4ebff;
 }
 .chat-nome,
 .chat-recap-k {
@@ -118,12 +178,12 @@
   line-height: 1.2;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--viola-testo);
+  color: var(--blu);
 }
 .chat-riga {
   margin: 0;
   font-family: var(--f-pixel);
-  font-size: 20px;
+  font-size: 16px;
   line-height: 1.25;
   color: var(--nero);
   overflow-wrap: anywhere;
@@ -134,12 +194,12 @@
 .chat-fumetto {
   max-width: 80%;
   margin: 0;
-  padding: 10px 14px 12px;
+  padding: 8px 12px 10px;
   border-radius: var(--card);
-  background: var(--viola);
+  background: var(--blu);
   color: var(--bianco);
   font-family: var(--f-pixel);
-  font-size: 20px;
+  font-size: 16px;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -149,15 +209,15 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding-left: 54px;
+  padding-left: 44px;
 }
 .chat-rientro {
-  padding-left: 54px;
+  padding-left: 44px;
 }
 .chat-recap {
   display: flex;
   flex-direction: column;
-  padding: 8px 16px 16px;
+  padding: 8px 14px 14px;
   border-radius: var(--card);
   background: var(--bianco);
 }
@@ -165,11 +225,11 @@
   display: flex;
   gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--viola-chiaro);
+  border-bottom: 1px solid var(--blu-chiaro);
 }
 .chat-recap-k {
   flex: none;
-  width: 80px;
+  width: 72px;
   padding-top: 3px;
 }
 .chat-recap-v {
@@ -190,15 +250,15 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 8px 8px 16px;
+  padding: 6px 6px 6px 12px;
   border-radius: 8px;
   background: var(--bianco);
 }
 .chat-prompt {
   font-family: var(--f-pixel);
-  font-size: 20px;
+  font-size: 16px;
   line-height: 1.1;
-  color: var(--viola-testo);
+  color: var(--blu);
 }
 .chat-input {
   flex: 1;
@@ -234,23 +294,24 @@
   color: var(--grigio-600);
 }
 .chat-nota a {
-  color: inherit;
+  color: var(--blu);
 }
 
-html.chat-open .talk--float {
-  display: none;
+/* keep the button's box so the close animation can measure it */
+html.chat-open .talk {
+  visibility: hidden;
 }
 
-/* phones: full screen, smaller type (Figma mobile) */
+/* phones: full screen, the shell still grows from the button */
 @media (max-width: 767px) {
   .chat-wrap {
     inset: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
   }
   .chat {
-    width: 100%;
-    height: 100%;
     padding: 24px 20px 20px;
-    border-radius: 0;
   }
   .chat-title {
     font-size: 28px;
@@ -268,5 +329,11 @@ html.chat-open .talk--float {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chat { animation: none; }
+  .chat,
+  .chat.is-in,
+  .chat.is-out {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
 }

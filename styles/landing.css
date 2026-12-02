@@ -2,7 +2,8 @@
  * Landing · Figma 97:2045 (desktop, 2088×1350) and 116:2136 (mobile, 390×838).
  * One screen: navbar, hero, the TV standing on the blue playback strip.
  * Desktop measures are taken from the 1350px frame: the TV is 874/1238 of the
- * hero's height (70.6%), its bottom sits 31px above the hero's bottom edge.
+ * hero's height (70.6%) and stands on the playback strip, which is fixed to
+ * the bottom edge.
  */
 
 .home {
@@ -382,13 +383,14 @@
     outline-offset: 3px;
   }
 
-  /* left column: cookie at the TV's top, showreel card 96px from the bottom.
+  /* left column: cookie at the TV's top. The showreel card sits above the
+     playback strip by the same gap as the navbar has from the top of the window.
      When the window is short the two stack upwards instead of overlapping. */
   .home-col {
     position: absolute;
     left: var(--margine);
     top: calc(var(--tvtop) + 5px);
-    bottom: 96px;
+    bottom: calc(48px + var(--margine));
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -463,6 +465,10 @@
   }
 
   .osd {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
     justify-content: center;
     gap: 28px;
     height: 48px;

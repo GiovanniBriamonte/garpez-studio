@@ -51,13 +51,14 @@ export function ArrowSmall(props: P) {
   );
 }
 
-export function SoundIcon(props: P) {
+const SOUND_OFF =
+  'M13 22h-2v-2H9v-2H7v-2H3V8h4V6h2V4h2V2h2v20Zm4.001-6.776h-2v-2H17v-2h-1.999v-2h2v2H19v2h-1.999v2Zm3.999 0h-2v-2h2v2Zm0-4h-2v-2h2v2Z';
+const SOUND_ON = 'M13 22h-2v-2H9v-2H7v-2H3V8h4V6h2V4h2V2h2v20ZM16 9h2v6h-2V9ZM20 6h2v12h-2V6Z';
+
+export function SoundIcon({ on = false, ...props }: { on?: boolean } & P) {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" {...base} {...props}>
-      <path
-        d="M1 7H5V13H1V7ZM5 5H7V15H5V5ZM7 3H9V17H7V3ZM11 7H13V9H11V7ZM13 9H15V11H13V9ZM11 11H13V13H11V11ZM15 4H17V6H15V4ZM17 6H19V14H17V6ZM15 14H17V16H15V14Z"
-        fill="currentColor"
-      />
+    <svg width="24" height="24" viewBox="0 0 24 24" {...base} {...props}>
+      <path d={on ? SOUND_ON : SOUND_OFF} fill="currentColor" />
     </svg>
   );
 }
