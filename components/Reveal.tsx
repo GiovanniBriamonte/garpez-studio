@@ -63,6 +63,15 @@ export default function Reveal() {
           continue;
         }
         const mobile = innerWidth < 768;
+        if (el.parentElement?.dataset.revealMotion === 'glide') {
+          const glide = el.animate([
+            { transform: `translateY(${mobile ? 6 : 10}px)` },
+            { transform: 'translateY(0)' },
+          ], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+          runs.add(glide);
+          glide.onfinish = () => runs.delete(glide);
+          continue;
+        }
         const index = counts.get(el.parentElement) ?? 0;
         counts.set(el.parentElement, index + 1);
         const run = el.animate([
