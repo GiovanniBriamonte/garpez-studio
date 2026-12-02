@@ -54,7 +54,7 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
 
       <h1 className="pj-title">{p.title}</h1>
 
-      <ProjectHero src={p.heroVideo} channel={ch(p.channel)} name={p.name} />
+      <ProjectHero src={p.heroVideo} />
 
       <div className="pj-info">
         <div className="pj-testo">
@@ -122,6 +122,8 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
               <span className="pj-more-media">
                 {m.cardVideo ? (
                   <video className="card-video" src={m.cardVideo} muted loop playsInline autoPlay preload="metadata" aria-hidden="true" />
+                ) : m.cardImage ? (
+                  <img className="card-still" src={m.cardImage} alt="" />
                 ) : (
                   <span className="pj-more-img">
                     <span className="ph-label">

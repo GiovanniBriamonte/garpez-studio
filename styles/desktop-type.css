@@ -36,7 +36,6 @@
   .cart-totale { font-size: 15px; }
   .cart-checkout { font-size: 13px; }
   .cart-nota { font-size: 10px; }
-  .card-osd { font-size: 12px; }
   .work-card-label--you .work-card-disc { font-size: 12px; }
   .work-you-title-m { font-size: 38px; }
   .work-row-num { font-size: 26px; }
@@ -47,7 +46,6 @@
   .work-you-title { font-size: 70px; }
   .pj-title { font-size: 94px; }
   .pj-hero-ph { font-size: 12px; }
-  .pj-osd { font-size: 14px; }
   .pj-k { font-size: 18px; }
   .pj-testo p { font-size: 18px; }
   .pj-servizi ul { font-size: 15px; }
@@ -72,7 +70,7 @@
   .pd-soldout { font-size: 13px; }
   .pd-restock { font-size: 12px; }
   .pd-acc-corpo p { font-size: 13px; }
-  .pd-titolo h1 { font-size: 94px; }
+  .pd-titolo h1 { font-size: 64px; }
   .tag.pd-prezzo { font-size: 28px; }
   .pd-desc { font-size: 20px; }
   .pd-acc-riga button { font-size: 20px; }
@@ -98,7 +96,7 @@
   .foot-col .foot-kicker { font-size: 10px; }
   .fx-pill { font-size: 11px; }
   html.fx-konami .nav-cheats { font-size: 12px; }
-  html.fx-konami :is(.g-pill, .nav-voce, .nav-box, .t-ui, .tag, .card-osd, .fx-pill) { font-size: 12px; }
+  html.fx-konami :is(.g-pill, .nav-voce, .nav-box, .t-ui, .tag, .fx-pill) { font-size: 12px; }
   html.fx-konami :is(.work-card-label, .work-card-label strong, .pj-servizi ul, .pj-dati dd, .pj-more-cap, .st-nota, .foot-col a, .foot-col p) { font-size: 18px; }
   html.fx-konami .card-ph .ph-label { font-size: 18px; }
 }

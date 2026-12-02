@@ -216,7 +216,7 @@ html.fx-konami .nav-onair { --kb: var(--verde); }
 html.fx-konami .nav-cart { background: transparent; color: var(--giallo); }
 
 /* UI labels: Geist Pixel 14, +8% */
-html.fx-konami :is(.g-pill, .nav-voce, .nav-box, .t-ui, .tag, .card-osd, .fx-pill) {
+html.fx-konami :is(.g-pill, .nav-voce, .nav-box, .t-ui, .tag, .fx-pill) {
   font-size: 14px;
   line-height: 1.2;
   letter-spacing: 0.08em;

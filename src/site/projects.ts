@@ -1,7 +1,8 @@
 /*
  * Projects (Work grid, list and project pages). Order and channels from Figma.
  * TODO(Gyo): texts and gallery stills are placeholders until the content is ready.
- * Project videos live in /public/projects/ and fill `cardVideo` and `heroVideo`.
+ * Work-card previews live in /public/projects/preview/ (`cardVideo` or `cardImage`).
+ * Full project films live in /public/projects/ and fill `heroVideo`.
  */
 import type { Tint } from '@/components/ui';
 
@@ -33,8 +34,9 @@ export type Project = {
   services: { group: string; items: string[] }[];
   year?: string;
   link?: string;
-  /* optional media (when missing, the Figma placeholders show) */
+  /* work-card preview (when both are missing, the Figma placeholder shows) */
   cardVideo?: string;
+  cardImage?: string;
   heroVideo?: string;
   /* 6 frames for the list view */
   frames?: string[];
@@ -60,7 +62,7 @@ export const PROJECTS: Project[] = [
     about: PLACEHOLDER_ABOUT,
     whatWeDid: PLACEHOLDER_WHAT,
     services: [SERVICES_BRAND, SERVICES_WEB],
-    cardVideo: '/projects/marivo.mp4',
+    cardImage: '/projects/preview/marivo-prev.png',
     heroVideo: '/projects/marivo.mp4',
   },
   {
@@ -75,7 +77,7 @@ export const PROJECTS: Project[] = [
     about: PLACEHOLDER_ABOUT,
     whatWeDid: PLACEHOLDER_WHAT,
     services: [SERVICES_BRAND, SERVICES_WEB],
-    cardVideo: '/projects/aptide.mp4',
+    cardVideo: '/projects/preview/aptide-prev.mp4',
     heroVideo: '/projects/aptide.mp4',
   },
   {
@@ -90,7 +92,7 @@ export const PROJECTS: Project[] = [
     about: PLACEHOLDER_ABOUT,
     whatWeDid: PLACEHOLDER_WHAT,
     services: [SERVICES_BRAND, SERVICES_WEB],
-    cardVideo: '/projects/lagrassa.mp4',
+    cardVideo: '/projects/preview/lagrassa-loop.mp4',
     heroVideo: '/projects/lagrassa.mp4',
   },
   {
@@ -105,6 +107,7 @@ export const PROJECTS: Project[] = [
     about: PLACEHOLDER_ABOUT,
     whatWeDid: PLACEHOLDER_WHAT,
     services: [SERVICES_WEB, { group: 'Motion', items: ['Animation'] }],
+    cardVideo: '/projects/preview/rarearth-prev.mp4',
   },
   {
     slug: 'vegman',
@@ -119,6 +122,7 @@ export const PROJECTS: Project[] = [
     about: PLACEHOLDER_ABOUT,
     whatWeDid: PLACEHOLDER_WHAT,
     services: [SERVICES_BRAND],
+    cardImage: '/projects/preview/vegman-prev.png',
   },
 ];
 

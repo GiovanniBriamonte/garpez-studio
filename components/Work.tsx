@@ -7,21 +7,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { DISCIPLINE_TINT, PROJECTS, ch, labelOf, type Discipline, type Project } from '@/src/site/projects';
 import { openChat } from './Navbar';
-import { PlayIcon } from './icons';
 import { Pill } from './ui';
 import WaveLink from './WaveLink';
 
 const FILTERS: Discipline[] = ['Brand identity', 'Website', 'Motion', 'UI/UX'];
 
-function timecode(s: number) {
-  const t = Math.max(0, Math.floor(s || 0));
-  return `${Math.floor(t / 3600)}:${String(Math.floor((t % 3600) / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
-}
-
-/* the media of a card: the project's video when there is one, the Figma placeholder otherwise */
-function CardMedia({ p, hover }: { p: Project; hover: boolean }) {
+/* the media of a card: preview video, preview still, or the Figma placeholder */
+function CardMedia({ p }: { p: Project }) {
   const video = useRef<HTMLVideoElement>(null);
-  const [t, setT] = useState({ time: 0, progress: 0 });
   useEffect(() => {
     const v = video.current;
     if (!v) return;
@@ -31,32 +24,20 @@ function CardMedia({ p, hover }: { p: Project; hover: boolean }) {
       else v.pause();
     }, { threshold: [0, 0.5] });
     io.observe(v);
-    const sync = () => setT({ time: v.currentTime, progress: v.duration ? v.currentTime / v.duration : 0 });
-    v.addEventListener('timeupdate', sync);
-    return () => {
-      io.disconnect();
-      v.removeEventListener('timeupdate', sync);
-    };
+    return () => io.disconnect();
   }, []);
+  if (p.cardVideo) {
+    return <video ref={video} className="card-video" src={p.cardVideo} muted loop playsInline preload="metadata" aria-hidden="true" />;
+  }
+  if (p.cardImage) return <img className="card-still" src={p.cardImage} alt="" />;
   return (
-    <>
-      {p.cardVideo ? (
-        <video ref={video} className="card-video" src={p.cardVideo} muted loop playsInline preload="metadata" aria-hidden="true" />
-      ) : (
-        <span className="card-ph" style={{ aspectRatio: `${p.card.media[0]} / ${p.card.media[1]}` }}>
-          <span className="ph-label">
-            {p.name}
-            <br />
-            immagine / video
-          </span>
-        </span>
-      )}
-      <span className="card-osd" data-on={hover ? 'true' : 'false'} aria-hidden="true">
-        <PlayIcon />
-        {`PLAY  ${timecode(t.time)}`}
+    <span className="card-ph" style={{ aspectRatio: `${p.card.media[0]} / ${p.card.media[1]}` }}>
+      <span className="ph-label">
+        {p.name}
+        <br />
+        immagine / video
       </span>
-      <span className="card-tape" data-on={hover ? 'true' : 'false'} style={{ width: `${Math.max(t.progress, 0.3) * 100}%` }} aria-hidden="true" />
-    </>
+    </span>
   );
 }
 
@@ -75,10 +56,9 @@ function Disciplines({ p }: { p: Project }) {
   );
 }
 
-function Card({ p }: { p: Project }) {
-  const [hover, setHover] = useState(false);
+function Card({ p, lead = false }: { p: Project; lead?: boolean }) {
   return (
-    <article className="work-card" onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}>
+    <article className={lead ? 'work-card work-card--lead' : 'work-card'} data-media={p.cardVideo ? 'video' : 'image'}>
       <WaveLink
         href={`/work/${p.slug}`}
         className="work-card-media"
@@ -88,10 +68,8 @@ function Card({ p }: { p: Project }) {
           ['--k' as string]: `var(--${p.arcade})`,
         }}
         aria-label={`${p.name}, ${labelOf(p)}`}
-        onFocus={() => setHover(true)}
-        onBlur={() => setHover(false)}
       >
-        <CardMedia p={p} hover={hover} />
+        <CardMedia p={p} />
       </WaveLink>
       <p className="work-card-label">
         <span>
@@ -163,16 +141,18 @@ function ListRow({ p, index }: { p: Project; index: number }) {
           <path d="M0 8H24V12H0V8ZM16 0H20V4H16V0ZM20 4H24V8H20V4ZM24 8H28V12H24V8ZM20 12H24V16H20V12ZM16 16H20V20H16V16Z" fill="currentColor" />
         </svg>
       </WaveLink>
-      <div className="work-row-strip" aria-hidden="true">
-        <div className="work-row-strip-in">
-          {SCREENS.map((h, i) => (
-            <figure className="work-row-shot" key={i}>
-              <figcaption className="t-ui">{String(i + 1).padStart(2, '0')}</figcaption>
-              {p.frames?.[i] ? <img src={p.frames[i]} alt="" style={{ height: h }} /> : <span style={{ height: h }} />}
-            </figure>
-          ))}
+      {p.frames?.length ? (
+        <div className="work-row-strip" aria-hidden="true">
+          <div className="work-row-strip-in">
+            {SCREENS.map((h, i) => (
+              <figure className="work-row-shot" key={i}>
+                <figcaption className="t-ui">{String(i + 1).padStart(2, '0')}</figcaption>
+                {p.frames?.[i] ? <img src={p.frames[i]} alt="" style={{ height: h }} /> : <span style={{ height: h }} />}
+              </figure>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : null}
     </li>
   );
 }
@@ -207,8 +187,8 @@ export default function WorkIndex() {
 
       {view === 'grid' ? (
         <div className="work-grid" data-reveal="children">
-          {shown.map((p) => (
-            <Card key={p.slug} p={p} />
+          {shown.map((p, i) => (
+            <Card key={p.slug} p={p} lead={i === 0} />
           ))}
           <YourProject />
         </div>
