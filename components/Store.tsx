@@ -1,7 +1,7 @@
 'use client';
 
 /* Store · Figma 190:437 (grid), 190:598 (product), 281:3316 / 281:3494 (mobile). Everything is sold out. */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { PRODUCTS, type Category, type Product } from '@/src/site/store';
 import { SFX, useSound } from '@/src/site/sound';
 import { ArrowLarge } from './icons';
@@ -12,10 +12,6 @@ import { toast } from './Toast';
 const CATS: Category[] = ['Apparel', 'Objects', 'Nonsense'];
 
 const FILTER_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-
-function gridCards(grid: HTMLElement) {
-  return Array.from(grid.querySelectorAll<HTMLElement>(':scope > .st-card:not([inert])'));
-}
 
 export function ProductCard({ p }: { p: Product }) {
   return (
@@ -35,68 +31,32 @@ export function ProductCard({ p }: { p: Product }) {
 export function StoreGrid() {
   const [cat, setCat] = useState<Category | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const oldBoxes = useRef(new Map<string, DOMRect>());
-  const cleanup = useRef<(() => void)[]>([]);
-  const filtered = useRef(false);
+  const previousSlots = useRef<string[] | null>(null);
   const products = cat ? PRODUCTS.filter(p => p.category === cat) : PRODUCTS;
-
-  function stopMotion() {
-    cleanup.current.splice(0).forEach(stop => stop());
-  }
-
-  useEffect(() => stopMotion, []);
 
   function select(next: Category | null) {
     if (next === cat) return;
-    const grid = gridRef.current;
-    const cards = grid ? gridCards(grid) : [];
-    oldBoxes.current = new Map(cards.map(el => [el.dataset.slug!, el.getBoundingClientRect()]));
-    stopMotion();
-    filtered.current = true;
-    if (grid && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const bounds = grid.getBoundingClientRect();
-      const keep = new Set(PRODUCTS.filter(p => !next || p.category === next).map(p => p.slug));
-      for (const card of cards) {
-        const slug = card.dataset.slug!;
-        if (keep.has(slug)) continue;
-        const box = oldBoxes.current.get(slug)!;
-        const ghost = card.cloneNode(true) as HTMLElement;
-        ghost.inert = true;
-        ghost.removeAttribute('data-reveal-pending');
-        Object.assign(ghost.style, {
-          position: 'absolute', pointerEvents: 'none', zIndex: '1',
-          top: (box.top - bounds.top) + 'px', left: (box.left - bounds.left) + 'px',
-          width: box.width + 'px', height: box.height + 'px',
-        });
-        grid.append(ghost);
-        const run = ghost.animate([
-          { transform: 'scale(1)', clipPath: 'inset(0)' },
-          { transform: 'scale(.97)', clipPath: 'inset(0 0 100% 0)' },
-        ], { duration: 130, easing: FILTER_EASE });
-        run.onfinish = () => ghost.remove();
-        cleanup.current.push(() => { run.cancel(); ghost.remove(); });
-      }
-    }
+    previousSlots.current = products.map(product => product.slug);
     setCat(next);
   }
 
   useLayoutEffect(() => {
+    const slots = previousSlots.current;
     const grid = gridRef.current;
-    if (!grid || !filtered.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const cards = gridCards(grid);
-    const targets = cards.map(card => card.getBoundingClientRect());
-    cards.forEach((card, index) => {
-      const before = oldBoxes.current.get(card.dataset.slug!);
-      const after = targets[index];
-      const dx = before ? before.left - after.left : 0;
-      const dy = before ? before.top - after.top : 0;
-      if (before && Math.abs(dx) + Math.abs(dy) < 1) return;
-      const frames = before
-        ? [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }]
-        : [{ transform: 'scale(.97)', clipPath: 'inset(0 0 12% 0)' }, { transform: 'scale(1)', clipPath: 'inset(0)' }];
-      const run = card.animate(frames, { duration: 250, easing: FILTER_EASE });
-      cleanup.current.push(() => run.cancel());
+    if (!slots || !grid || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Keep the frame of each slot stationary. Only a changed product gets a pop.
+    const animations: Animation[] = [];
+    Array.from(grid.children).forEach((card, index) => {
+      if (!(card instanceof HTMLElement) || slots[index] === card.dataset.slug) return;
+      const image = card.querySelector('.st-foto img');
+      if (!image) return;
+      animations.push(image.animate([
+        { transform: 'translateY(4px) scale(.94)' },
+        { transform: 'translateY(0) scale(1)' },
+      ], { duration: 230, easing: FILTER_EASE }));
     });
+    return () => animations.forEach(animation => animation.cancel());
   }, [cat]);
 
   return (
@@ -114,7 +74,7 @@ export function StoreGrid() {
         </div>
         <p className="st-nota">Everything is sold out. Come back later, or bribe us in the chat.</p>
       </div>
-      <div className="st-grid" ref={gridRef} data-reveal={filtered.current ? undefined : 'children'}>
+      <div className="st-grid" ref={gridRef} data-reveal={previousSlots.current ? undefined : 'children'}>
         {products.map((p) => (
           <ProductCard key={p.slug} p={p} />
         ))}

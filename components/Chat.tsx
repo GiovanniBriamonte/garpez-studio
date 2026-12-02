@@ -232,12 +232,19 @@ export default function Chat() {
 
   /* open / close: focus, Esc, return focus. The button stays hidden until the shell is gone. */
   useLayoutEffect(() => {
-    if (open) setPresent(true);
-  }, [open]);
+    if (open && !present) {
+      returnFocus.current = document.activeElement as HTMLElement | null;
+      setPresent(true);
+    }
+  }, [open, present]);
 
   useLayoutEffect(() => {
     if (!present) {
-      document.documentElement.classList.remove('chat-open');
+      document.documentElement.classList.remove('chat-open', 'chat-closing');
+      if (!open) {
+        returnFocus.current?.focus({ preventScroll: true });
+        returnFocus.current = null;
+      }
       return;
     }
     const shell = shellRef.current;
@@ -249,6 +256,7 @@ export default function Chat() {
     const panel = wrap.getBoundingClientRect();
     const panelRadius = getComputedStyle(wrap).borderRadius;
     document.documentElement.classList.add('chat-open');
+    document.documentElement.classList.toggle('chat-closing', !open);
     shell.style.pointerEvents = open ? '' : 'none';
 
     if (!origin || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -267,17 +275,24 @@ export default function Chat() {
     content.style.width = panel.width + 'px';
     content.style.height = panel.height + 'px';
     pinShell(shell, start, startRadius);
-    const flight = shell.animate([frame(start, startRadius), frame(end, endRadius)], {
+    const flight = shell.animate([
+      { ...frame(start, startRadius), opacity: 1 },
+      { ...frame(end, endRadius), opacity: open ? 1 : 0 },
+    ], {
       duration: open ? GROW_MS : SHRINK_MS,
       easing: GROW_EASE,
       fill: 'both',
     });
     flight.onfinish = () => {
+      if (!open) {
+        // Keep the final frame until React removes the panel.
+        setPresent(false);
+        return;
+      }
       flight.cancel();
       unpinShell(shell);
       content.style.width = '';
       content.style.height = '';
-      if (!open) setPresent(false);
     };
     return () => {
       flight.onfinish = null;
@@ -291,12 +306,11 @@ export default function Chat() {
   }, [present, open]);
 
   useEffect(() => {
-    return () => document.documentElement.classList.remove('chat-open');
+    return () => document.documentElement.classList.remove('chat-open', 'chat-closing');
   }, []);
 
   useEffect(() => {
     if (!open) return;
-    returnFocus.current = document.activeElement as HTMLElement | null;
     inputRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') chat.close();
@@ -317,7 +331,6 @@ export default function Chat() {
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
-      returnFocus.current?.focus?.();
     };
   }, [open]);
 

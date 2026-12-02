@@ -281,7 +281,7 @@
 }
 
 /* keep the button's box so the close animation can measure it */
-html.chat-open .talk {
+html.chat-open:not(.chat-closing) .talk {
   visibility: hidden;
 }
 
@@ -311,3 +311,5 @@ html.chat-open .talk {
   }
 }
 
+
+html.chat-closing .talk { pointer-events: none; }
