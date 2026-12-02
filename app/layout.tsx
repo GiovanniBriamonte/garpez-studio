@@ -13,6 +13,7 @@ import '../styles/chat.css';
 import '../styles/pages.css';
 import '../styles/tv.css';
 import '../styles/shell.css';
+import '../styles/reveal.css';
 import '../styles/cheats.css';
 
 /* Every font is self-hosted: no request to Google at build or run time. */
@@ -90,7 +91,10 @@ const fonts = [
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={fonts} style={tvStyle}>
+    <html lang="en" className={fonts} style={tvStyle} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "try{if(location.pathname==='/'&&innerWidth>=1200&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!localStorage.getItem('garpez-entered'))document.documentElement.classList.add('rv')}catch(e){}" }} />
+      </head>
       <body suppressHydrationWarning>
         <script
           dangerouslySetInnerHTML={{

@@ -12,7 +12,7 @@ import { toast } from './Toast';
 const CATS: Category[] = ['Apparel', 'Objects', 'Nonsense'];
 
 /* per-group hop: gap between pieces, distance. See components/Reveal.tsx. */
-const rise = (step: string, y = '16px'): CSSProperties => ({ '--reveal-step': step, '--reveal-y': y });
+const rise = (step: string, y = '16px'): CSSProperties => ({ '--reveal-step': step, '--reveal-y': y } as CSSProperties);
 
 /* Soft filter motion. Scale stays tiny and grows downward, so the cards never reach the filters. */
 const POP_OUT = 180;

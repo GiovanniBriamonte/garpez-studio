@@ -17,6 +17,7 @@ import { useChannelNav } from '../src/site/nav';
 import { useConsent } from '../src/site/consent';
 import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL } from '../src/site/links';
 import CookieBanner from '../components/CookieBanner';
+import HomeReveal from '../components/HomeReveal';
 import TalkButton from '../components/TalkButton';
 import { openChat } from '../components/Navbar';
 import { ArrowNE, Ladybug, PauseIcon, PlayIcon } from '../components/icons';
@@ -167,6 +168,7 @@ export default function Landing() {
   /* ── autoplay: desktop at once; mobile after the cookie answer; never with reduced motion ── */
   const mayAutoplay = useCallback(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    if (document.documentElement.classList.contains('rv')) return false;
     if (userPaused.current || !inView.current) return false;
     if (window.matchMedia(MOBILE).matches) return consent === 'ok' || consent === 'no';
     return consent !== 'pending';
@@ -324,6 +326,7 @@ export default function Landing() {
       />
 
       <PlaybackBar playing={playing} progress={progress} time={time} onToggle={toggle} />
+      <HomeReveal videoRef={videoRef} />
     </section>
   );
 }

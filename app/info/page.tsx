@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { Pill, type Tint } from '@/components/ui';
 
 /* per-group hop: gap between pieces, distance. See components/Reveal.tsx. */
-const rise = (step: string, y = '16px'): CSSProperties => ({ '--reveal-step': step, '--reveal-y': y });
+const rise = (step: string, y = '16px'): CSSProperties => ({ '--reveal-step': step, '--reveal-y': y } as CSSProperties);
 
 export const metadata: Metadata = { title: 'Info · Garpez' };
 
