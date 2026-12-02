@@ -15,7 +15,7 @@ import { useSound } from '@/src/site/sound';
 import { chat } from '@/src/site/chat-store';
 import { Logo, SoundIcon } from './icons';
 import { SmallButton } from './ui';
-import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL } from '@/src/site/links';
+import { EMAIL, LINKEDIN_URL } from '@/src/site/links';
 
 const PAGES = [
   { key: 'store', label: 'Store', href: '/store' },
@@ -270,9 +270,6 @@ function MobileMenu({ page, onClose }: { page: PageKey; onClose: () => void }) {
           {EMAIL}
         </a>
         <div className="menu-social">
-          <SmallButton href={INSTAGRAM_URL} target="_blank" rel="noopener" after="esterno">
-            Instagram
-          </SmallButton>
           <SmallButton href={LINKEDIN_URL} target="_blank" rel="noopener" after="esterno">
             LinkedIn
           </SmallButton>
