@@ -1,7 +1,7 @@
 /*
  * Projects (Work grid, list and project pages). Order and channels from Figma.
- * TODO(Gyo): texts and media are placeholders until the content is ready.
- * Put the files in /public/work/<slug>/ and fill `card`, `hero`, `gallery`.
+ * TODO(Gyo): texts and gallery stills are placeholders until the content is ready.
+ * Project videos live in /public/projects/ and fill `cardVideo` and `heroVideo`.
  */
 import type { Tint } from '@/components/ui';
 
@@ -60,6 +60,8 @@ export const PROJECTS: Project[] = [
     about: PLACEHOLDER_ABOUT,
     whatWeDid: PLACEHOLDER_WHAT,
     services: [SERVICES_BRAND, SERVICES_WEB],
+    cardVideo: '/projects/marivo.mp4',
+    heroVideo: '/projects/marivo.mp4',
   },
   {
     slug: 'aptide',
@@ -73,6 +75,8 @@ export const PROJECTS: Project[] = [
     about: PLACEHOLDER_ABOUT,
     whatWeDid: PLACEHOLDER_WHAT,
     services: [SERVICES_BRAND, SERVICES_WEB],
+    cardVideo: '/projects/aptide.mp4',
+    heroVideo: '/projects/aptide.mp4',
   },
   {
     slug: 'osteria-la-grassa',
@@ -86,6 +90,8 @@ export const PROJECTS: Project[] = [
     about: PLACEHOLDER_ABOUT,
     whatWeDid: PLACEHOLDER_WHAT,
     services: [SERVICES_BRAND, SERVICES_WEB],
+    cardVideo: '/projects/lagrassa.mp4',
+    heroVideo: '/projects/lagrassa.mp4',
   },
   {
     slug: 'rarearth',

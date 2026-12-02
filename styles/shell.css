@@ -15,6 +15,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   scrollbar-width: none;
+  /* sticky navbar stays in view; in-page jumps clear it */
+  scroll-padding-top: var(--header-h);
 }
 html::-webkit-scrollbar {
   display: none;
@@ -51,6 +53,11 @@ button {
 .nav {
   position: relative;
   z-index: 50;
+}
+/* stays on screen while the page scrolls; the copy inside the mobile menu does not */
+.site-frame > .nav {
+  position: sticky;
+  top: 0;
 }
 .nav--desk {
   display: none;
@@ -298,10 +305,14 @@ button {
 /* ───────────── Footer ───────────── */
 .foot {
   position: relative;
+  box-sizing: border-box;
+  /* one screen, never taller: the gaps above the rule and the wordmark give way first */
+  height: 100svh;
+  max-height: 100svh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 48px var(--margine) 20px;
+  padding: calc(var(--header-h) + 8px) var(--margine) 20px;
   background: var(--blu);
   color: var(--bianco);
 }
@@ -316,6 +327,7 @@ button {
 }
 .foot-top {
   display: flex;
+  flex: none;
   flex-direction: column;
   gap: 40px;
 }
@@ -388,14 +400,16 @@ button {
 }
 
 .foot-line {
+  flex: none;
   width: 100%;
   height: 1px;
-  margin: 40px 0;
+  margin: auto 0 40px;
   border: 0;
   background: var(--bianco-30);
 }
 .foot-cols {
   display: grid;
+  flex: none;
   grid-template-columns: 1fr 1fr;
   gap: 32px 24px;
 }
@@ -425,7 +439,10 @@ button {
 }
 
 .foot-wordmark {
-  margin-top: 40px;
+  /* takes the spare space above it; shrinks before the links do if the screen is short */
+  margin-top: auto;
+  min-height: 0;
+  overflow: hidden;
   color: var(--bianco);
 }
 .foot-wordmark svg {
@@ -445,6 +462,22 @@ button {
 }
 @media (prefers-reduced-motion: reduce) {
   .foot-wordmark path.is-jumping { animation: none; }
+}
+
+/* short phones: keep the wordmark readable inside one screen */
+@media (max-width: 1199px) and (max-height: 760px) {
+  .foot {
+    padding-bottom: 12px;
+  }
+  .foot-top {
+    gap: 20px;
+  }
+  .foot-line {
+    margin-bottom: 16px;
+  }
+  .foot-cols {
+    gap: 16px;
+  }
 }
 
 @media (min-width: 1200px) {
@@ -512,7 +545,7 @@ button {
     line-height: 1;
   }
   .foot-line {
-    margin: 120px 0 32px;
+    margin: auto 0 32px;
   }
   .foot-cols {
     display: flex;
@@ -534,7 +567,7 @@ button {
   }
   /* the wordmark sinks into the bottom edge: 258 of its 311 units show */
   .foot-wordmark {
-    margin-top: 173px;
+    margin-top: auto;
     aspect-ratio: 1928 / 258;
     overflow: hidden;
   }

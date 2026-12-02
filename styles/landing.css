@@ -229,10 +229,25 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex: none;
 }
 .osd-play svg {
   display: block;
   flex: none;
+}
+/* "PAUSE" is wider than "PLAY"; keep the slot so the row does not shift */
+.osd-state {
+  display: inline-grid;
+  justify-items: start;
+  align-items: center;
+}
+.osd-state::before {
+  content: "PAUSE";
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.osd-state > span {
+  grid-area: 1 / 1;
 }
 .osd-tape {
   display: flex;
@@ -252,9 +267,33 @@
 }
 .osd-ch {
   white-space: pre;
+  flex: none;
 }
+/* widest timecode (digit "4") plus the same tracking as the live read-out */
 .osd-time {
-  letter-spacing: 0.1em;
+  --osd-track: 0.1em;
+  display: inline-grid;
+  flex: none;
+  justify-items: start;
+  align-items: center;
+  letter-spacing: var(--osd-track);
+}
+.osd-time::before {
+  content: "4:44:44";
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.osd-time-value {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  letter-spacing: 0;
+  gap: var(--osd-track);
+}
+.osd-fig {
+  flex: none;
+  width: 0.684em;
+  text-align: center;
 }
 
 /* ───────── mobile + tablet (< 1200) ───────── */
@@ -490,6 +529,6 @@
     height: 14px;
   }
   .osd-time {
-    letter-spacing: 0.06em;
+    --osd-track: 0.06em;
   }
 }

@@ -160,11 +160,11 @@ export default function HomeReveal({ videoRef }: { videoRef: RefObject<HTMLVideo
     // Reference times shifted by 1080 ms: the bar is down at frame zero.
     const play = $('.osd-play');
     show(play);
-    type($('span', play ?? document), 'PLAY', 0, 40);
+    type($('.osd-state > span'), 'PLAY', 0, 40);
     show($('.osd-ch'));
     type($('.osd-ch'), 'CH 01  GARPEZ.TV', 60);
     show($('.osd-time'));
-    type($('.osd-time'), '0:00:00', 200, 30);
+    type($('.osd-time-value'), '0:00:00', 200, 30);
     ['.nav-logo', '.nav-voci', '.nav-onair', '.nav-sound'].forEach((selector, i) => at(i * 70, () => {
       const el = $(selector); show(el);
       animate(el, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], 240, 'steps(6, end)');

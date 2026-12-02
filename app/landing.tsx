@@ -35,6 +35,22 @@ function timecode(seconds: number) {
   return `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
+/* One cell per glyph. Geist Pixel Square is proportional, so a bare string
+   changes width as the digits change and the whole bar recenters. */
+function Timecode({ seconds }: { seconds: number }) {
+  return (
+    <span className="osd-time">
+      <span className="osd-time-value">
+        {[...timecode(seconds)].map((ch, i) => (
+          <span key={i} className={ch >= '0' && ch <= '9' ? 'osd-fig' : undefined}>
+            {ch}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
 /* ───────── unique visits ───────── */
 function VisitCounter({ className }: { className?: string }) {
   const consent = useConsent();
@@ -99,7 +115,9 @@ function PlaybackBar({
     <button type="button" className="osd" onClick={onToggle} aria-label={playing ? 'Pause video' : 'Play video'}>
       <span className="osd-play">
         {playing ? <PlayIcon /> : <PauseIcon />}
-        <span>{playing ? 'PLAY' : 'PAUSE'}</span>
+        <span className="osd-state">
+          <span>{playing ? 'PLAY' : 'PAUSE'}</span>
+        </span>
       </span>
       <span className="osd-tape osd-tape--desk" aria-hidden="true">
         {squares(24)}
@@ -108,7 +126,7 @@ function PlaybackBar({
         {squares(10)}
       </span>
       <span className="osd-ch">{'CH 01  GARPEZ.TV'}</span>
-      <span className="osd-time">{timecode(time)}</span>
+      <Timecode seconds={time} />
     </button>
   );
 }

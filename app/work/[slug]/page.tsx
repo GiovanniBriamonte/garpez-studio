@@ -120,13 +120,17 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
           {more.map((m) => (
             <WaveLink key={m.slug} href={`/work/${m.slug}`} className="pj-more-card">
               <span className="pj-more-media">
-                <span className="pj-more-img">
-                  <span className="ph-label">
-                    {m.name}
-                    <br />
-                    immagine / video
+                {m.cardVideo ? (
+                  <video className="card-video" src={m.cardVideo} muted loop playsInline autoPlay preload="metadata" aria-hidden="true" />
+                ) : (
+                  <span className="pj-more-img">
+                    <span className="ph-label">
+                      {m.name}
+                      <br />
+                      immagine / video
+                    </span>
                   </span>
-                </span>
+                )}
               </span>
               <span className="pj-more-cap">
                 <span>

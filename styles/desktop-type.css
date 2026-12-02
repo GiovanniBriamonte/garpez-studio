@@ -1,0 +1,104 @@
+/* Desktop trial: every text size is 2px smaller from 1200px up.
+   Mobile and tablet keep the sizes in the other stylesheets. */
+@media (min-width: 1200px) {
+  body { font-size: 14px; }
+  .t-ui { font-size: 11px; }
+  .g-btn { font-size: 13px; }
+  .g-btn[data-taglia='sm'] { font-size: 11px; }
+  .visits-label { font-size: 13px; }
+  .visits-num { font-size: 10px; }
+  .cookie-title { font-size: 26px; }
+  .cookie-text { font-size: 12px; }
+  .talk-num { font-size: 16px; }
+  .talk-label { font-size: 13px; }
+  .talk-cursor { font-size: 16px; }
+  .home-reel-label { font-size: 12px; }
+  .visits--mob .visits-num { font-size: 9px; }
+  .home-about { font-size: 18px; }
+  .home-deck-title { font-size: 18px; }
+  .home-deck-sub { font-size: 13px; }
+  .home-card { font-size: 12px; }
+  .osd { font-size: 16px; }
+  .chat-title { font-size: 26px; }
+  .chat-nome,
+  .chat-recap-k { font-size: 9px; }
+  .chat-riga { font-size: 14px; }
+  .chat-fumetto { font-size: 14px; }
+  .chat-recap-v { font-size: 12px; }
+  .chat-prompt { font-size: 14px; }
+  .chat-input { font-size: 14px; }
+  .chat-nota { font-size: 10px; }
+  .ph-label { font-size: 12px; }
+  .toast { font-size: 13px; }
+  .cart-title { font-size: 46px; }
+  .cart-vuoto-titolo { font-size: 30px; }
+  .cart-vuoto-sub { font-size: 15px; }
+  .cart-totale { font-size: 15px; }
+  .cart-checkout { font-size: 13px; }
+  .cart-nota { font-size: 10px; }
+  .card-osd { font-size: 12px; }
+  .work-card-label--you .work-card-disc { font-size: 12px; }
+  .work-you-title-m { font-size: 38px; }
+  .work-row-num { font-size: 26px; }
+  .work-row-name { font-size: 46px; }
+  .card-ph .ph-label { font-size: 12px; }
+  .work-card-label { font-size: 15px; }
+  .work-card-label strong { font-size: 15px; }
+  .work-you-title { font-size: 70px; }
+  .pj-title { font-size: 94px; }
+  .pj-hero-ph { font-size: 12px; }
+  .pj-osd { font-size: 14px; }
+  .pj-k { font-size: 18px; }
+  .pj-testo p { font-size: 18px; }
+  .pj-servizi ul { font-size: 15px; }
+  .pj-dati dd { font-size: 15px; }
+  .pj-ph .ph-label { font-size: 12px; }
+  .pj-more-head { font-size: 18px; }
+  .pj-more-img .ph-label { font-size: 12px; }
+  .pj-more-cap { font-size: 15px; }
+  .info-title { font-size: 94px; }
+  .info-intro p { font-size: 20px; }
+  .info-facts div { font-size: 10px; }
+  .info-k { font-size: 18px; }
+  .info-do-name { font-size: 46px; }
+  .info-do-text { font-size: 20px; }
+  .info-nome { font-size: 46px; }
+  .st-nota { font-size: 15px; }
+  .st-foto .tag { font-size: 11px; }
+  .st-nome { font-size: 26px; }
+  .st-nome .tag { font-size: 11px; }
+  .pd-k { font-size: 10px; }
+  .pd-size-k { font-size: 10px; }
+  .pd-soldout { font-size: 13px; }
+  .pd-restock { font-size: 12px; }
+  .pd-acc-corpo p { font-size: 13px; }
+  .pd-titolo h1 { font-size: 94px; }
+  .tag.pd-prezzo { font-size: 28px; }
+  .pd-desc { font-size: 20px; }
+  .pd-acc-riga button { font-size: 20px; }
+  .pd-acc-segno { font-size: 26px; }
+  .pd-altri h2 { font-size: 18px; }
+  .nf-4 { font-size: 238px; }
+  .nf-testo { font-size: 26px; }
+  .pv-head h1 { font-size: 94px; }
+  .pv-sez h2 { font-size: 26px; }
+  .pv-sez p { font-size: 20px; }
+  .remote button { font-size: 9px; }
+  .infoch { font-size: calc(4.6cqw - 2px); }
+  .nav-menu { font-size: 19px; }
+  .menu-num { font-size: 12px; }
+  .menu-label { font-size: 54px; }
+  .menu-oslo { font-size: 12px; }
+  .menu-mail { font-size: 24px; }
+  .foot-kicker { font-size: 9px; }
+  .foot-headline { font-size: min(94px, calc(4.5977vw - 2px)); }
+  .foot-contact .foot-kicker { font-size: 12px; }
+  .foot-mail { font-size: min(62px, calc(3.0651vw - 2px)); }
+  .foot-col { font-size: 15px; }
+  .foot-col .foot-kicker { font-size: 10px; }
+  .fx-pill { font-size: 11px; }
+  html.fx-konami .nav-cheats { font-size: 12px; }
+  html.fx-konami :is(.g-pill, .nav-voce, .nav-box, .t-ui, .tag, .card-osd, .fx-pill) { font-size: 12px; }
+  html.fx-konami :is(.work-card-label, .work-card-label strong, .pj-servizi ul, .pj-dati dd, .pj-more-cap, .st-nota, .foot-col a, .foot-col p) { font-size: 18px; }
+  html.fx-konami .card-ph .ph-label { font-size: 18px; }
+}

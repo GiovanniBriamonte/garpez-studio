@@ -15,6 +15,7 @@ import '../styles/tv.css';
 import '../styles/shell.css';
 import '../styles/reveal.css';
 import '../styles/cheats.css';
+import '../styles/desktop-type.css';
 
 /* Every font is self-hosted: no request to Google at build or run time. */
 
