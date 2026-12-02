@@ -24,10 +24,9 @@ export default function InfoPage() {
       <section className="info-top">
         <h1 className="info-title" data-reveal="pixels">
           <span>Two people</span>
-          {/* TODO(Gyo): your GIF as a muted looping video, square */}
-          <span className="info-gif" aria-hidden="true">
-            <span className="t-ui">GIF</span>
-          </span>
+          <video className="info-gif" aria-hidden="true" poster="/info/two-people.webp" autoPlay loop muted playsInline>
+            <source src="/info/two-people.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
+          </video>
           <span className="c-grigio">making</span>
           <span className="c-arancio">brands,</span>
           <span className="c-viola">websites</span>
