@@ -13,13 +13,14 @@ export default function HomeReveal({ videoRef }: { videoRef: RefObject<HTMLVideo
     }
     html.classList.add('rv');
     const $ = (selector: string, root: ParentNode = document) => root.querySelector<HTMLElement>(selector);
+    const speed = 2000 / 1220;
     const timers = new Set<number>();
     const intervals = new Set<number>();
     const animations: Animation[] = [];
     const restores: (() => void)[] = [];
     let done = false;
     const at = (ms: number, fn: () => void) => {
-      const id = window.setTimeout(() => { timers.delete(id); if (!done) fn(); }, ms);
+      const id = window.setTimeout(() => { timers.delete(id); if (!done) fn(); }, ms * speed);
       timers.add(id);
     };
     const every = (ms: number, fn: () => void) => {
@@ -28,7 +29,7 @@ export default function HomeReveal({ videoRef }: { videoRef: RefObject<HTMLVideo
       return id;
     };
     const animate = (el: Element | null, frames: Keyframe[], duration: number, easing: string) => {
-      if (el) animations.push(el.animate(frames, { duration, easing, fill: 'both' }));
+      if (el) animations.push(el.animate(frames, { duration: duration * speed, easing, fill: 'both' }));
     };
     const show = (el: HTMLElement | null) => { if (el) el.style.visibility = 'visible'; };
     const type = (el: HTMLElement | null, value: string, start = 0, per = 20) => {
