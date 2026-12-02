@@ -27,6 +27,8 @@ export type Project = {
   mobileH: number;
   /* outline colour of the card in KONAMI retro mode (Figma "Retro arcade mode") */
   arcade: Tint;
+  /* palette colour behind the project film */
+  stage: Tint;
   title: string;
   about: string;
   whatWeDid: string;
@@ -48,6 +50,7 @@ export const PROJECTS: Project[] = [
   {
     slug: 'marivo',
     arcade: 'arancio',
+    stage: 'blu',
     name: 'Marivo',
     channel: 1,
     disciplines: ['Brand identity', 'Website'],
@@ -63,6 +66,7 @@ export const PROJECTS: Project[] = [
   {
     slug: 'aptide',
     arcade: 'viola',
+    stage: 'verde',
     name: 'Aptide',
     channel: 2,
     disciplines: ['Brand identity', 'Website', 'Motion', 'UI/UX'],
@@ -79,6 +83,7 @@ export const PROJECTS: Project[] = [
   {
     slug: 'osteria-la-grassa',
     arcade: 'arancio',
+    stage: 'rosso',
     name: 'Osteria La Grassa',
     channel: 3,
     disciplines: ['Brand identity', 'Website'],
@@ -95,6 +100,7 @@ export const PROJECTS: Project[] = [
   {
     slug: 'rarearth',
     arcade: 'magenta',
+    stage: 'magenta',
     name: 'Rarearth',
     channel: 4,
     disciplines: ['Website'],
@@ -110,6 +116,7 @@ export const PROJECTS: Project[] = [
   {
     slug: 'vegman',
     arcade: 'verde',
+    stage: 'verde',
     name: 'Vegman',
     channel: 5,
     disciplines: ['Brand identity'],

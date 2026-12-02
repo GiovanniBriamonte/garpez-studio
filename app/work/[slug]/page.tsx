@@ -54,7 +54,7 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
 
       <h1 className="pj-title">{p.title}</h1>
 
-      <ProjectHero src={p.heroVideo} />
+      <ProjectHero src={p.heroVideo} stage={p.stage} />
 
       <div className="pj-info">
         <div className="pj-testo">

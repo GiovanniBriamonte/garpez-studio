@@ -56,9 +56,9 @@ function Disciplines({ p }: { p: Project }) {
   );
 }
 
-function Card({ p, lead = false }: { p: Project; lead?: boolean }) {
+function Card({ p }: { p: Project }) {
   return (
-    <article className={lead ? 'work-card work-card--lead' : 'work-card'} data-media={p.cardVideo ? 'video' : 'image'}>
+    <article className="work-card">
       <WaveLink
         href={`/work/${p.slug}`}
         className="work-card-media"
@@ -187,8 +187,8 @@ export default function WorkIndex() {
 
       {view === 'grid' ? (
         <div className="work-grid" data-reveal="children">
-          {shown.map((p, i) => (
-            <Card key={p.slug} p={p} lead={i === 0} />
+          {shown.map((p) => (
+            <Card key={p.slug} p={p} />
           ))}
           <YourProject />
         </div>
