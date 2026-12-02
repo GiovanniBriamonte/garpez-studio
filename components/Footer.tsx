@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { useChannelNav } from '@/src/site/nav';
 import { SFX, useSound } from '@/src/site/sound';
-import { EMAIL, LINKEDIN_URL } from '@/src/site/links';
+import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL } from '@/src/site/links';
 import { Ladybug } from './icons';
 import { SmallButton } from './ui';
 import { toast } from './Toast';
@@ -195,6 +195,7 @@ export default function Footer() {
         </nav>
         <nav className="foot-col" aria-label="Follow">
           <span className="foot-kicker">Follow</span>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener">Instagram</a>
           <a href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>
         </nav>
         <div className="foot-col">

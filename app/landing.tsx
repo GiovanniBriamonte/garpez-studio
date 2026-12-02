@@ -15,7 +15,7 @@ import { mountLandingTv } from '../src/landing/tv-stage';
 import { createAudio } from '../src/audio';
 import { useChannelNav } from '../src/site/nav';
 import { useConsent } from '../src/site/consent';
-import { EMAIL, LINKEDIN_URL } from '../src/site/links';
+import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL } from '../src/site/links';
 import CookieBanner from '../components/CookieBanner';
 import HomeReveal from '../components/HomeReveal';
 import TalkButton from '../components/TalkButton';
@@ -287,7 +287,11 @@ export default function Landing() {
         <br />
         Say hi to: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
         <br />
-        Find us on{' '}
+        Find us on:{' '}
+        <a href={INSTAGRAM_URL} target="_blank" rel="noopener">
+          Instagram
+        </a>
+        ,{' '}
         <a href={LINKEDIN_URL} target="_blank" rel="noopener">
           LinkedIn
         </a>
