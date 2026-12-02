@@ -17,6 +17,7 @@ html.fx-konami
     .g-pill[data-stile='pieno']:not([data-tint='neutro'])) {
   /* palette: 9 colours + white */
   --blu: #083bf7;
+  --chat-surface: #f4f7ff;
   --verde: #00f84e;
   --giallo: #ffdb2d;
   --arancio: #ff6a24;

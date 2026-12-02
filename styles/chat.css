@@ -31,7 +31,7 @@
   height: 100%;
   overflow: hidden;
   border-radius: inherit;
-  background: #f4f7ff;
+  background: var(--chat-surface);
   color: var(--nero);
 }
 .chat-shell.is-flying {
@@ -39,7 +39,7 @@
   z-index: 96;
 }
 
-/* content arrives after the shell has mostly grown */
+/* The shell crops the full-size conversation as it opens. */
 .chat {
   position: relative;
   display: flex;
@@ -48,23 +48,6 @@
   width: 100%;
   height: 100%;
   padding: 16px 16px 14px;
-  opacity: 0;
-  transform: scale(0.96);
-  transform-origin: bottom right;
-}
-.chat.is-in {
-  animation: chat-content-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.chat.is-out {
-  animation: chat-content-out 0.2s cubic-bezier(0.4, 0, 1, 1) both;
-}
-@keyframes chat-content-in {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes chat-content-out {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: scale(0.96); }
 }
 
 .chat-x {
@@ -328,12 +311,3 @@ html.chat-open .talk {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .chat,
-  .chat.is-in,
-  .chat.is-out {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-}

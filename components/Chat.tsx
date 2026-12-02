@@ -53,11 +53,9 @@ const TONE = { andrea: 560, giovanni: 440 } as const;
 
 const match = (list: string[], text: string) => list.find((o) => o.toLowerCase() === text.trim().toLowerCase());
 
-const GROW_MS = 600;
-const SHRINK_MS = 520;
+const GROW_MS = 320;
+const SHRINK_MS = 230;
 const GROW_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
-const CONTENT_IN_DELAY = 280;
-const CONTENT_OUT_MS = 200;
 
 type Box = Pick<DOMRect, 'top' | 'left' | 'width' | 'height'>;
 
@@ -138,7 +136,6 @@ export default function Chat() {
   const panelRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const flightRef = useRef<Animation | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   /* stays mounted through the close animation */
   const [present, setPresent] = useState(false);
@@ -248,105 +245,48 @@ export default function Chat() {
     const wrap = wrapRef.current;
     if (!shell || !content || !wrap) return;
 
-    let cancelled = false;
-    let timer = 0;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const origin = talkOrigin();
+    const panel = wrap.getBoundingClientRect();
+    const panelRadius = getComputedStyle(wrap).borderRadius;
+    document.documentElement.classList.add('chat-open');
+    shell.style.pointerEvents = open ? '' : 'none';
 
-    const dropFlight = () => {
-      const current = flightRef.current;
-      if (shell.classList.contains('is-flying') && current) {
-        const rect = shell.getBoundingClientRect();
-        const radius = getComputedStyle(shell).borderRadius;
-        current.cancel();
-        flightRef.current = null;
-        pinShell(shell, rect, radius);
-      } else {
-        current?.cancel();
-        flightRef.current = null;
-      }
-    };
-
-    if (open) {
-      const origin = talkOrigin();
-      const to = wrap.getBoundingClientRect();
-      const radius = getComputedStyle(wrap).borderRadius || '12px';
-      const flying = shell.classList.contains('is-flying');
-      document.documentElement.classList.add('chat-open');
-      content.classList.remove('is-out');
-      shell.style.pointerEvents = '';
-      if (reduce || (!origin && !flying)) {
-        dropFlight();
-        unpinShell(shell);
-        content.style.width = '';
-        content.style.height = '';
-        content.classList.add('is-in');
-      } else {
-        const start = flying ? shell.getBoundingClientRect() : origin!;
-        const startRadius = flying ? getComputedStyle(shell).borderRadius : '999px';
-        dropFlight();
-        pinShell(shell, start, startRadius);
-        /* lock the copy to the final box so it doesn't reflow while the shell is small */
-        content.style.width = `${to.width}px`;
-        content.style.height = `${to.height}px`;
-        content.classList.remove('is-in');
-        const anim = shell.animate([frame(start, startRadius), frame(to, radius)], {
-          duration: GROW_MS,
-          easing: GROW_EASE,
-          fill: 'forwards',
-        });
-        flightRef.current = anim;
-        timer = window.setTimeout(() => {
-          if (!cancelled) content.classList.add('is-in');
-        }, CONTENT_IN_DELAY);
-        anim.onfinish = () => {
-          if (cancelled) return;
-          content.style.width = '';
-          content.style.height = '';
-          unpinShell(shell);
-          anim.cancel();
-          if (flightRef.current === anim) flightRef.current = null;
-        };
-      }
-    } else {
-      const done = () => {
-        if (!cancelled) setPresent(false);
-      };
-      const revealed = content.classList.contains('is-in');
-      content.classList.remove('is-in');
-      shell.style.pointerEvents = 'none';
-      if (revealed) content.classList.add('is-out');
-      else content.classList.remove('is-out');
-      if (reduce) {
-        done();
-      } else {
-        timer = window.setTimeout(() => {
-          if (cancelled) return;
-          const origin = talkOrigin();
-          if (!origin) {
-            done();
-            return;
-          }
-          const from = shell.getBoundingClientRect();
-          const fromRadius = getComputedStyle(shell).borderRadius || '12px';
-          dropFlight();
-          pinShell(shell, from, fromRadius);
-          const anim = shell.animate([frame(from, fromRadius), frame(origin, '999px')], {
-            duration: SHRINK_MS,
-            easing: GROW_EASE,
-            fill: 'forwards',
-          });
-          flightRef.current = anim;
-          anim.onfinish = () => {
-            if (!cancelled) done();
-          };
-        }, revealed ? CONTENT_OUT_MS : 0);
-      }
+    if (!origin || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      unpinShell(shell);
+      if (!open) setPresent(false);
+      return;
     }
 
+    // On reversal, the previous cleanup pins the exact visible rectangle.
+    const interrupted = shell.classList.contains('is-flying');
+    const start = interrupted ? shell.getBoundingClientRect() : open ? origin : panel;
+    const buttonRadius = origin.height / 2 + 'px';
+    const startRadius = interrupted ? getComputedStyle(shell).borderRadius : open ? buttonRadius : panelRadius;
+    const end = open ? panel : origin;
+    const endRadius = open ? panelRadius : buttonRadius;
+    content.style.width = panel.width + 'px';
+    content.style.height = panel.height + 'px';
+    pinShell(shell, start, startRadius);
+    const flight = shell.animate([frame(start, startRadius), frame(end, endRadius)], {
+      duration: open ? GROW_MS : SHRINK_MS,
+      easing: GROW_EASE,
+      fill: 'both',
+    });
+    flight.onfinish = () => {
+      flight.cancel();
+      unpinShell(shell);
+      content.style.width = '';
+      content.style.height = '';
+      if (!open) setPresent(false);
+    };
     return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-      dropFlight();
+      flight.onfinish = null;
+      if (flight.playState === 'running' || flight.pending) {
+        const rect = shell.getBoundingClientRect();
+        const radius = getComputedStyle(shell).borderRadius;
+        pinShell(shell, rect, radius);
+      }
+      flight.cancel();
     };
   }, [present, open]);
 

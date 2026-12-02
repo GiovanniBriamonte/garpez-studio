@@ -2,7 +2,7 @@
 
 /*
  * CTA fluttuante (Figma 260:1181): Stato = Default / Nuovo messaggio.
- * Purple pill, viola circle with the pixel gamepad, LET'S TALK and a blinking
+ * Chat blue pill, blue circle with the pixel gamepad, LET'S TALK and a blinking
  * cursor. With unread messages the number takes the gamepad's place.
  */
 import { useChat } from '@/src/site/chat-store';
