@@ -1,4 +1,4 @@
-/* The first desktop visit starts with the playback bar already in place. */
+/* Each desktop home entry starts with the playback bar already in place. */
 html.rv :is(.nav-logo, .nav-voci, .nav-onair, .nav-sound, .home-about, .home-deck, .cookie--desk, .home-card, .home-stage, .visits--desk, .talk--float),
 html.rv .osd :is(.osd-play, .osd-ch, .osd-time) { visibility: hidden; }
 .rv-crt { position: absolute; z-index: 2; overflow: hidden; border-radius: 22px; background: #000; pointer-events: none; }

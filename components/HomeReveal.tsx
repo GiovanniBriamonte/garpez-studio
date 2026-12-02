@@ -1,13 +1,17 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import type { RefObject } from 'react';
 
-/** First desktop visit: the reference timeline begins after its blue loading screen. */
+/** Desktop home entry: the reference timeline begins after its blue loading screen. */
 export default function HomeReveal({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null> }) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const html = document.documentElement;
-    if (!html.classList.contains('rv')) return;
+    if (!window.matchMedia('(min-width: 1200px) and (prefers-reduced-motion: no-preference)').matches) {
+      html.classList.remove('rv');
+      return;
+    }
+    html.classList.add('rv');
     const $ = (selector: string, root: ParentNode = document) => root.querySelector<HTMLElement>(selector);
     const timers = new Set<number>();
     const intervals = new Set<number>();
@@ -137,7 +141,6 @@ export default function HomeReveal({ videoRef }: { videoRef: RefObject<HTMLVideo
       done = true;
       cleanup();
       html.classList.remove('rv');
-      try { localStorage.setItem('garpez-entered', '1'); } catch { /* storage disabled */ }
       video.play().catch(() => {});
     };
     const skip = (event: Event) => {

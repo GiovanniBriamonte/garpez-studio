@@ -93,7 +93,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={fonts} style={tvStyle} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "try{if(location.pathname==='/'&&innerWidth>=1200&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!localStorage.getItem('garpez-entered'))document.documentElement.classList.add('rv')}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(location.pathname==='/'&&innerWidth>=1200&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rv')}catch(e){}" }} />
       </head>
       <body suppressHydrationWarning>
         <script
