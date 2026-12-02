@@ -11,6 +11,9 @@ export function generateStaticParams() {
   return PROJECTS.map((p) => ({ slug: p.slug }));
 }
 
+/* the whole page depends on the slug, so it cannot paint before reading the URL */
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<'/work/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const p = projectBySlug(slug);

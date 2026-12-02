@@ -8,6 +8,9 @@ export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
 }
 
+/* the whole page depends on the slug, so it cannot paint before reading the URL */
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<'/store/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const p = productBySlug(slug);
