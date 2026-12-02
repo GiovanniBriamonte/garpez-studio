@@ -98,7 +98,7 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
         </dl>
       </div>
 
-      <div className="pj-gallery">
+      <div className="pj-gallery" data-reveal="children">
         <div className="pj-row pj-row--2">
           <Ph label="Immagine · 4:3" ratio="4 / 3" />
           <Ph label="Immagine · 4:3" ratio="4 / 3" />

@@ -1,196 +1,111 @@
 'use client';
 
-/*
- * Elements reveal on scroll (info, store).
- * A group is data-reveal="self" | "items" | "children".
- * Pieces inside a group that enter the viewport together hop up one after
- * another, in the same stepped ticks as the rest of the UI. Each group
- * keeps its own distance (--reveal-y) and gap (--reveal-step).
- * Off-screen pieces wait. Cards the store filter swaps in pop on their own.
- */
 import { useLayoutEffect } from 'react';
 import { usePathname } from 'next/navigation';
 
-function isEl(node: Element): node is HTMLElement {
-  return node instanceof HTMLElement;
-}
+const pieces = '[data-reveal="self"], [data-reveal="pixels"], [data-reveal="children"] > *';
+const glyphs = '#%&@*+=<>/?$01';
 
-function reduced() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-function itemsOf(group: HTMLElement): HTMLElement[] {
-  const mode = group.getAttribute('data-reveal');
-  if (mode === 'self') return [group];
-  if (mode === 'children') return [...group.children].filter(isEl);
-  return [...group.querySelectorAll('[data-reveal-item]')].filter((el): el is HTMLElement => {
-    return el instanceof HTMLElement && el.closest('[data-reveal]') === group;
-  });
-}
-
-/* an animation id, not an attribute: the dev overlay treats extra attributes as a hydration mismatch */
-function shown(el: HTMLElement) {
-  return el.getAnimations().some((a) => a.id === 'reveal-in' || a.id === 'reveal-hold');
-}
-
-function play(group: HTMLElement, els: HTMLElement[]) {
-  const step = parseFloat(getComputedStyle(group).getPropertyValue('--reveal-step')) || 80;
-  const y = getComputedStyle(group).getPropertyValue('--reveal-y').trim() || '16px';
-  els.forEach((el, i) => {
-    const delay = i * step;
-    el.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 1,
-      delay,
-      easing: 'steps(1, jump-start)',
-      fill: 'forwards',
-      id: 'reveal-in',
+// Overlay each word in its original box so line breaks and accessible text stay stable.
+function decode(title: HTMLElement) {
+  const words = Array.from(title.querySelectorAll<HTMLElement>(':scope > span:not([aria-hidden])'));
+  const rows = [...new Set(words.map(word => word.offsetTop))].sort((a, b) => a - b);
+  const starts = words.map(word => rows.indexOf(word.offsetTop) * 55);
+  const start = performance.now();
+  function paint() {
+    const elapsed = performance.now() - start;
+    words.forEach((word, i) => {
+      const value = word.textContent ?? '';
+      const resolved = Math.floor((elapsed - starts[i]) / 14);
+      if (resolved >= value.length) delete word.dataset.glyph;
+      else word.dataset.glyph = Array.from(value, (char, j) =>
+        j < resolved || char === ' ' ? char : glyphs[Math.floor(Math.random() * glyphs.length)]
+      ).join('');
     });
-    el.animate([{ transform: `translateY(${y})` }, { transform: 'translateY(0px)' }], {
-      duration: 360,
-      delay,
-      easing: 'steps(4, end)',
-      fill: 'forwards',
-      id: 'reveal-up',
-    });
-  });
-}
-
-/* the store filter pops the cards itself; don't also hop the ones it just swapped in */
-function gridIsFading(group: HTMLElement) {
-  return (
-    group.style.pointerEvents === 'none' ||
-    group.style.opacity === '0' ||
-    group.getAnimations().some((a) => a.playState === 'running')
-  );
-}
-
-function pendingItem(node: Element, main: Element): HTMLElement | null {
-  const marked = node.closest('[data-reveal-item]');
-  if (marked instanceof HTMLElement && !shown(marked)) {
-    if (marked.closest('[data-reveal]')?.getAttribute('data-reveal') === 'items') return marked;
   }
-  let el: Element | null = node;
-  while (el && el !== main) {
-    if (el instanceof HTMLElement && !shown(el)) {
-      if (el.getAttribute('data-reveal') === 'self') return el;
-      if (el.parentElement?.getAttribute('data-reveal') === 'children') return el;
-    }
-    el = el.parentElement;
-  }
-  return null;
+  paint();
+  const timer = window.setInterval(() => {
+    paint();
+    if (words.every(word => word.dataset.glyph === undefined)) window.clearInterval(timer);
+  }, 35);
+  return () => {
+    window.clearInterval(timer);
+    words.forEach(word => delete word.dataset.glyph);
+  };
 }
 
 export default function Reveal() {
-  const pathname = usePathname();
-
+  const path = usePathname();
   useLayoutEffect(() => {
-    const main = document.querySelector('.site-main');
-    if (!(main instanceof HTMLElement)) return;
-    const root = document.body;
-    if (reduced()) {
-      root.removeAttribute('data-reveal-boot');
-      return;
-    }
-
-    const groups = [...main.querySelectorAll('[data-reveal]')].filter(isEl);
-    root.setAttribute('data-reveal-live', '');
-
+    const main = document.querySelector('main');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!main || motion.matches) return;
+    const seen = new WeakSet<Element>();
     const pending = new Set<HTMLElement>();
-    for (const group of groups) {
-      for (const el of itemsOf(group)) {
-        if (!shown(el)) pending.add(el);
-      }
+    const runs = new Set<Animation>();
+    let stopDecode: (() => void) | undefined;
+
+    function expose(el: HTMLElement) {
+      pending.delete(el);
+      observer.unobserve(el);
+      delete el.dataset.revealPending;
     }
-
-    const groupOf = (el: HTMLElement) => {
-      if (el.getAttribute('data-reveal') === 'self') return el;
-      const group = el.closest('[data-reveal]');
-      return group instanceof HTMLElement ? group : null;
-    };
-
-    /* anything whose top has crossed the line, including pieces a fast scroll jumped over */
-    const release = () => {
-      const line = (window.innerHeight || document.documentElement.clientHeight) * 0.9;
-      const byGroup = new Map<HTMLElement, HTMLElement[]>();
-      for (const el of pending) {
-        if (!el.isConnected || shown(el)) {
-          pending.delete(el);
+    const observer = new IntersectionObserver(entries => {
+      const counts = new Map<Element | null, number>();
+      for (const entry of entries) {
+        const el = entry.target as HTMLElement;
+        if (!pending.has(el)) continue;
+        if (!entry.isIntersecting && entry.boundingClientRect.bottom > 0) continue;
+        expose(el);
+        if (!entry.isIntersecting || motion.matches) continue;
+        if (el.dataset.reveal === 'pixels') {
+          stopDecode = decode(el);
           continue;
         }
-        if (el.getBoundingClientRect().top >= line) continue;
-        const group = groupOf(el);
-        if (!group) continue;
-        const list = byGroup.get(group) ?? [];
-        list.push(el);
-        byGroup.set(group, list);
-        pending.delete(el);
+        const mobile = innerWidth < 768;
+        const index = counts.get(el.parentElement) ?? 0;
+        counts.set(el.parentElement, index + 1);
+        const run = el.animate([
+          { transform: 'translateY(' + (mobile ? 12 : 24) + 'px)', clipPath: 'inset(0 0 100% 0)' },
+          { transform: 'translateY(0)', clipPath: 'inset(0)' },
+        ], { duration: mobile ? 220 : 300, delay: Math.min(index, 3) * (mobile ? 25 : 50), easing: 'steps(4, end)', fill: 'backwards' });
+        runs.add(run);
+        run.onfinish = () => runs.delete(run);
       }
-      for (const [group, els] of byGroup) {
-        const order = itemsOf(group);
-        els.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-        play(group, els);
-      }
-    };
-
-    root.removeAttribute('data-reveal-boot');
-
-    /* after hydration, so the dev overlay doesn't treat data-show as a mismatch */
-    let frame = 0;
-    const releaseSoon = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        release();
+    }, { rootMargin: '0px 0px -4% 0px' });
+    function scan() {
+      pending.forEach(el => { if (!el.isConnected || !el.matches(pieces)) expose(el); });
+      main?.querySelectorAll<HTMLElement>(pieces).forEach(el => {
+        if (seen.has(el) || motion.matches) return;
+        seen.add(el);
+        if (el.getBoundingClientRect().bottom <= 0) return;
+        pending.add(el);
+        el.dataset.revealPending = '';
+        observer.observe(el);
       });
-    };
-
-    const io = new IntersectionObserver(() => releaseSoon(), { rootMargin: '0px 0px -10% 0px', threshold: 0 });
-    pending.forEach((el) => io.observe(el));
-    releaseSoon();
-
-    const mos = groups
-      .filter((group) => group.getAttribute('data-reveal') === 'children')
-      .map((group) => {
-        const mo = new MutationObserver(() => {
-          if (!group.isConnected) return;
-          const fresh = itemsOf(group).filter((el) => !shown(el));
-          if (!fresh.length) return;
-          /* before paint, so a fading grid never shows a blank cell */
-          /* the filter's own pop is the motion; just don't cover the new cards */
-          if (gridIsFading(group)) return;
-          for (const el of fresh) {
-            pending.add(el);
-            io.observe(el);
-          }
-          releaseSoon();
-        });
-        mo.observe(group, { childList: true });
-        return mo;
-      });
-
+    }
+    scan();
+    const changes = new MutationObserver(scan);
+    changes.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-reveal'] });
     const onFocus = (event: Event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const item = pendingItem(target, main);
-      if (!item) return;
-      const group = groupOf(item);
-      if (!group) return;
-      play(group, [item]);
-      pending.delete(item);
+      const el = (event.target as Element).closest<HTMLElement>('[data-reveal-pending]');
+      if (el) expose(el);
+    };
+    const reset = () => {
+      pending.forEach(expose);
+      runs.forEach(run => run.cancel());
+      runs.clear();
+      stopDecode?.();
     };
     main.addEventListener('focusin', onFocus);
-
-    window.addEventListener('scroll', releaseSoon, { passive: true });
-
+    motion.addEventListener('change', reset);
     return () => {
-      io.disconnect();
-      mos.forEach((mo) => mo.disconnect());
+      changes.disconnect();
+      reset();
+      observer.disconnect();
+      motion.removeEventListener('change', reset);
       main.removeEventListener('focusin', onFocus);
-      window.removeEventListener('scroll', releaseSoon);
-      if (frame) cancelAnimationFrame(frame);
-      root.removeAttribute('data-reveal-live');
     };
-  }, [pathname]);
-
+  }, [path]);
   return null;
 }

@@ -595,29 +595,17 @@ html.cart-open { overflow: hidden; }
   .pv-sez p { margin-top: 16px; font-size: 22px; }
 }
 
-/* ───────── Reveal on scroll (info, store) ─────────
-   Same stepped hop as the toasts and the work rows. Distance and the gap
-   between pieces live on the group: --reveal-y, --reveal-step.
-   reveal-boot (inline, before paint) holds the pieces back until hydration;
-   reveal-live keeps later ones — and cards swapped in by the store filter —
-   hidden until their turn. */
+
 @media (prefers-reduced-motion: no-preference) {
-  /* the hop itself is a WAAPI steps() animation, so it never writes attributes React hydrates */
-  body[data-reveal-boot] [data-reveal='self'],
-  body[data-reveal-live] [data-reveal='self'],
-  body[data-reveal-boot] [data-reveal='items'] [data-reveal-item],
-  body[data-reveal-live] [data-reveal='items'] [data-reveal-item],
-  body[data-reveal-boot] [data-reveal='children'] > *,
-  body[data-reveal-live] [data-reveal='children'] > * {
-    opacity: 0;
-    transform: translateY(var(--reveal-y, 16px));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  body[data-reveal-boot] [data-reveal='self'],
-  body[data-reveal-boot] [data-reveal='items'] [data-reveal-item],
-  body[data-reveal-boot] [data-reveal='children'] > * {
-    opacity: 1;
-    transform: none;
+  [data-reveal-pending] { clip-path: inset(100% 0 0); }
+  .info-title [data-glyph] { position: relative; }
+  .info-title [data-glyph]::after {
+    content: attr(data-glyph);
+    position: absolute;
+    inset: 0;
+    background: var(--reveal-paper, white);
+    overflow: hidden;
+    white-space: pre;
+    pointer-events: none;
   }
 }
