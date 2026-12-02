@@ -14,7 +14,7 @@ const SERVICES: { name: string; tint: string; text: string }[] = [
 ];
 
 const PEOPLE: { name: string; src: string; cx: number; cy: number; head: number; bg: string; roles: [string, Tint][] }[] = [
-  { name: 'Gyo', src: '/system/gyo.png', cx: 508.9, cy: 485.6, head: 699, bg: 'var(--verde-chiaro)', roles: [['Creative direction', 'giallo'], ['Web', 'blu'], ['Branding', 'magenta']] },
+  { name: 'Gio', src: '/system/gyo.png', cx: 508.9, cy: 485.6, head: 699, bg: 'var(--verde-chiaro)', roles: [['Creative direction', 'giallo'], ['Web', 'blu'], ['Branding', 'magenta']] },
   { name: 'Andrea', src: '/system/andre.png', cx: 514.6, cy: 497, head: 671, bg: 'var(--blu-chiaro)', roles: [['Projects', 'blu'], ['Video', 'magenta'], ['Clients', 'verde']] },
 ];
 
@@ -46,7 +46,7 @@ export default function InfoPage() {
             </div>
             <div>
               <dt>Team</dt>
-              <dd>Gyo &amp; Andrea</dd>
+              <dd>Gio &amp; Andrea</dd>
             </div>
             <div>
               <dt>Status</dt>

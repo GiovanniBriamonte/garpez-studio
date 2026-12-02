@@ -75,18 +75,17 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
           ))}
         </div>
         <dl className="pj-dati">
-          <dt className="pj-k">Year</dt>
-          <dd>{p.year ?? '—'}</dd>
-          <dt className="pj-k">Link</dt>
-          <dd>
-            {p.link ? (
-              <a href={p.link} target="_blank" rel="noopener">
-                {p.link.replace(/^https?:\/\//, '').replace(/\/$/, '')}  ↗
-              </a>
-            ) : (
-              '—  ↗'
-            )}
-          </dd>
+          {p.year && <><dt className="pj-k">Year</dt><dd>{p.year}</dd></>}
+          {p.link && (
+            <>
+              <dt className="pj-k">Link</dt>
+              <dd>
+                <a href={p.link} target="_blank" rel="noopener">
+                  {new URL(p.link).hostname.replace(/^www\./, '')} ↗
+                </a>
+              </dd>
+            </>
+          )}
           <dt className="pj-k">Tags</dt>
           <dd className="pj-tags">
             {p.disciplines.map((d) => (

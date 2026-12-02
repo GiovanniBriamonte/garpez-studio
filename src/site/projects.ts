@@ -1,6 +1,5 @@
 /*
  * Projects (Work grid, list and project pages). Order and channels from Figma.
- * TODO(Gyo): texts and gallery stills are placeholders until the content is ready.
  * Work-card previews live in /public/projects/preview/ (`cardVideo` or `cardImage`).
  * Full project films live in /public/projects/ and fill `heroVideo`.
  */
@@ -42,10 +41,6 @@ export type Project = {
   frames?: string[];
 };
 
-const PLACEHOLDER_ABOUT =
-  'Introducing a comprehensive brand identity and an engaging website for a cutting-edge maritime data platform, previously recognized as The Gate. This platform is designed to revolutionize the way maritime data is accessed and utilized, offering users a seamless experience that combines innovative technology with user-friendly design.';
-const PLACEHOLDER_WHAT = 'Two or three sentences on the problem and the idea behind it. Written like a headline, not like a case study.';
-
 const SERVICES_BRAND = { group: 'Brand identity', items: ['Strategy', 'Logo', 'Visual system'] };
 const SERVICES_WEB = { group: 'Website', items: ['Design', 'Development'] };
 
@@ -58,9 +53,9 @@ export const PROJECTS: Project[] = [
     disciplines: ['Brand identity', 'Website'],
     card: { h: 764, media: [476, 504] },
     mobileH: 350,
-    title: 'Marivo: a new identity and website for the maritime data platform once called The Gate.',
-    about: PLACEHOLDER_ABOUT,
-    whatWeDid: PLACEHOLDER_WHAT,
+    title: "Marivo takes its bearings from a swallow.",
+    about: "Marivo is a maritime data platform. Its identity needed to make sense in two places: out at sea, and on a screen full of information.",
+    whatWeDid: "We drew a swallow for its instinct for finding the way home. Three facets make up its wing, one for each founding partner. The same sea colours and precise shapes carry through to the website.",
     services: [SERVICES_BRAND, SERVICES_WEB],
     cardImage: '/projects/preview/marivo-prev.png',
     heroVideo: '/projects/marivo.mp4',
@@ -73,10 +68,11 @@ export const PROJECTS: Project[] = [
     disciplines: ['Brand identity', 'Website', 'Motion', 'UI/UX'],
     card: { h: 545, media: [476, 360] },
     mobileH: 262,
-    title: 'Aptide: title of the project, one line.',
-    about: PLACEHOLDER_ABOUT,
-    whatWeDid: PLACEHOLDER_WHAT,
-    services: [SERVICES_BRAND, SERVICES_WEB],
+    title: "Aptide gives municipal data a common language.",
+    about: "A question about a school budget can send a council member digging through spreadsheets, reports and past decisions. Aptide brings those sources together so Norwegian municipalities can see what an answer is based on.",
+    whatWeDid: "We took a square from the logo and used it to build patterns. The pictograms follow the shapes of the lettering, giving Aptide a family of signs that works across the website, interface and motion pieces.",
+    link: "https://aptide.ai",
+    services: [SERVICES_BRAND, SERVICES_WEB, { group: 'Motion', items: ['Animation'] }, { group: 'UI/UX', items: ['Interface design'] }],
     cardVideo: '/projects/preview/aptide-prev.mp4',
     heroVideo: '/projects/aptide.mp4',
   },
@@ -88,9 +84,10 @@ export const PROJECTS: Project[] = [
     disciplines: ['Brand identity', 'Website'],
     card: { h: 607, media: [476, 401] },
     mobileH: 300,
-    title: 'Osteria La Grassa: title of the project, one line.',
-    about: PLACEHOLDER_ABOUT,
-    whatWeDid: PLACEHOLDER_WHAT,
+    title: "Osteria La Grassa brings Emilia to Barcelona.",
+    about: "On Carrer de París in Barcelona’s Eixample, La Grassa serves the food of Emilia-Romagna: fresh pasta, tortellini and tagliatelle al ragù.",
+    whatWeDid: "We paired hand-lettered script with a small black-and-white illustration. They can sit together as a restaurant sign or stand apart. On the website, the lettering introduces La Grassa and the menu does the talking.",
+    link: "https://www.osterialagrassa.es/",
     services: [SERVICES_BRAND, SERVICES_WEB],
     cardVideo: '/projects/preview/lagrassa-loop.mp4',
     heroVideo: '/projects/lagrassa.mp4',
@@ -100,13 +97,14 @@ export const PROJECTS: Project[] = [
     arcade: 'magenta',
     name: 'Rarearth',
     channel: 4,
-    disciplines: ['Website', 'Motion'],
+    disciplines: ['Website'],
     card: { h: 545, media: [476, 360] },
     mobileH: 262,
-    title: 'Rarearth: title of the project, one line.',
-    about: PLACEHOLDER_ABOUT,
-    whatWeDid: PLACEHOLDER_WHAT,
-    services: [SERVICES_WEB, { group: 'Motion', items: ['Animation'] }],
+    title: "Rarearth gives used magnets another life.",
+    about: "Even when a motor stops working, its magnets still contain useful material. Rarearth recovers magnets from old motors and electronics and turns them into alloys that manufacturers can use again.",
+    whatWeDid: "We designed and built the website around the journey of a magnet. Visitors can follow the recycling process, explore the resulting materials or go straight to the team about a batch of magnets they want to recycle.",
+    link: "https://www.rarearth.it/",
+    services: [SERVICES_WEB],
     cardVideo: '/projects/preview/rarearth-prev.mp4',
   },
   {
@@ -118,9 +116,9 @@ export const PROJECTS: Project[] = [
     label: 'Branding',
     card: { h: 607, media: [476, 401] },
     mobileH: 300,
-    title: 'Vegman: title of the project, one line.',
-    about: PLACEHOLDER_ABOUT,
-    whatWeDid: PLACEHOLDER_WHAT,
+    title: "Vegman, a street food superhero.",
+    about: "Vegman serves entirely vegan street food. The brief gave us a character to work with from day one: if this place were a person, it would be a superhero.",
+    whatWeDid: "We gave Vegman chunky orange lettering on electric blue and a mascot to go with it. The name reads like the title on a comic cover, even when the logo is all you see.",
     services: [SERVICES_BRAND],
     cardImage: '/projects/preview/vegman-prev.png',
   },

@@ -48,7 +48,7 @@ const MENU: { label: string; tint: Tint; key: string }[] = [
 
 const EMPTY: Answers = { name: '', company: '', need: [], budget: '', start: '', email: '' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const NAME = { andrea: 'Andrea', giovanni: 'Giovanni', you: '' } as const;
+const NAME = { andrea: 'Andrea', giovanni: 'Gio', you: '' } as const;
 const TONE = { andrea: 560, giovanni: 440 } as const;
 
 const match = (list: string[], text: string) => list.find((o) => o.toLowerCase() === text.trim().toLowerCase());
@@ -161,8 +161,8 @@ export default function Chat() {
     if (!open || greeted.current) return;
     greeted.current = true;
     say(
-      { who: 'giovanni', text: "Hi! I'm Giovanni. What brings you here?" },
-      { who: 'andrea', text: "Hi! I'm Andrea. That's Giovanni over there." },
+      { who: 'giovanni', text: "Hi! I'm Gio. What brings you here?" },
+      { who: 'andrea', text: "Hi! I'm Andrea. That's Gio over there." },
     );
   }, [open, say]);
 
@@ -454,7 +454,7 @@ export default function Chat() {
       return;
     }
     if (lower === 'gyo') {
-      say({ who: 'giovanni', text: "That's me. Gyo, Gio, Giovanni: all fine." });
+      say({ who: 'giovanni', text: "That’s me. Call me Gio." });
       return;
     }
     if (lower === 'andrea') {

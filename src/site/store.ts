@@ -1,6 +1,5 @@
 /*
  * Store: fake products, all sold out (decided). Names, prices and icons from Figma.
- * TODO(Gyo): the categories and the descriptions other than Andrea's are placeholders.
  */
 export type Category = 'Apparel' | 'Objects' | 'Nonsense';
 
@@ -42,7 +41,7 @@ export const PRODUCTS: Product[] = [
     category: 'Nonsense',
     icon: '/store/logos.svg',
     size: [192, 144],
-    description: 'Every logo a client said no to, in one folder. Some of them were right. Most of them were not.',
+    description: 'Every logo a client said no to, in one folder. Yes, we kept the one you liked. It’s probably called final_final_3.',
     restock: 'Restock: after the next round of feedback.',
   },
   {
@@ -52,7 +51,7 @@ export const PRODUCTS: Product[] = [
     category: 'Objects',
     icon: '/store/ladybug.svg',
     size: [144, 144],
-    description: 'Our ladybug, soft enough to sleep with. She still eats pages that do not exist.',
+    description: 'The ladybug from our 404 page, stuffed and stitched. Soft enough to sleep with. Still eats missing pages.',
     restock: 'Restock: when she comes back from the footer.',
   },
   {
@@ -62,7 +61,7 @@ export const PRODUCTS: Product[] = [
     category: 'Objects',
     icon: '/store/remote.svg',
     size: [108, 192],
-    description: 'Changes the channel on garpez.tv. Only on garpez.tv. Batteries not included, buttons included.',
+    description: 'Point it at Garpez.TV and pick a channel. Point it at your actual TV and enjoy a quiet moment.',
     restock: 'Restock: when we find where we left it.',
   },
   {
@@ -72,7 +71,7 @@ export const PRODUCTS: Product[] = [
     category: 'Nonsense',
     icon: '/store/revisions.svg',
     size: [192, 108],
-    description: 'A voucher for one more round. Valid until we both agree it is done.',
+    description: 'Redeem for one last tiny change. Fold it twice and it fits neatly inside the scope of work.',
     restock: 'Restock: never, hopefully.',
   },
   {
@@ -82,7 +81,7 @@ export const PRODUCTS: Product[] = [
     category: 'Nonsense',
     icon: '/store/rain.svg',
     size: [96, 192],
-    description: 'Collected on Darres gate on a Tuesday in November. Smells like a bike ride to the studio.',
+    description: 'Collected on Darres gate one Tuesday in November. Open the lid for the full cycling-to-work experience.',
     restock: 'Restock: tomorrow, probably. It is Oslo.',
   },
 ];
