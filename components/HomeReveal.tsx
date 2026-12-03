@@ -53,7 +53,8 @@ export default function HomeReveal({ videoRef }: { videoRef: RefObject<HTMLVideo
     const place = () => {
       const w = stage.offsetWidth;
       const h = stage.offsetHeight;
-      Object.assign(crt.style, { left: `${w * 0.1449}px`, top: `${h * 0.1522}px`, width: `${w * 0.7103}px`, height: `${h * 0.5834}px` });
+      /* radius scales with the set: 22px at 1440×900 (stage 653px wide), checked against the 3D screen at 1440 and 2088 */
+      Object.assign(crt.style, { left: `${w * 0.1449}px`, top: `${h * 0.1522}px`, width: `${w * 0.7103}px`, height: `${h * 0.5834}px`, borderRadius: `${w * 0.0337}px` });
     };
     place();
     window.addEventListener('resize', place);
