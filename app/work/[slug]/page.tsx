@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { DISCIPLINE_TINT, PROJECTS, ch, labelOf, projectBySlug } from '@/src/site/projects';
 import ProjectHero from '@/components/ProjectHero';
-import ProjectGallery, { Stage } from '@/components/ProjectGallery';
+import ProjectGallery, { HeroRow } from '@/components/ProjectGallery';
 import { Pill } from '@/components/ui';
 import WaveLink from '@/components/WaveLink';
 import { Icon } from '@/components/icons';
@@ -60,8 +60,8 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
 
       {p.heroVideo ? (
         <ProjectHero src={p.heroVideo} />
-      ) : p.heroStage?.length ? (
-        <Stage items={p.heroStage} hero />
+      ) : p.heroRow?.length ? (
+        <HeroRow items={p.heroRow} />
       ) : p.heroImage ? (
         <ProjectHero image={p.heroImage} />
       ) : p.photos?.length ? (

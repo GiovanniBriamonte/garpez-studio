@@ -196,6 +196,16 @@ Un solo stile per tutti (decisione di Gyo, 3 dic): impostazione del toast di sha
 ### Lista di Work, passaggio del mouse (`ListRow` in `components/Work.tsx`)
 Tutto fluido, niente scatti: il numero scivola su mentre la freccia magenta entra da sinistra; il nome va 52px a sinistra; la freccia di destra esce verso destra e i tag scorrono fino al bordo, l'ultimo per primo. `justify-content` non si anima, quindi all'ingresso si misura lo spostamento (`--shift`) e si usa un `transform`. Nello spazio liberato salgono le anteprime (maschera dal basso più leggero zoom, 70 ms l'una dall'altra): media della card, poi video dell'hero, poi `frames`, massimo 3. Partono tutte dalla stessa linea verticale, 48px dopo la fine del nome più lungo della lista (Osteria La Grassa, già spostato di 52px), decisione di Gyo; se ne mostrano quante ci stanno prima dei tag. I video partono solo al passaggio (`preload="none"`), il secondo parte dal 40%. Stesso effetto col focus da tastiera.
 
+### Gallerie dei progetti (`components/ProjectGallery.tsx`, `blocks` in `src/site/projects.ts`)
+Ogni progetto ha la sua sequenza di blocchi, decisa con Gyo il 3 dic:
+- `full`: un pezzo 16:9 a tutta larghezza.
+- `row`: pezzi affiancati alla stessa altezza, larghi secondo la loro proporzione (`r` = larghezza/altezza dello spazio; il file viene ritagliato per riempirlo).
+- Le coppie di schermate verticali vanno in `row` a `TALL` (7:8) con `crop: 'top'`: due colonne alte quanto un blocco 16:9, tagliate sotto (le schermate sono fatte apposta). **Niente fondo grigio dietro** (Gyo).
+- In alto: `heroVideo`, altrimenti `heroImage` (Rarearth), altrimenti `heroRow` (Vegman: due quadrati semplici).
+- **Telefono:** quadrati e verticali in gruppo = carousel tipo Instagram, uno per volta con i pallini; tutto il resto uno sotto l'altro. **Mai un pezzo tagliato che spunta dal bordo** (Gyo).
+- I video partono solo quando sono sullo schermo.
+- Contenuti in `public/projects/p-contents/<progetto>/`. Le immagini si servono in WebP (qualità 88, massimo 2800px di larghezza per gli orizzontali, 1600 per verticali e quadrati). **Gli originali PNG/JPG sono ancora lì: si cancellano solo quando lo dice Gyo.** Da comprimere: `la-grassa/loop-2.mp4` (6,9 MB per 5 s).
+
 ### Tendina del prodotto (Store)
 Si apriva a 4 scatti e il margine sotto il testo compariva di colpo: sembrava un lag. Ora l'altezza scorre fluida (340 ms), il testo entra in dissolvenza e il + diventa − ruotando la sua barra verticale (disegnato in CSS, due barre da 2px).
 

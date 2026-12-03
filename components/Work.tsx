@@ -123,7 +123,7 @@ const SCREENS = [220, 280, 200, 240, 260, 300];
 
 /* what a list row previews on hover: the card media, the hero film (or picture), then the frames (max 3, no repeats) */
 function previews(p: Project): string[] {
-  const list = [p.cardVideo ?? p.cardImage, p.heroVideo ?? p.heroImage ?? p.heroStage?.[0]?.src, ...(p.frames ?? [])].filter((x): x is string => !!x);
+  const list = [p.cardVideo ?? p.cardImage, p.heroVideo ?? p.heroImage ?? p.heroRow?.[0]?.src, ...(p.frames ?? [])].filter((x): x is string => !!x);
   return [...new Set(list)].slice(0, 3);
 }
 const isVideo = (src: string) => /\.(mp4|webm|mov)$/i.test(src);

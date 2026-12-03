@@ -43,25 +43,28 @@ export type Project = {
   frames?: string[];
   /* the big landscape picture at the top when there is no film (decided 3/12: no video in its place) */
   heroImage?: string;
-  /* or a few pieces side by side on the grey stage at the top (Vegman: two squares) */
-  heroStage?: Media[];
+  /* or a few pieces side by side at the top, as a plain row (Vegman: two squares) */
+  heroRow?: Media[];
   /* the gallery under the texts, block by block (see Block) */
   blocks?: Block[];
 };
 
 /* A piece of the gallery: image or .mp4 (muted loop), and the ratio (width / height)
-   of its slot. When the slot ratio differs from the file, the file is cropped to fill it. */
-export type Media = { src: string; r: number };
+   of its slot. When the slot ratio differs from the file, the file is cropped to fill it,
+   from the top when crop is 'top' (the long screens are made to be cut at the bottom). */
+export type Media = { src: string; r: number; crop?: 'top' };
 /* Gallery blocks:
    full   one 16:9 piece across the page
    row    pieces side by side at one height, each as wide as its ratio asks (fills the width)
-   stage  portrait pieces on a grey 16:9 stage, so they are never taller than a full block */
-export type Block = { kind: 'full' | 'row' | 'stage'; items: Media[] };
+   Two portrait screens go in a row at TALL (7:8): two columns as high as a full 16:9 block. */
+export type Block = { kind: 'full' | 'row'; items: Media[] };
 
 const C = '/projects/p-contents';
 const m = (src: string, r: number): Media => ({ src: `${C}/${src}`, r });
 const W = 16 / 9;
 const P = 3 / 4;
+const TALL = 7 / 8;
+const top = (x: Media): Media => ({ ...x, crop: 'top' });
 
 const SERVICES_BRAND = { group: 'Brand identity', items: ['Strategy', 'Logo', 'Visual system'] };
 const SERVICES_WEB = { group: 'Website', items: ['Design', 'Development'] };
@@ -106,7 +109,7 @@ export const PROJECTS: Project[] = [
     blocks: [
       { kind: 'row', items: [m('aptide/loop.mp4', W), m('aptide/p-01.webp', P)] },
       { kind: 'full', items: [m('aptide/effect.mp4', W)] },
-      { kind: 'stage', items: [m('aptide/p-02.webp', P), m('aptide/p-03.webp', P)] },
+      { kind: 'row', items: [top(m('aptide/p-02.webp', TALL)), top(m('aptide/p-03.webp', TALL))] },
     ],
   },
   {
@@ -147,7 +150,7 @@ export const PROJECTS: Project[] = [
     heroImage: `${C}/rarearth/p-horizontal.webp`,
     blocks: [
       { kind: 'full', items: [m('rarearth/effect-02.mp4', W)] },
-      { kind: 'stage', items: [m('rarearth/p-01.webp', P), m('rarearth/p-02.webp', P)] },
+      { kind: 'row', items: [top(m('rarearth/p-01.webp', TALL)), top(m('rarearth/p-02.webp', TALL))] },
       { kind: 'full', items: [m('rarearth/effect.mp4', W)] },
     ],
   },
@@ -165,7 +168,7 @@ export const PROJECTS: Project[] = [
     whatWeDid: "We gave Vegman chunky orange lettering on electric blue and a mascot to go with it. The name reads like the title on a comic cover, even when the logo is all you see.",
     services: [SERVICES_BRAND],
     cardImage: '/projects/preview/vegman-prev.png',
-    heroStage: [m('vegman/loop.mp4', 1), m('vegman/mockup.webp', 1)],
+    heroRow: [m('vegman/loop.mp4', 1), m('vegman/mockup.webp', 1)],
     blocks: [
       { kind: 'row', items: [m('vegman/insta-01.webp', 1), m('vegman/insta-02.webp', 1), m('vegman/insta-03.webp', 1)] },
       { kind: 'row', items: [m('vegman/mockup-02.webp', 1844 / 1317), m('vegman/mockup-01.webp', 1485 / 990)] },
