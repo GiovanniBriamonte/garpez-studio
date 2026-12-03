@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "check:modes": "node scripts/check-modes.mjs"
   },
   "dependencies": {
     "@fontsource/archivo": "^5.3.0",
@@ -24,6 +25,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "playwright": "^1.63.0",
     "typescript": "^5"
   }
 }

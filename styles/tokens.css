@@ -5,15 +5,16 @@
  * The cream variables ("_non usare/…") are retired and are not exported.
  *
  * The colour block is re-declared on the parts of the page that keep their normal
- * colours in the cheat modes NEGATIVE and KONAMI (styles/cheats.css): footer, chat,
- * toasts, cart, small round buttons, filled pills, price tags…
+ * colours in the cheat modes NEGATIVE and KONAMI (styles/cheats.css): footer, mobile menu,
+ * small round buttons, filled pills, price tags… (toasts too in NEGATIVE: they are filled).
+ * Chat, cart and KONAMI toasts have their own dark / arcade version in styles/cheats.css.
  */
 :root,
 html.fx-negative
-  :is(.foot, .chat-wrap, .menu, .toast-zona, .cart-wrap, .nav-cart, .tag--prezzo, .g-sbtn,
+  :is(.foot, .menu, .toast-zona, .nav-cart, .tag--prezzo, .g-sbtn,
     .g-btn:not([data-colore='grigio']), .g-pill[data-stile='pieno']:not([data-tint='neutro'])),
 html.fx-konami
-  :is(.chat-wrap, .menu, .toast-zona, .cart-wrap, .tag--prezzo, .g-sbtn, .g-btn[data-colore='giallo'], .home-card,
+  :is(.menu, .tag--prezzo, .g-sbtn, .g-btn[data-colore='giallo'], .home-card,
     .g-pill[data-stile='pieno']:not([data-tint='neutro'])) {
   /* palette: 9 colours + white */
   --blu: #083bf7;
