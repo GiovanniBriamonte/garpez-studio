@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { DISCIPLINE_TINT, PROJECTS, ch, labelOf, projectBySlug } from '@/src/site/projects';
 import ProjectHero from '@/components/ProjectHero';
+import ProjectGallery from '@/components/ProjectGallery';
 import { Pill } from '@/components/ui';
 import WaveLink from '@/components/WaveLink';
 import { Icon } from '@/components/icons';
@@ -59,6 +60,8 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
 
       {p.heroVideo ? (
         <ProjectHero src={p.heroVideo} />
+      ) : p.heroImage ? (
+        <ProjectHero image={p.heroImage} />
       ) : p.photos?.length ? (
         <div className="pj-row pj-row--2" data-load="children">
           {p.photos.map((src, i) => (
@@ -110,6 +113,9 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
         </dl>
       </div>
 
+      {p.blocks?.length ? (
+        <ProjectGallery blocks={p.blocks} />
+      ) : (
       <div className="pj-gallery">
         {!p.photos?.length && (
           <div className="pj-row pj-row--2">
@@ -124,6 +130,7 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
           <Ph label="Immagine · 3:4" ratio="3 / 4" />
         </div>
       </div>
+      )}
 
       <section className="pj-more" aria-label="Next channel">
         <header className="pj-more-head">

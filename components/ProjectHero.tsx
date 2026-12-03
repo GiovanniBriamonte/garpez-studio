@@ -3,7 +3,7 @@
 /* Project hero: the film plays on its own, with no play badge or progress bar. */
 import { useEffect, useRef } from 'react';
 
-export default function ProjectHero({ src }: { src?: string }) {
+export default function ProjectHero({ src, image }: { src?: string; image?: string }) {
   const v = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -19,9 +19,11 @@ export default function ProjectHero({ src }: { src?: string }) {
   }, []);
 
   return (
-    <div className={src ? 'pj-hero pj-hero--film' : 'pj-hero'} data-load="tiles">
+    <div className={src || image ? 'pj-hero pj-hero--film' : 'pj-hero'} data-load="tiles">
       <div className="pj-hero-frame">
-        {src ? (
+        {image ? (
+          <img className="pj-hero-video" src={image} alt="" fetchPriority="high" />
+        ) : src ? (
           <video ref={v} className="pj-hero-video" src={src} muted loop playsInline preload="metadata" />
         ) : (
           <span className="ph-label pj-hero-ph">Video del progetto · 16:9 · 0:20</span>

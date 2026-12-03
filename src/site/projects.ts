@@ -41,7 +41,15 @@ export type Project = {
   photos?: string[];
   /* 6 frames for the list view */
   frames?: string[];
+  /* the big landscape picture at the top when there is no film (decided 3/12: no video in its place) */
+  heroImage?: string;
+  /* the gallery under the texts, block by block (see Block) */
+  blocks?: Block[];
 };
+
+/* Gallery blocks: full = one 16:9 piece across the page; pair / trio = side by side at
+   one ratio (trio of squares for the Instagram posts). Images or .mp4 (muted loops). */
+export type Block = { kind: 'full' | 'pair' | 'trio'; ratio: '16 / 9' | '4 / 3' | '3 / 4' | '1 / 1'; items: string[] };
 
 const SERVICES_BRAND = { group: 'Brand identity', items: ['Strategy', 'Logo', 'Visual system'] };
 const SERVICES_WEB = { group: 'Website', items: ['Design', 'Development'] };
@@ -61,6 +69,12 @@ export const PROJECTS: Project[] = [
     services: [SERVICES_BRAND, SERVICES_WEB],
     cardImage: '/projects/preview/marivo-prev.png',
     heroVideo: '/projects/marivo.mp4',
+    blocks: [
+      { kind: 'full', ratio: '16 / 9', items: ['/projects/p-contents/marivo/9.webp'] },
+      { kind: 'trio', ratio: '1 / 1', items: ['/projects/p-contents/marivo/2.webp', '/projects/p-contents/marivo/4.webp', '/projects/p-contents/marivo/5.webp'] },
+      { kind: 'pair', ratio: '4 / 3', items: ['/projects/p-contents/marivo/6.webp', '/projects/p-contents/marivo/7.webp'] },
+      { kind: 'pair', ratio: '4 / 3', items: ['/projects/p-contents/marivo/8.webp', '/projects/p-contents/marivo/1.webp'] },
+    ],
   },
   {
     slug: 'aptide',
@@ -77,6 +91,10 @@ export const PROJECTS: Project[] = [
     services: [SERVICES_BRAND, SERVICES_WEB, { group: 'Motion', items: ['Animation'] }, { group: 'UI/UX', items: ['Interface design'] }],
     cardVideo: '/projects/preview/aptide-prev.mp4',
     heroVideo: '/projects/aptide.mp4',
+    blocks: [
+      { kind: 'full', ratio: '16 / 9', items: ['/projects/p-contents/aptide/effect.mp4'] },
+      { kind: 'trio', ratio: '3 / 4', items: ['/projects/p-contents/aptide/p-01.webp', '/projects/p-contents/aptide/p-02.webp', '/projects/p-contents/aptide/p-03.webp'] },
+    ],
   },
   {
     slug: 'osteria-la-grassa',
@@ -93,6 +111,11 @@ export const PROJECTS: Project[] = [
     services: [SERVICES_BRAND, SERVICES_WEB],
     cardVideo: '/projects/preview/lagrassa-loop.mp4',
     heroVideo: '/projects/lagrassa.mp4',
+    blocks: [
+      { kind: 'pair', ratio: '16 / 9', items: ['/projects/p-contents/la-grassa/effect-1.mp4', '/projects/p-contents/la-grassa/effect-2.mp4'] },
+      { kind: 'pair', ratio: '3 / 4', items: ['/projects/p-contents/la-grassa/p-01.webp', '/projects/p-contents/la-grassa/loop-2.mp4'] },
+      { kind: 'full', ratio: '16 / 9', items: ['/projects/p-contents/la-grassa/loop.mp4'] },
+    ],
   },
   {
     slug: 'rarearth',
@@ -108,6 +131,12 @@ export const PROJECTS: Project[] = [
     link: "https://www.rarearth.it/",
     services: [SERVICES_WEB],
     cardVideo: '/projects/preview/rarearth-prev.mp4',
+    heroImage: '/projects/p-contents/rarearth/p-horizontal.webp',
+    blocks: [
+      { kind: 'full', ratio: '16 / 9', items: ['/projects/p-contents/rarearth/effect-02.mp4'] },
+      { kind: 'pair', ratio: '3 / 4', items: ['/projects/p-contents/rarearth/p-01.webp', '/projects/p-contents/rarearth/p-02.webp'] },
+      { kind: 'full', ratio: '16 / 9', items: ['/projects/p-contents/rarearth/effect.mp4'] },
+    ],
   },
   {
     slug: 'vegman',
@@ -123,7 +152,11 @@ export const PROJECTS: Project[] = [
     whatWeDid: "We gave Vegman chunky orange lettering on electric blue and a mascot to go with it. The name reads like the title on a comic cover, even when the logo is all you see.",
     services: [SERVICES_BRAND],
     cardImage: '/projects/preview/vegman-prev.png',
-    photos: ['/projects/preview/vegman-prev.png', '/projects/preview/vegman-prev.png'],
+    heroImage: '/projects/p-contents/vegman/mockup-02.webp',
+    blocks: [
+      { kind: 'trio', ratio: '1 / 1', items: ['/projects/p-contents/vegman/insta-01.webp', '/projects/p-contents/vegman/insta-02.webp', '/projects/p-contents/vegman/insta-03.webp'] },
+      { kind: 'trio', ratio: '1 / 1', items: ['/projects/p-contents/vegman/loop.mp4', '/projects/p-contents/vegman/mockup.webp', '/projects/p-contents/vegman/mockup-01.webp'] },
+    ],
   },
 ];
 
