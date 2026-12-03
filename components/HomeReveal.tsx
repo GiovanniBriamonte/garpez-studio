@@ -8,11 +8,12 @@ export default function HomeReveal({ videoRef }: { videoRef: RefObject<HTMLVideo
   useLayoutEffect(() => {
     const html = document.documentElement;
     if (!window.matchMedia('(min-width: 1200px) and (prefers-reduced-motion: no-preference)').matches) {
-      html.classList.remove('rv');
+      html.classList.remove('rv', 'rv-on');
       return;
     }
-    html.classList.add('rv');
-    const $ = (selector: string, root: ParentNode = document) => root.querySelector<HTMLElement>(selector);
+    /* rv-on tells the inline script in app/layout.tsx that the entry is running (else it drops rv after 4 s) */
+    html.classList.add('rv', 'rv-on');
+    const $ =(selector: string, root: ParentNode = document) => root.querySelector<HTMLElement>(selector);
     const speed = 2000 / 1220;
     const timers = new Set<number>();
     const intervals = new Set<number>();
@@ -41,7 +42,7 @@ export default function HomeReveal({ videoRef }: { videoRef: RefObject<HTMLVideo
     };
     const stage = $('.home-stage');
     const video = videoRef.current;
-    if (!stage || !video) { html.classList.remove('rv'); return; }
+    if (!stage || !video) { html.classList.remove('rv', 'rv-on'); return; }
     video.pause();
     try { video.currentTime = 0; } catch { /* metadata may not have loaded */ }
 
@@ -141,7 +142,7 @@ export default function HomeReveal({ videoRef }: { videoRef: RefObject<HTMLVideo
       if (done) return;
       done = true;
       cleanup();
-      html.classList.remove('rv');
+      html.classList.remove('rv', 'rv-on');
       video.play().catch(() => {});
     };
     const skip = (event: Event) => {
@@ -215,7 +216,7 @@ export default function HomeReveal({ videoRef }: { videoRef: RefObject<HTMLVideo
     });
     at(670, () => { const el = $('.talk--float'); show(el); animate(el, [{ transform: 'translateX(calc(100% + 96px))' }, { transform: 'translateX(0)' }], 250, 'steps(5, end)'); });
     at(1220, finish);
-    return () => { done = true; cleanup(); html.classList.remove('rv'); };
+    return () => { done = true; cleanup(); html.classList.remove('rv', 'rv-on'); };
   }, [videoRef]);
   return null;
 }

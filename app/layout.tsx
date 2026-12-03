@@ -96,7 +96,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={fonts} style={tvStyle} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement,p=location.pathname;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){if(p==='/'){if(innerWidth>=1200)d.classList.add('rv')}else if(p!=='/tv'&&p.indexOf('/tv/')!==0){d.classList.add('ld');setTimeout(function(){if(!d.classList.contains('ld-on'))d.classList.remove('ld')},3000)}}}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement,p=location.pathname;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){if(p==='/'){if(innerWidth>=1200){d.classList.add('rv');setTimeout(function(){if(!d.classList.contains('rv-on'))d.classList.remove('rv')},4000)}}else if(p!=='/tv'&&p.indexOf('/tv/')!==0){d.classList.add('ld');setTimeout(function(){if(!d.classList.contains('ld-on'))d.classList.remove('ld')},3000)}}}catch(e){}" }} />
       </head>
       <body suppressHydrationWarning>
         <script
