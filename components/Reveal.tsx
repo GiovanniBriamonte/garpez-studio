@@ -210,6 +210,29 @@ const list: Effect = (el, later, done) => {
 
 const EFFECTS: Record<Kind, Effect> = { decode, lines, tiles, list };
 
+/* pages already loaded once show at once from then on (the inline script in app/layout.tsx reads the same key) */
+const SEEN = 'garpez-seen';
+function seenPages(): string[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(SEEN) ?? '[]');
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+function markSeen(path: string) {
+  try {
+    const list = seenPages();
+    if (!list.includes(path)) localStorage.setItem(SEEN, JSON.stringify([...list, path]));
+  } catch { /* private mode: the reveal simply plays again */ }
+}
+
+/* React attaches its fiber to a node when it hydrates it. Nothing is written into markup before that:
+   nodes (canvas, spans) break hydration, attributes give a mismatch warning in development. */
+const hydrated = (el: HTMLElement) => Object.keys(el).some((key) => key.startsWith('__reactFiber$'));
+/* the wave covers the old page for 1 s: start loading under it instead of after it */
+const UNDER_WAVE = 300;
+
 export default function Reveal() {
   const path = usePathname();
   useLayoutEffect(() => {
@@ -217,7 +240,7 @@ export default function Reveal() {
     const tv = path === '/tv' || path.startsWith('/tv/');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const main = document.querySelector<HTMLElement>('main.site-main');
-    if (path === '/' || tv || motion.matches || !main) {
+    if (path === '/' || tv || motion.matches || !main || seenPages().includes(path)) {
       html.classList.remove('ld', 'ld-on');
       return;
     }
@@ -228,35 +251,40 @@ export default function Reveal() {
       const id = window.setTimeout(() => { timers.delete(id); fn(); }, ms);
       timers.add(id);
     };
+    /* run fn once React owns el (gives up waiting after ~1.5 s) */
+    const whenHydrated = (el: HTMLElement, fn: () => void, tries = 0) => {
+      if (hydrated(el) || tries >= 90) fn();
+      else later(16, () => whenHydrated(el, fn, tries + 1));
+    };
     const waiting = new Map<HTMLElement, Kind>();
     const running = new Map<HTMLElement, () => void>();
     let queue: HTMLElement[] = [];
+    let marked = false;
 
+    /* show without an effect */
     const open = (el: HTMLElement) => {
       waiting.delete(el);
       io.unobserve(el);
-      el.dataset.ld = 'in';
+      if (el.isConnected) whenHydrated(el, () => { el.dataset.ld = 'in'; });
     };
-    /* the effects add nodes (canvas, spans): never inside markup React has not hydrated yet,
-       or hydration fails (Work and Store grids hydrate a moment after the shell) */
-    const hydrated = (el: HTMLElement) => Object.keys(el).some((key) => key.startsWith('__reactFiber$'));
-    const start = (el: HTMLElement, tries = 0) => {
-      const kind = waiting.get(el);
-      if (!kind) return;
-      if (!hydrated(el) && tries < 90) {
-        later(16, () => start(el, tries + 1));
-        return;
-      }
-      open(el);
-      const finish = EFFECTS[kind](el, later, () => running.delete(el));
-      running.set(el, finish);
+    const start = (el: HTMLElement) => {
+      if (!waiting.has(el)) return;
+      whenHydrated(el, () => {
+        const kind = waiting.get(el);
+        if (!kind) return;
+        waiting.delete(el);
+        io.unobserve(el);
+        if (!marked) { marked = true; markSeen(path); }
+        el.dataset.ld = 'in';
+        running.set(el, EFFECTS[kind](el, later, () => running.delete(el)));
+      });
     };
 
-    /* the pixel wave covers the page while it changes: load once it has passed */
     const wave = document.querySelector('.pixel-wave');
-    const covered = () => !!wave?.classList.contains('is-on');
+    let held = !!wave?.classList.contains('is-on');
+    if (held) later(UNDER_WAVE, () => { held = false; flush(); });
     const flush = () => {
-      if (!queue.length || covered()) return;
+      if (!queue.length || held) return;
       const batch = queue
         .filter((el) => waiting.has(el))
         .map((el) => ({ el, r: el.getBoundingClientRect() }))
@@ -268,8 +296,6 @@ export default function Reveal() {
         else start(el);
       });
     };
-    const waveWatch = new MutationObserver(flush);
-    if (wave) waveWatch.observe(wave, { attributes: true, attributeFilter: ['class'] });
 
     const io = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -287,7 +313,7 @@ export default function Reveal() {
       found.forEach((kind, el) => {
         if (el.dataset.ld || waiting.has(el)) return;
         /* already scrolled past (back navigation): just show it */
-        if (el.getBoundingClientRect().bottom <= 0) { el.dataset.ld = 'in'; return; }
+        if (el.getBoundingClientRect().bottom <= 0) { open(el); return; }
         waiting.set(el, kind);
         io.observe(el);
       });
@@ -301,22 +327,23 @@ export default function Reveal() {
       for (const el of waiting.keys()) if (el.contains(event.target as Node)) open(el);
     };
     main.addEventListener('focusin', onFocus);
-    const stop = () => {
+    /* reduced motion switched on mid-visit: show everything, stop everything */
+    const onMotion = () => {
+      if (motion.matches) html.classList.remove('ld', 'ld-on');
+    };
+    motion.addEventListener('change', onMotion);
+
+    /* Unmount does not show what is still waiting: the next run decides (it always comes,
+       this lives in the shell). Writing here would touch markup React may not own yet. */
+    return () => {
       timers.forEach(window.clearTimeout);
       timers.clear();
       running.forEach((finish) => finish());
       running.clear();
-      waiting.forEach((_, el) => open(el));
-    };
-    motion.addEventListener('change', stop);
-
-    return () => {
-      stop();
       io.disconnect();
       changes.disconnect();
-      waveWatch.disconnect();
       main.removeEventListener('focusin', onFocus);
-      motion.removeEventListener('change', stop);
+      motion.removeEventListener('change', onMotion);
     };
   }, [path]);
   return null;

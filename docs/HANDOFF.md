@@ -138,7 +138,7 @@ Convenzioni: classi con prefisso `g-` per le primitive; CSS puro; breakpoint des
 
 ### Codici ed effetti
 - Effetti = classi su `<html>`: `fx-negative`, `fx-konami`, `fx-pixel`, più `has-fx`.
-- Storage: **trovati** in `localStorage['garpez-cheats']` (per sempre). **Attivi** in `sessionStorage['garpez-cheats-on']` (durano la visita). Altre chiavi: `garpez-sound`, `garpez-cookies`, `garpez-counted` (localStorage); `garpez-waved` (sessionStorage).
+- Storage: **trovati** in `localStorage['garpez-cheats']` (per sempre). **Attivi** in `sessionStorage['garpez-cheats-on']` (durano la visita). Altre chiavi: `garpez-sound`, `garpez-cookies`, `garpez-counted`, `garpez-seen` (pagine interne già viste, §5) (localStorage); `garpez-waved` (sessionStorage).
 - ARCADE si sblocca da solo dopo 1200 ms sull'arrivo in `/tv`. Toast, arpeggio, messaggio di Andrea.
 - GARPEZ: Andrea lo regala in chat. Il jingle suona allo sblocco anche a suono spento; poi solo navigando verso "/" (non al primo caricamento) e solo con suono acceso e GARPEZ attivo.
 - PIXEL tocca immagini e video di `.site-main`, **non** la TV 3D (troppo pesante).
@@ -170,7 +170,11 @@ Le pagine dichiarano cosa animare con `data-load`:
 
 **Regola:** gli scatti stanno su maschere, tasselli e lettere, **mai sulla posizione**. Il vecchio reveal muoveva gli elementi di 24px in 4 scatti e sembrava un lag.
 
-Funzionamento: pezzi che entrano insieme partono a 90 ms l'uno dall'altro (al massimo 5 intervalli). Partono quando il bordo alto supera il 92% dell'altezza della finestra, dopo che l'onda di pixel è passata, e solo dopo che React ha idratato l'elemento (altrimenti errore React #418 su Work e Store). Cosa è già sopra la finestra (ritorno indietro) si mostra senza effetto. Il focus da tastiera mostra subito l'elemento. Niente su `/`, `/tv` e con `prefers-reduced-motion`.
+**Una volta sola per pagina** (decisione di Gyo, 3 dic): la prima volta che si apre una pagina si vede il reveal; poi, ricaricando o tornandoci, i contenuti compaiono subito. Le pagine viste stanno in `localStorage['garpez-seen']`, scritte quando parte il primo effetto. Lo script nel `<head>` legge la stessa chiave e non mette `ld` sulle pagine già viste. Per rivedere il reveal: cancella `garpez-seen`.
+
+Funzionamento: pezzi che entrano insieme partono a 90 ms l'uno dall'altro (al massimo 5 intervalli). Partono quando il bordo alto supera il 92% dell'altezza della finestra. Arrivando con l'onda di pixel partono 300 ms dopo il cambio pagina, mentre l'onda sta ancora scoprendo la pagina (circa 440 ms dal clic; aspettare la fine dell'onda lasciava la pagina vuota per un secondo).
+
+**Niente si scrive nel markup prima che React l'abbia idratato**, nemmeno un attributo: i nodi (canvas, span) rompono l'idratazione (errore #418 su Work e Store), gli attributi danno un avviso in sviluppo. Lo smontaggio non mostra gli elementi in attesa: ci pensa il montaggio successivo (in sviluppo React monta, smonta e rimonta ogni effect). Cosa è già sopra la finestra (ritorno indietro) si mostra senza effetto. Il focus da tastiera mostra subito l'elemento. Niente su `/`, `/tv` e con `prefers-reduced-motion`.
 
 `html.ld` nasconde (opacity 0) ciò che non è caricato: lo mette lo script nel `<head>` prima del primo paint; `Reveal` aggiunge `ld-on`; se `ld-on` non arriva entro 3 s, lo script toglie `ld`.
 
