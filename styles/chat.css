@@ -1,0 +1,315 @@
+/*
+ * Let's talk · chat. Desktop panel is a compact blue card (360×600) that grows
+ * out of the Let's talk button. Mobile stays full screen (Figma 277:2817).
+ * Panel #f4f7ff, bubbles #e4ebff — not palette tokens.
+ */
+.chat-wrap,
+.chat-shell,
+.chat {
+  box-sizing: border-box;
+}
+.chat-wrap {
+  position: fixed;
+  z-index: 96;
+  right: var(--margine);
+  bottom: 48px;
+  width: 360px;
+  height: min(600px, calc(100svh - var(--header-h) - 80px));
+  border-radius: var(--contenitore);
+  pointer-events: none;
+}
+/* home: the button sits above the playback strip, so the panel shares its corner */
+@media (min-width: 1200px) {
+  html:is([data-page='home'], :has(.home)) .chat-wrap {
+    bottom: calc(48px + var(--margine));
+    height: min(600px, calc(100svh - var(--header-h) - 80px - var(--margine)));
+  }
+}
+.chat-shell {
+  pointer-events: auto;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--chat-surface);
+  color: var(--nero);
+}
+.chat-shell.is-flying {
+  position: fixed;
+  z-index: 96;
+}
+
+/* The shell crops the full-size conversation as it opens. */
+.chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 16px 16px 14px;
+}
+
+.chat-x {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--quadro);
+  background: transparent;
+  color: var(--blu);
+  cursor: pointer;
+}
+.chat-x:hover {
+  background: var(--blu-chiaro);
+}
+.chat-x:focus-visible {
+  outline: 2px solid var(--blu);
+  outline-offset: 2px;
+}
+.chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-right: 26px;
+}
+.chat-title {
+  margin: 0;
+  font-family: var(--f-pixel);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--blu);
+}
+.chat-head-azioni {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+.chat-linea {
+  flex: none;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--blu-chiaro);
+}
+
+.chat-thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+}
+.chat-thread::-webkit-scrollbar {
+  display: none;
+}
+/* latest messages at the bottom */
+.chat-thread-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.chat-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.chat-avatar {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: var(--quadro);
+  background: var(--blu);
+}
+.chat-avatar img {
+  position: absolute;
+  image-rendering: pixelated;
+}
+.chat-avatar--giovanni img { left: 5px; top: 4px; width: 22px; height: 29px; }
+.chat-avatar--andrea img { left: 5px; top: 3px; width: 22px; height: 29px; }
+.chat-testo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px 10px;
+  border-radius: var(--card);
+  background: #e4ebff;
+}
+.chat-nome,
+.chat-recap-k {
+  font-family: var(--f-sans);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--blu);
+}
+.chat-riga {
+  margin: 0;
+  font-family: var(--f-pixel);
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--nero);
+  overflow-wrap: anywhere;
+}
+.chat-msg--you {
+  justify-content: flex-end;
+}
+.chat-fumetto {
+  max-width: 80%;
+  margin: 0;
+  padding: 8px 12px 10px;
+  border-radius: var(--card);
+  background: var(--blu);
+  color: var(--bianco);
+  font-family: var(--f-pixel);
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* choices: indented under the avatars */
+.chat-scelte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-left: 44px;
+}
+.chat-rientro {
+  padding-left: 44px;
+}
+.chat-recap {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 14px 14px;
+  border-radius: var(--card);
+  background: var(--bianco);
+}
+.chat-recap-riga {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--blu-chiaro);
+}
+.chat-recap-k {
+  flex: none;
+  width: 72px;
+  padding-top: 3px;
+}
+.chat-recap-v {
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.chat-recap-azioni {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+}
+
+/* the line at the bottom */
+.chat-line {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 8px;
+  background: var(--bianco);
+}
+.chat-prompt {
+  font-family: var(--f-pixel);
+  font-size: 16px;
+  line-height: 1.1;
+  color: var(--blu);
+}
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nero);
+  font: 400 16px/1.3 var(--f-sans);
+  outline: none;
+}
+.chat-input::placeholder {
+  color: var(--grigio-600);
+}
+.chat-honey {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.g-sbtn.chat-send {
+  padding: 10px 16px;
+  border-radius: 3px;
+}
+.chat-nota {
+  margin: 0;
+  font-family: var(--f-sans);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  color: var(--grigio-600);
+}
+.chat-nota a {
+  color: var(--blu);
+}
+
+/* keep the button's box so the close animation can measure it */
+html.chat-open:not(.chat-closing) .talk {
+  visibility: hidden;
+}
+
+/* phones: full screen, the shell still grows from the button */
+@media (max-width: 767px) {
+  .chat-wrap {
+    inset: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+  }
+  .chat {
+    padding: 24px 20px 20px;
+  }
+  .chat-title {
+    font-size: 28px;
+  }
+  .chat-riga,
+  .chat-fumetto {
+    font-size: 16px;
+  }
+  .chat-head {
+    gap: 8px;
+  }
+  html.chat-open {
+    overflow: hidden;
+  }
+}
+
+
+html.chat-closing .talk { pointer-events: none; }

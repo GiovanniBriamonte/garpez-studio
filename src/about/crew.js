@@ -1,13 +1,13 @@
 /*
- * Everything the ABOUT channel says and shows. This is draft copy: names, roles, skills,
- * lines and mail addresses are placeholders to rewrite.
+ * Everything the ABOUT channel says and shows. Character profiles, skills,
+ * dialogue and contact details.
  *
  * Models go in /public/about. A character whose file is missing shows up as a block mannequin.
  */
 
 export const CREW = [
   {
-    name: "GYO",
+    name: "GIO",
     role: "ART DIRECTOR",
     tagline: "Make the logo smaller.",
     /* label, value 0-100 */
@@ -26,7 +26,7 @@ export const CREW = [
     /* Optional second file, for tools that export one animation per file: its first clip becomes the select. */
     selectModel: "",
     talk: {
-      intro: "You picked me. I'm GYO. I smile at everything, and I have no patience for the rest.",
+      intro: "You picked me. I'm Gio. I smile at everything, and I have no patience for the rest.",
       who: "We're Garpez, a branding studio. Two people, one television, zero account managers.",
       what: "Identities, logos, type, motion. Everything a brand needs to stop looking like its competitors.",
       work: "Good. Tell me about your brand. I'll smile. Don't make me wait.",
@@ -34,7 +34,7 @@ export const CREW = [
     },
   },
   {
-    name: "DREW",
+    name: "ANDREA",
     role: "BRAND STRATEGIST",
     tagline: "Trust me, it's a concept.",
     skills: [
@@ -48,7 +48,7 @@ export const CREW = [
     clips: { idle: "walk", select: "run" },
     selectModel: "",
     talk: {
-      intro: "Great choice! I'm DREW. I ask 'why' until the brand finally makes sense.",
+      intro: "Great choice! I'm Andrea. I ask 'why' until the brand finally makes sense.",
       who: "Garpez is a branding studio. He frowns at the kerning, I talk to humans. Somehow it works.",
       what: "Strategy, naming, identity, and the occasional television you can play with. You're inside one.",
       work: "Love that. Tell me what you're building and I'll bring the ideas. And the other guy.",

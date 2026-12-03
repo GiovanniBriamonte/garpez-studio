@@ -155,10 +155,13 @@ const inOutQuart = (t) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
  * channel change on the screen and a glitch pass on top. It resolves `true`
  * once the viewport is full of static (or `false` if the set never loaded).
  * @param {HTMLElement} stage
- * @param {{ reduce?: boolean, onActivate?: () => void, onHot?: (hot: boolean) => void }} [options]
+ * `video`: a <video> owned by the page (the landing's playback bar drives it);
+ * without it the stage makes and loops its own reel.
+ * `framing`: 'wide' leaves room around the set, 'tight' fills 1/1.1 of the stage (room for the tilt).
+ * @param {{ reduce?: boolean, onActivate?: () => void, onHot?: (hot: boolean) => void, video?: HTMLVideoElement, framing?: 'wide' | 'tight' }} [options]
  * @returns {{ destroy: () => void, dive: (ms?: number) => Promise<boolean> }}
  */
-export function mountLandingTv(stage, { reduce = false, onActivate, onHot } = {}) {
+export function mountLandingTv(stage, { reduce = false, onActivate, onHot, video: external, framing = 'wide' } = {}) {
   let disposed = false;
   let raf = 0;
   let failed = false;
@@ -248,13 +251,16 @@ export function mountLandingTv(stage, { reduce = false, onActivate, onHot } = {}
     cv.width = SCREEN[0];
     cv.height = SCREEN[1];
     const ctx = cv.getContext('2d');
-    const video = document.createElement('video');
-    video.src = REEL;
-    video.muted = true;
-    video.loop = true;
-    video.playsInline = true;
-    video.preload = 'auto';
-    video.play().catch(() => {});
+    let video = external;
+    if (!video) {
+      video = document.createElement('video');
+      video.src = REEL;
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.play().catch(() => {});
+    }
     drawScreen(ctx, video);
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -352,8 +358,9 @@ export function mountLandingTv(stage, { reduce = false, onActivate, onHot } = {}
       camera.aspect = w / h;
       if (tv) {
         const vfov = THREE.MathUtils.degToRad(camera.fov);
-        const needH = size.y * 1.32;
-        const needW = size.x * (w < 700 ? 1.12 : 1.5);
+        const tight = framing === 'tight';
+        const needH = size.y * (tight ? 1.1 : 1.32);
+        const needW = size.x * (tight ? 1.1 : w < 700 ? 1.12 : 1.5);
         const dist = Math.max(
           needH / 2 / Math.tan(vfov / 2),
           needW / 2 / Math.tan(vfov / 2) / camera.aspect,

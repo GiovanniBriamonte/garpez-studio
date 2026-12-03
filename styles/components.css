@@ -1,0 +1,159 @@
+/*
+ * Pill · Bottone piccolo · Bottone
+ * Values copied from the Figma components (padding, gap, radius, colours per variant).
+ * Movement follows the lab: stepped, never eased.
+ */
+
+/* ───────── Pill (square, 33px) ───────── */
+.g-pill {
+  --bg: var(--grigio-100);
+  --fg: var(--nero);
+  --led: var(--nero);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 10px 14px;
+  border: 0;
+  border-radius: var(--quadro);
+  background: var(--bg);
+  color: var(--fg);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: default;
+  transition: background-color 0.08s steps(2), color 0.08s steps(2);
+}
+a.g-pill,
+button.g-pill {
+  cursor: pointer;
+}
+.g-pill-led {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--led);
+}
+/* hover: the LED blinks twice */
+a.g-pill:hover .g-pill-led,
+button.g-pill:hover .g-pill-led {
+  animation: led-blink 0.5s steps(1) 2;
+}
+@keyframes led-blink {
+  50% { opacity: 0; }
+}
+
+/* Tinta */
+.g-pill[data-tint='blu'][data-stile='tinta'] { --bg: var(--blu-chiaro); --fg: var(--blu-testo); --led: var(--blu-testo); }
+.g-pill[data-tint='verde'][data-stile='tinta'] { --bg: var(--verde-chiaro); --fg: var(--verde-testo); --led: var(--verde-testo); }
+.g-pill[data-tint='giallo'][data-stile='tinta'] { --bg: var(--giallo); --fg: var(--nero); --led: var(--nero); }
+.g-pill[data-tint='arancio'][data-stile='tinta'] { --bg: var(--arancio-chiaro); --fg: var(--arancio-testo); --led: var(--arancio-testo); }
+.g-pill[data-tint='magenta'][data-stile='tinta'] { --bg: var(--magenta-chiaro); --fg: var(--magenta-testo); --led: var(--magenta-testo); }
+.g-pill[data-tint='viola'][data-stile='tinta'] { --bg: var(--viola-chiaro); --fg: var(--viola-testo); --led: var(--viola-testo); }
+.g-pill[data-tint='rosso'][data-stile='tinta'] { --bg: var(--rosso-chiaro); --fg: var(--rosso-testo); --led: var(--rosso-testo); }
+.g-pill[data-tint='neutro'][data-stile='tinta'] { --bg: var(--grigio-100); --fg: var(--nero); --led: var(--nero); }
+/* Pieno */
+.g-pill[data-tint='blu'][data-stile='pieno'] { --bg: var(--blu); --fg: var(--bianco); --led: var(--bianco); }
+.g-pill[data-tint='verde'][data-stile='pieno'] { --bg: var(--verde); --fg: var(--nero); --led: var(--nero); }
+.g-pill[data-tint='giallo'][data-stile='pieno'] { --bg: var(--nero); --fg: var(--giallo); --led: var(--giallo); }
+.g-pill[data-tint='arancio'][data-stile='pieno'] { --bg: var(--arancio); --fg: var(--nero); --led: var(--nero); }
+.g-pill[data-tint='magenta'][data-stile='pieno'] { --bg: var(--magenta); --fg: var(--nero); --led: var(--nero); }
+.g-pill[data-tint='viola'][data-stile='pieno'] { --bg: var(--viola); --fg: var(--nero); --led: var(--nero); }
+.g-pill[data-tint='rosso'][data-stile='pieno'] { --bg: var(--rosso); --fg: var(--bianco); --led: var(--bianco); }
+.g-pill[data-tint='neutro'][data-stile='pieno'] { --bg: var(--nero); --fg: var(--bianco); --led: var(--verde); }
+
+/* ───────── Bottone piccolo (round, 33px) ───────── */
+.g-sbtn {
+  --bg: var(--grigio-100);
+  --fg: var(--nero);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--tondo);
+  background: var(--bg);
+  color: var(--fg);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.08s steps(2), color 0.08s steps(2);
+}
+.g-sbtn--icon {
+  padding: 10px;
+}
+.g-sbtn-icon {
+  flex: none;
+  display: block;
+}
+.g-sbtn[data-tint='blu'][data-stile='tinta'] { --bg: var(--blu-chiaro); --fg: var(--blu-testo); }
+.g-sbtn[data-tint='verde'][data-stile='tinta'] { --bg: var(--verde-chiaro); --fg: var(--verde-testo); }
+.g-sbtn[data-tint='giallo'][data-stile='tinta'] { --bg: var(--giallo); --fg: var(--nero); }
+.g-sbtn[data-tint='arancio'][data-stile='tinta'] { --bg: var(--arancio-chiaro); --fg: var(--arancio-testo); }
+.g-sbtn[data-tint='magenta'][data-stile='tinta'] { --bg: var(--magenta-chiaro); --fg: var(--magenta-testo); }
+.g-sbtn[data-tint='viola'][data-stile='tinta'] { --bg: var(--viola-chiaro); --fg: var(--viola-testo); }
+.g-sbtn[data-tint='rosso'][data-stile='tinta'] { --bg: var(--rosso-chiaro); --fg: var(--rosso-testo); }
+.g-sbtn[data-tint='neutro'][data-stile='tinta'] { --bg: var(--grigio-100); --fg: var(--nero); }
+.g-sbtn[data-tint='blu'][data-stile='pieno'] { --bg: var(--blu); --fg: var(--bianco); }
+.g-sbtn[data-tint='verde'][data-stile='pieno'] { --bg: var(--verde); --fg: var(--nero); }
+.g-sbtn[data-tint='giallo'][data-stile='pieno'] { --bg: var(--nero); --fg: var(--giallo); }
+.g-sbtn[data-tint='arancio'][data-stile='pieno'] { --bg: var(--arancio); --fg: var(--nero); }
+.g-sbtn[data-tint='magenta'][data-stile='pieno'] { --bg: var(--magenta); --fg: var(--nero); }
+.g-sbtn[data-tint='viola'][data-stile='pieno'] { --bg: var(--viola); --fg: var(--nero); }
+.g-sbtn[data-tint='rosso'][data-stile='pieno'] { --bg: var(--rosso); --fg: var(--bianco); }
+.g-sbtn[data-tint='neutro'][data-stile='pieno'] { --bg: var(--nero); --fg: var(--bianco); }
+
+/* ───────── Bottone (Grande 52px / Sm 35px) ───────── */
+.g-btn {
+  --bg: var(--giallo);
+  --bg-on: var(--giallo-scuro);
+  --fg: var(--nero);
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 24px 18px 28px;
+  border: 0;
+  border-radius: var(--tondo);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 15px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.08s steps(2);
+}
+.g-btn[data-taglia='sm'] {
+  gap: 10px;
+  padding: 11px 18px;
+  font-size: 13px;
+}
+.g-btn[data-forma='quadrata'] {
+  border-radius: var(--quadro);
+}
+.g-btn-arrow {
+  flex: none;
+  display: block;
+}
+.g-btn[data-colore='giallo'] { --bg: var(--giallo); --bg-on: var(--giallo-scuro); --fg: var(--nero); }
+.g-btn[data-colore='blu'] { --bg: var(--blu); --bg-on: var(--blu-scuro); --fg: var(--bianco); }
+.g-btn[data-colore='grigio'] { --bg: var(--grigio-100); --bg-on: var(--grigio-300); --fg: var(--nero); }
+/* Stato = Premuto */
+.g-btn:active,
+.g-btn[aria-pressed='true'] {
+  background: var(--bg-on);
+}
+.g-btn:disabled,
+.g-btn[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+/* focus ring (README §8): 2px blue, white on blue */
+.g-pill:focus-visible,
+.g-sbtn:focus-visible,
+.g-btn:focus-visible {
+  outline: 2px solid var(--blu);
+  outline-offset: 2px;
+}
+.on-blu .g-pill:focus-visible,
+.on-blu .g-sbtn:focus-visible,
+.on-blu .g-btn:focus-visible {
+  outline-color: var(--bianco);
+}

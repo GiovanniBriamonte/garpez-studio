@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { mountTv } from '../src/tv-engine';
 import geo from '../src/tv-geometry.json';
 import type { VideoChannel } from './channels';
-import { clearTvOn, onReveal, peekTvOn, takeArrival } from '../src/transition/store';
+import { clearTvOn, onReveal, peekTvChannel, peekTvOn, takeArrival } from '../src/transition/store';
 
 /* set to false to arrive on /tv without the zoom-out from the screen */
 const ARRIVE_ZOOM = true;
@@ -69,7 +69,8 @@ export default function Television({ videos, models }: { videos: VideoChannel[];
     const root = rootRef.current;
     if (!root) return;
     const power = peekTvOn();
-    const stop = mountTv(root, videos, models, { power });
+    const channel = peekTvChannel();
+    const stop = mountTv(root, videos, models, { power, channel });
     /* keep the flag across a strict-mode remount; drop it once this visit has started */
     const clear = window.setTimeout(() => {
       if (power) clearTvOn();

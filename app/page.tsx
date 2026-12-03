@@ -1,6 +1,14 @@
+import type { Metadata } from 'next';
 import Landing from './landing';
-import '../styles/landing.css';
+import { ORGANIZATION, pageMeta } from '@/src/site/seo';
+
+export const metadata: Metadata = pageMeta({ path: '/' });
 
 export default function Page() {
-  return <Landing />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION) }} />
+      <Landing />
+    </>
+  );
 }

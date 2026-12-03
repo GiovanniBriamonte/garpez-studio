@@ -1,30 +1,85 @@
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
+import localFont from 'next/font/local';
 import { GeistMono } from 'geist/font/mono';
 import { GeistPixelSquare } from 'geist/font/pixel/square';
 import { GeistSans } from 'geist/font/sans';
-import { Chakra_Petch, Doto, Fredoka, Instrument_Serif } from 'next/font/google';
 import geo from '../src/tv-geometry.json';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../src/site/seo';
 import Shell from './shell';
+import '../styles/tokens.css';
+import '../styles/components.css';
+import '../styles/landing.css';
+import '../styles/chat.css';
+import '../styles/pages.css';
 import '../styles/tv.css';
 import '../styles/shell.css';
+import '../styles/reveal.css';
+import '../styles/load.css';
+import 'lenis/dist/lenis.css';
+import '../styles/cheats.css';
+import '../styles/desktop-type.css';
 
-const fredoka = Fredoka({ weight: '700', subsets: ['latin'], variable: '--font-fredoka', display: 'swap' });
-const serif = Instrument_Serif({ weight: '400', subsets: ['latin'], variable: '--font-serif', display: 'swap' });
-const doto = Doto({ weight: '900', subsets: ['latin'], variable: '--font-doto', display: 'swap' });
+/* Every font is self-hosted: no request to Google at build or run time. */
+
+/* Archivo Regular: pill, bottoni, navbar, toast (Canoni) */
+const archivo = localFont({
+  src: '../node_modules/@fontsource/archivo/files/archivo-latin-400-normal.woff2',
+  weight: '400',
+  style: 'normal',
+  variable: '--font-archivo',
+  display: 'swap',
+});
+
+/* the television (/tv) channels */
+const fredoka = localFont({
+  src: '../node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2',
+  weight: '700',
+  variable: '--font-fredoka',
+  display: 'swap',
+});
+const serif = localFont({
+  src: '../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2',
+  weight: '400',
+  variable: '--font-serif',
+  display: 'swap',
+});
+const doto = localFont({
+  src: '../node_modules/@fontsource/doto/files/doto-latin-900-normal.woff2',
+  weight: '900',
+  variable: '--font-doto',
+  display: 'swap',
+});
 /* the menus of the ABOUT channel */
-const chakra = Chakra_Petch({
-  weight: ['500', '700'],
-  style: ['normal', 'italic'],
-  subsets: ['latin'],
+const chakra = localFont({
+  src: [
+    { path: '../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: '../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-500-italic.woff2', weight: '500', style: 'italic' },
+    { path: '../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2', weight: '700', style: 'normal' },
+    { path: '../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-700-italic.woff2', weight: '700', style: 'italic' },
+  ],
   variable: '--font-chakra',
   display: 'swap',
 });
 
+/* defaults for every page; each page sets its own with pageMeta() (src/site/seo.ts) */
 export const metadata: Metadata = {
-  title: 'Garpez Co. — Creative studio',
-  description: 'Garpez is a branding studio.',
-  icons: { icon: '/system/favicon.svg' },
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  icons: { icon: '/system/favicon.svg', apple: '/apple-icon.png' },
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'en',
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: [{ url: '/og/garpez.png', width: 1200, height: 630, alt: 'Garpez: two people making brands, websites and motion.' }],
+  },
+  twitter: { card: 'summary_large_image' },
+  /* the address and numbers on the page are text, not links the phone invents */
+  formatDetection: { telephone: false, address: false, email: false },
 };
 
 const tvStyle = {
@@ -41,18 +96,28 @@ const tvStyle = {
   '--shade-h': `${geo.shade.h}%`,
 } as CSSProperties;
 
+const fonts = [
+  GeistPixelSquare.variable,
+  GeistSans.variable,
+  GeistMono.variable,
+  archivo.variable,
+  fredoka.variable,
+  doto.variable,
+  chakra.variable,
+  serif.variable,
+].join(' ');
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html
-      lang="en"
-      className={`${GeistPixelSquare.variable} ${GeistSans.variable} ${GeistMono.variable} ${fredoka.variable} ${doto.variable} ${chakra.variable} ${serif.variable}`}
-      style={tvStyle}
-    >
+    <html lang="en" className={fonts} style={tvStyle} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement,p=location.pathname;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){if(p==='/'){if(innerWidth>=1200){d.classList.add('rv');setTimeout(function(){if(!d.classList.contains('rv-on'))d.classList.remove('rv')},4000)}}else if(p!=='/tv'&&p.indexOf('/tv/')!==0&&(JSON.parse(localStorage.getItem('garpez-seen')||'[]')+'').split(',').indexOf(p)<0){d.classList.add('ld');setTimeout(function(){if(!d.classList.contains('ld-on'))d.classList.remove('ld')},3000)}}}catch(e){}" }} />
+      </head>
       <body suppressHydrationWarning>
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "if(location.pathname==='/tv'||location.pathname==='/tv/')document.body.classList.add('tv-mode')",
+              "if(location.pathname==='/tv'||location.pathname==='/tv/')document.body.classList.add('tv-mode');",
           }}
         />
         <Shell>{children}</Shell>

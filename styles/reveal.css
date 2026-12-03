@@ -1,0 +1,11 @@
+/* Each desktop home entry starts with the playback bar already in place. */
+html.rv :is(.nav-logo, .nav-voci, .nav-onair, .nav-sound, .home-about, .home-deck, .cookie--desk, .home-card, .home-stage, .visits--desk, .talk--float),
+html.rv .osd :is(.osd-play, .osd-ch, .osd-time) { visibility: hidden; }
+.rv-crt { position: absolute; z-index: 2; overflow: hidden; border-radius: 22px; background: #000; pointer-events: none; }
+.rv-crt-line { position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; background: #fff; transform: scaleX(0); }
+.rv-noise { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; }
+.rv-c { position: relative; }
+.rv-c.is-wait, .rv-c[data-g] { color: transparent; }
+.rv-c[data-g]::after { content: attr(data-g); position: absolute; left: 0; top: 0; color: var(--blu); font-family: var(--f-pixel); }
+.rv-px { position: absolute; z-index: 10; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); pointer-events: none; }
+@media (max-width: 1199px), (prefers-reduced-motion: reduce) { html.rv * { visibility: visible !important; } }

@@ -1,0 +1,324 @@
+/*
+ * Cheat effects (CODICI-ed-easter-egg.md, Figma frames "Dark-mode" and "Arcade-mode").
+ * Classes on <html>, set by src/site/cheats.ts:
+ *   fx-negative  NEGATIVE: dark version of the site (frames "… · Negative")
+ *   fx-konami    KONAMI: retro arcade mode (frames "… · Retro arcade mode")
+ *   fx-pixel     PIXEL: low-resolution images and video
+ *   has-fx       at least one effect is on (the "CODE ✕" pills are showing)
+ * The modes remap the colour tokens; the parts that keep their colours re-declare
+ * the token block (see the selector at the top of styles/tokens.css).
+ */
+
+/* ───────── pills of the active effects (Figma "Effetto attivo" 339:4497) ───────── */
+.fx-pills {
+  position: fixed;
+  z-index: 120;
+  left: 24px;
+  bottom: 24px;
+  display: flex;
+  gap: 8px;
+}
+/* square and dark in every mode (decided 3/12, as the Negative frame), reads "CODE ✕" */
+.fx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5ch;
+  padding: 10px 16px 10px 14px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--quadro);
+  background: #34332e;
+  color: #ffffff;
+  font: 400 13px/1 var(--f-ui);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.fx-pill:focus-visible {
+  outline: 2px solid var(--blu);
+  outline-offset: 2px;
+}
+@media (max-width: 1199px) {
+  .fx-pills {
+    left: 20px;
+    bottom: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* toasts move above the pills */
+@media (min-width: 1200px) {
+  html.has-fx .toast-zona { bottom: 81px; }
+}
+@media (max-width: 1199px) {
+  html.has-fx .toast-zona { bottom: max(84px, calc(28px + var(--fx-n, 1) * 49px)); }
+}
+
+/* ───────── KONAMI: counter in the navbar (Figma "Navbar cheat counter") ───────── */
+.nav-cheats {
+  display: none;
+}
+@media (min-width: 1200px) {
+  html.fx-konami .nav-row {
+    position: relative;
+  }
+  html.fx-konami .nav-cheats {
+    display: block;
+    position: absolute;
+    left: 216px;
+    top: 50%;
+    transform: translateY(-50%);
+    font: 400 14px/1.2 var(--f-pixel);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--giallo);
+    pointer-events: none;
+  }
+}
+
+/* ───────── scanlines (KONAMI only) ───────── */
+.fx-scan {
+  display: none;
+}
+html.fx-konami .fx-scan {
+  display: block;
+  position: fixed;
+  z-index: 140;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  background: repeating-linear-gradient(to bottom, #000 0 1px, transparent 1px 3px);
+  animation: fx-scan 8s linear infinite;
+}
+@keyframes fx-scan {
+  to { background-position: 0 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.fx-konami .fx-scan { animation: none; }
+}
+
+/* ───────── PIXEL ───────── */
+.fx-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+html.fx-pixel .site-main :is(img, video):not(.nf-0 img) {
+  filter: url(#fx-pixel);
+}
+
+/* ═════════ NEGATIVE ═════════ */
+html.fx-negative {
+  --nero: #ffffff;
+  --inchiostro: #ffffff;
+  --grigio-100: #34332e;
+  --grigio-300: #34332e;
+  --superficie: #3e3d38;
+  --grigio-400: rgb(255 255 255 / 0.4);
+  --grigio-600: rgb(255 255 255 / 0.6);
+  --nero-08: rgb(255 255 255 / 0.08);
+  --nero-15: rgb(255 255 255 / 0.12);
+  --nero-45: rgb(255 255 255 / 0.45);
+  /* tints: 18% of the colour on the page black (as in the Figma Negative frames) */
+  --blu-chiaro: #212a48;
+  --verde-chiaro: #204c2a;
+  --arancio-chiaro: #4e3222;
+  --magenta-chiaro: #4e2a44;
+  --viola-chiaro: #3e3449;
+  --rosso-chiaro: #452927;
+  --blu-testo: #8aa4ff;
+  --verde-testo: var(--verde);
+  --arancio-testo: var(--arancio);
+  --magenta-testo: var(--magenta);
+  --viola-testo: var(--viola);
+  --rosso-testo: #ff6b73;
+  background: #272622;
+}
+html.fx-negative body {
+  background: #272622;
+}
+/* /tv paints its own gradient under the header. Without this, the dark page
+   colour fills only the navbar and reads as a bar across the top. */
+html.fx-negative body.tv-mode {
+  background: linear-gradient(var(--tv-top) 50%, var(--tv-bottom) 50%);
+}
+html.fx-negative .g-pill[data-tint='giallo'][data-stile='tinta'] {
+  --bg: #4e4724;
+  --fg: var(--giallo);
+  --led: var(--giallo);
+}
+html.fx-negative .g-pill[data-tint='neutro'][data-stile='pieno'] {
+  --bg: #ffffff;
+  --fg: #272622;
+}
+html.fx-negative :is(.work-card-media, .pj-more-media, .st-foto, .pd-foto) {
+  background: var(--grigio-800);
+}
+html.fx-negative .tag--sold {
+  color: #272622;
+}
+html.fx-negative .cookie {
+  background: #34332e;
+}
+@media (max-width: 1199px) {
+  html.fx-negative .pv-indice { background: #272622; }
+}
+
+/* chat and cart: the dark surface of the Negative frames, blue text lightened */
+html.fx-negative :is(.chat-wrap, .talk) {
+  --chat-surface: #34332e;
+}
+html.fx-negative .talk {
+  color: var(--blu-testo);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+html.fx-negative .chat-testo {
+  background: var(--blu-chiaro);
+}
+html.fx-negative :is(.chat-line, .chat-recap) {
+  background: #272622;
+}
+html.fx-negative :is(.chat-title, .chat-x, .chat-nome, .chat-recap-k, .chat-prompt, .chat-nota a) {
+  color: var(--blu-testo);
+}
+html.fx-negative .chat-shell {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+html.fx-negative .cart {
+  background: #34332e;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+html.fx-negative .cart-velo {
+  background: rgb(0 0 0 / 0.5);
+}
+html.fx-negative .cart-checkout {
+  background: #272622;
+}
+
+/* ═════════ KONAMI (retro arcade mode) ═════════ */
+html.fx-konami {
+  --f-sans: var(--f-pixel);
+  --f-ui: var(--f-pixel);
+  --nero: #ffffff;
+  --inchiostro: #ffffff;
+  --grigio-100: transparent;
+  --superficie: rgb(255 255 255 / 0.1);
+  --grigio-400: rgb(255 255 255 / 0.6);
+  --grigio-600: #ffffff;
+  --nero-08: rgb(255 255 255 / 0.3);
+  --nero-15: rgb(255 255 255 / 0.3);
+  --nero-45: rgb(255 255 255 / 0.5);
+  --blu-chiaro: transparent;
+  --verde-chiaro: transparent;
+  --arancio-chiaro: transparent;
+  --magenta-chiaro: transparent;
+  --viola-chiaro: transparent;
+  --rosso-chiaro: transparent;
+  --blu-testo: #8aa4ff;
+  --verde-testo: var(--verde);
+  --arancio-testo: var(--arancio);
+  --magenta-testo: var(--magenta);
+  --viola-testo: var(--viola);
+  --rosso-testo: #ff6b73;
+  background: #111111;
+}
+html.fx-konami body {
+  background: #111111;
+}
+
+/* thick outlines: 2px strokes, filled things in their own colour */
+html.fx-konami :is(.g-pill, .nav-logo, .nav-voce, .nav-box, .nav-sound, .g-btn[data-colore='grigio']) {
+  border: 2px solid var(--kb, currentColor);
+}
+html.fx-konami .g-pill[data-stile='pieno'] { --kb: var(--bg); }
+html.fx-konami .g-pill[data-tint='giallo'][data-stile='tinta'] { --bg: transparent; --fg: var(--giallo); --led: var(--giallo); }
+html.fx-konami .nav-voce[aria-current='page'] { --kb: var(--blu); }
+html.fx-konami .nav-onair { --kb: var(--verde); }
+html.fx-konami .nav-cart { background: transparent; color: var(--giallo); }
+
+/* UI labels: Geist Pixel 14, +8% */
+html.fx-konami :is(.g-pill, .nav-voce, .nav-box, .t-ui, .tag, .fx-pill) {
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+}
+
+/* Work */
+html.fx-konami .work-card-media {
+  border-radius: 0;
+  background: transparent;
+  outline: 2px solid var(--k, #ffffff);
+  outline-offset: -2px;
+}
+html.fx-konami .work-card-disc span[style] { color: var(--k); }
+html.fx-konami .work-you { border-radius: 0; }
+html.fx-konami .tag--sold { color: #111111; }
+html.fx-konami .ph-label { color: #111111; letter-spacing: 0; }
+@media (min-width: 1200px) {
+  html.fx-konami :is(.work-card-label, .work-card-label strong, .pj-servizi ul, .pj-dati dd, .pj-more-cap, .st-nota, .foot-col a, .foot-col p) {
+    font-size: 20px;
+  }
+  html.fx-konami .work-card-label { line-height: 1.2; }
+  html.fx-konami .card-ph .ph-label { font-size: 20px; }
+}
+
+/* surfaces that would vanish on #111 */
+html.fx-konami .pj-hero { outline: 2px solid #ffffff; outline-offset: -2px; }
+html.fx-konami .cookie { background: transparent; box-shadow: inset 0 0 0 2px #ffffff; }
+html.fx-konami .home-deck { box-shadow: inset 0 0 0 2px #ffffff; }
+html.fx-konami .visits-num { border-width: 2px; }
+
+/* footer: outlined labels (Figma "Headline · etichette", arcade) */
+html.fx-konami .foot-label:not(.foot-label--a) {
+  background: transparent;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 2px var(--lc);
+}
+html.fx-konami .foot-label--got { --lc: var(--giallo); }
+html.fx-konami .foot-label--project { --lc: var(--magenta); }
+html.fx-konami .foot-label--lets { --lc: var(--verde); }
+html.fx-konami .foot-label--talk { --lc: var(--arancio); }
+
+/* the effect pill (Figma "Mode off · KONAMI ✕") */
+html.fx-konami .fx-pill {
+  border: 2px solid var(--giallo);
+  background: #111111;
+  color: var(--giallo);
+}
+
+/* chat, cart, toasts: black panels with 2px outlines, filled things outlined in their colour */
+html.fx-konami :is(.chat-wrap, .talk) {
+  --chat-surface: #111111;
+}
+html.fx-konami .talk {
+  color: var(--blu-testo);
+  box-shadow: inset 0 0 0 2px var(--blu-testo);
+}
+html.fx-konami .chat-shell {
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+html.fx-konami :is(.chat-testo, .chat-line, .chat-recap) {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.3);
+}
+html.fx-konami :is(.chat-title, .chat-x, .chat-nome, .chat-recap-k, .chat-prompt, .chat-nota a) {
+  color: var(--blu-testo);
+}
+html.fx-konami .cart {
+  background: #111111;
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+html.fx-konami .cart-velo {
+  background: rgb(0 0 0 / 0.6);
+}
+html.fx-konami .cart-checkout {
+  border: 2px dashed rgb(255 255 255 / 0.3);
+}
+html.fx-konami .toast {
+  border-radius: 0;
+  background: #111111;
+  box-shadow: inset 0 0 0 2px var(--led);
+}
+html.fx-konami .toast-desc { font-family: var(--f-pixel); }
+html.fx-konami .toast :is(.toast-azione, .toast-x) { border-radius: 0; }

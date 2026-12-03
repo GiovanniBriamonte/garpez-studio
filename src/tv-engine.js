@@ -7,6 +7,14 @@ const SPRITE = geo.sprite;
 /* How much the tube glass bends the picture; shared by the shader and the pointer mapping. */
 const CURVE_X = 0.009,
   CURVE_Y = 0.013;
+/* Same key as the navbar sound button (src/site/sound.tsx). Off unless the visitor turned it on. */
+function siteSoundOn() {
+  try {
+    return localStorage.getItem("garpez-sound") === "on";
+  } catch (e) {
+    return false;
+  }
+}
 function family(variable, fallback) {
   const stack = getComputedStyle(document.documentElement)
     .getPropertyValue(variable)
@@ -18,6 +26,7 @@ function family(variable, fallback) {
  * Starts the television inside `root`; `videos` ({ name, src }) become the first channels,
  * `models` lists the character files found in /public/about for the ABOUT channel.
  * `options.power` starts the set already on, tuned to channel 1.
+ * `options.channel` names a station to tune instead (matched against the channel name).
  * Returns a function that stops it.
  *
  * A channel is { name, draw(c, now) } plus, optionally: `video`, `amb`, `info`, and for
@@ -65,7 +74,8 @@ export function mountTv(root, videos = [], models = [], options = {}) {
   let power = !!options.power,
     ch = 0,
     raf = 0,
-    muted = false,
+    /* the navbar sound button is the master mute, including this set */
+    muted = !siteSoundOn(),
     busy = false;
   const sound = createAudio(() => muted);
   const { sfx, setAmbience, timers } = sound;
@@ -116,10 +126,11 @@ export function mountTv(root, videos = [], models = [], options = {}) {
         snow(c, 0.6);
         return;
       }
-      const k = Math.min(W / el.videoWidth, H / el.videoHeight),
-        w = el.videoWidth * k,
+      /* Fit the tube's width. A wider film keeps both sides and leaves a little black above and below. */
+      const k = W / el.videoWidth,
+        w = W,
         h = el.videoHeight * k;
-      c.drawImage(el, (W - w) / 2, (H - h) / 2, w, h);
+      c.drawImage(el, 0, (H - h) / 2, w, h);
     };
   }
   function videoEl(src) {
@@ -174,6 +185,11 @@ export function mountTv(root, videos = [], models = [], options = {}) {
   });
   CH.splice(Math.min(2, CH.length), 0, commercial);
   CH.splice(Math.min(3, CH.length), 0, about);
+  if (options.channel) {
+    const want = String(options.channel).toUpperCase();
+    const tuned = CH.findIndex((c) => c.name === want);
+    if (tuned >= 0) ch = tuned;
+  }
 
   const nimg = ctx.createImageData(W, H),
     nbuf = new Uint32Array(nimg.data.buffer);
@@ -338,7 +354,7 @@ export function mountTv(root, videos = [], models = [], options = {}) {
         c += b * (GLOW / 21.5);
         float l = dot(c, vec3(.299, .587, .114));
         c = mix(vec3(l), c, 1.25); c = (c - .5) * 1.05 + .5; c *= 1.04;
-        c *= .88 + .12 * sin((u.y * res.y - .25) * 6.2832);
+        c *= .94 + .06 * sin((u.y * res.y - .25) * 6.2832);
         float m = mod(gl_FragCoord.x, 3.);
         c *= m < 1. ? vec3(1., .93, .93) : (m < 2. ? vec3(.93, 1., .93) : vec3(.93, .93, 1.));
         gl_FragColor = vec4(c, 1.);
@@ -632,12 +648,21 @@ export function mountTv(root, videos = [], models = [], options = {}) {
     if (power && !busy && ch !== i) prevCh = ch;
     setChannel(ch === i ? prevCh : i);
   }
-  function toggleMute() {
-    muted = !muted;
+  function applyMute(showOsd) {
+    muted = !siteSoundOn();
     if (sound.master) sound.master.gain.value = muted ? 0 : 1;
     for (const c of CH) if (c.video) c.video.muted = muted;
-    osdUntil = performance.now() + 1500;
+    if (showOsd && power) osdUntil = performance.now() + 1500;
+    if (!muted && power) syncVideos();
   }
+  function toggleMute() {
+    window.dispatchEvent(new CustomEvent("garpez:sound-toggle"));
+  }
+  cleanups.push(
+    listen(window, "garpez:sound", (e) => {
+      applyMute(!(e.detail && e.detail.quiet));
+    }),
+  );
 
   const pressed = [...root.querySelectorAll(".pressed")],
     shades = [...root.querySelectorAll(".shade")],
@@ -774,7 +799,7 @@ export function mountTv(root, videos = [], models = [], options = {}) {
       document.fonts.load(`${style} 20px "${first(F_UI)}"`);
   }
 
-  /* Home opens the set already tuned to channel 1, picture up, no power-on sweep. */
+  /* Home opens the set already tuned, picture up, no power-on sweep. */
   if (power) {
     glowCol = [255, 255, 255];
     syncVideos();
