@@ -364,8 +364,9 @@ export default function Chat() {
     return () => document.documentElement.classList.remove('chat-open', 'chat-closing');
   }, []);
 
+  /* runs again once the panel is mounted (present), so the line really gets the cursor */
   useEffect(() => {
-    if (!open) return;
+    if (!open || !present) return;
     inputRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') chat.close();
@@ -387,7 +388,7 @@ export default function Chat() {
     return () => {
       window.removeEventListener('keydown', onKey);
     };
-  }, [open]);
+  }, [open, present]);
 
   /* ~ / or ` open the chat with the cursor in the line */
   useEffect(() => {

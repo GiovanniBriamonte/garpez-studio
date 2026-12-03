@@ -145,12 +145,13 @@ Convenzioni: classi con prefisso `g-` per le primitive; CSS puro; breakpoint des
 - 5/5 trovati: dovrebbe comparire un canale segreto nella TV. **Il materiale non esiste ancora.**
 
 ### ⚠ Fragilità di NEGATIVE e KONAMI (importante)
-I colori sono token CSS ridefiniti sotto `html.fx-negative` / `html.fx-konami`. Le zone che devono restare nei colori normali (footer, chat, toast, carrello, bottoni tondi, pill piene, tag prezzo, `.home-card`) sono elencate in un **selettore lungo in cima a `styles/tokens.css`** che ri-dichiara il blocco colori.
-**Ogni nuovo componente con sfondo colorato va aggiunto lì**, altrimenti in NEGATIVE/KONAMI cambia colore senza che nessuno lo noti. È il punto più facile da rompere e non ha test.
+I colori sono token CSS ridefiniti sotto `html.fx-negative` / `html.fx-konami`. Le zone che devono restare nei colori normali (footer, menu mobile, bottoni tondi, pill piene, tag prezzo; in NEGATIVE i toast e il carrello della navbar; in KONAMI `.home-card`) sono elencate in un **selettore lungo in cima a `styles/tokens.css`** che ri-dichiara il blocco colori.
+Chat, bottone Let's talk, carrello e (in KONAMI) toast **seguono** le modalità (decisione di Gyo, 3 dic): stili in fondo alle sezioni NEGATIVE e KONAMI di `styles/cheats.css`. NEGATIVE = superfici `#34332e`/`#272622` con bordo bianco 12%; KONAMI = nero `#111` con contorni da 2px, toast contornati nel loro colore.
+**Controllo automatico:** `npm run build && npm start`, poi `npm run check:modes` (`BASE=` per un'altra porta). Apre 7 pagine × pagina/chat/carrello/toast in entrambe le modalità e segnala superfici rimaste chiare o testo blu scuro su scuro; esce con 1 se trova qualcosa. Le eccezioni volute stanno in `ALLOWED` nello script. Attenzione: se il server gira su una build poi rifatta, il CSS non carica e il controllo segnala centinaia di falsi problemi (blu 0,0,238 e grigio 239 sono gli stili di default del browser).
 
 ### Chat e email
-- Domande una alla volta: nome, provenienza (facoltativa), cosa serve (multipla), budget, quando, "anything else" (facoltativa), email. Poi riepilogo → *Send it*.
-- `POST /api/lets-talk`: Resend via REST, `replyTo` = email del cliente. Honeypot `website`. Validazione server. **Rate limit 5/ora per IP, ma in memoria per istanza: su Vercel serverless è un limite debole.** Se serve davvero, va spostato su Upstash.
+- Domande una alla volta: nome, provenienza (facoltativa), cosa serve (multipla), budget, quando, email. ("Anything else?" non c'è nel codice: vedi §7.) Poi riepilogo → *Send it*.
+- `POST /api/lets-talk`: Resend via REST, `replyTo` = email del cliente. Honeypot `website`. Validazione server. Rate limit 5/ora per IP su Upstash (`src/site/redis.ts`, chiave `garpez:talk:<hash IP>:<ora>`, l'IP non si salva in chiaro); senza Upstash ricade sul limite in memoria per istanza.
 - Env: `RESEND_API_KEY` (obbligatoria), `LETS_TALK_FROM` (default `Garpez chat <chat@garpez.studio>`: **deve essere un mittente verificato su Resend**), `LETS_TALK_TO` (default `ciao@garpez.studio`).
 - Comandi in chat: `help`, `off`, `tv`, `work`, `info`, `store`, `mute`; bonus GYO e ANDREA.
 
@@ -178,10 +179,15 @@ Funzionamento: pezzi che entrano insieme partono a 90 ms l'uno dall'altro (al ma
 
 `html.ld` nasconde (opacity 0) ciò che non è caricato: lo mette lo script nel `<head>` prima del primo paint; `Reveal` aggiunge `ld-on`; se `ld-on` non arriva entro 3 s, lo script toglie `ld`.
 
-Oggi è applicato a: pagina progetto, Info, griglia Work, griglia Store. Store prodotto, 404 e Privacy non lo hanno.
+Oggi è applicato a: pagina progetto, Info, griglia Work, griglia Store, 404. Store prodotto e Privacy no (decisione di Gyo: solo la 404 in più).
 
 ### Lenis (`components/SmoothScroll.tsx`)
 Solo rotella; il touch resta nativo. Spento su `/tv`. `autoToggle`: si ferma da solo quando il menu mobile o la chat mettono `overflow: hidden` su `<html>`. Chat, menu e carrello scorrono nativi (lista `NATIVE` nel file): **ogni nuovo pannello con uno scroll suo va aggiunto lì**. Al cambio pagina `lenis.reset()` toglie l'inerzia rimasta. Non usare `stop()`/`start()` per questo: con `autoToggle` passano da `overflow` e Lenis resta bloccato.
+
+### Apertura e chiusura di chat e carrello (3 dic, niente pixel)
+- **Chat** (`components/Chat.tsx`): il bottone si allarga fino alla larghezza del pannello sulla sua riga, poi il pannello sale (440 ms); testata, linea, messaggi, campo e nota entrano a cascata, la X ruota. In chiusura il contenuto sparisce (130 ms), il pannello si ripiega sulla riga del bottone e poi si stringe dentro (300 ms), il bottone fa un piccolo rimbalzo. Se si inverte a metà, parte dal rettangolo visibile e va dritto alla fine.
+- **Carrello** (`components/CartDrawer.tsx`): entra da destra con un leggero rimbalzo, le righe seguono a 50 ms, il logo arriva per ultimo ruotando. Ora ha anche l'uscita (prima spariva di colpo): il pannello resta montato finché non è uscito, `inert` nel frattempo.
+- Con `prefers-reduced-motion` entrambi compaiono e spariscono senza animazione.
 
 ### Barra blu sotto la TV
 È un `<button>`: tap = play/pausa, 10 quadratini = avanzamento reale, timecode = `currentTime`.
@@ -213,14 +219,14 @@ Se serve rifarli: ffmpeg (`xfade` per i loop, `lutrgb` per la tinta, `settb=1/30
 ## 7. Decisioni aperte (chiedi a Gyo, non scegliere)
 
 1. ~~Spazio sotto le pagine~~: **chiuso**, uniformato da Gyo (08c0af1).
-2. **Icona del suono acceso:** manca.
-3. **"Anything else?"** nella chat: la domanda c'è nel flusso, ma la sua forma finale va confermata.
-4. **Pill dell'effetto attivo:** tonda o quadrata?
+2. ~~Icona del suono acceso~~: **chiuso**, c'è.
+3. **"Anything else?"** nella chat: la TODO la cita, ma nel flusso non esiste (nome → provenienza → cosa serve → budget → quando → email). Aggiungerla come domanda facoltativa prima dell'email?
+4. ~~Pill dell'effetto attivo~~: **chiuso**, quadrata scura in tutte le modalità, scrive "CODICE ✕".
 5. **Faccine / "Let's talk":** il bottone ora ha il gamepad; le faccine sono morte, ma resta traccia nei doc vecchi.
 6. **Marchio La Grassa:** interno bianco o rosso (§6).
-7. **Reveal su mobile:** non è disegnato. Oggi non parte sotto i 1200.
+7. **Reveal su mobile:** non è disegnato. Oggi non parte sotto i 1200. Gyo: lo facciamo per ultimo.
 8. NEGATIVE: Figma non ha la modalità Dark nelle variabili; i colori sono presi dai frame. Il blu del testo sulle tinte scure è schiarito (`#6b8bff`) per leggerlo: da approvare.
-9. NEGATIVE e KONAMI: chat, toast, carrello e bottoni tondi restano nei colori normali perché non sono disegnati in dark/arcade. Va bene o li vuole anche lui?
+9. ~~NEGATIVE e KONAMI per chat, toast, carrello~~: **chiuso**, seguono le modalità (§5).
 10. 404: PIXEL si sblocca cliccando lo "0".
 
 ---
@@ -253,12 +259,12 @@ Verificato il 3 dic: il testo "about" a fine sequenza torna identico all'HTML de
 5. **Versione 2:** salvaschermo, titoli di coda (KONAMI ora attiva la modalità retrò, quindi serve un altro innesco), dive al contrario uscendo dalla TV.
 
 ### Checklist blocco 6
-- [ ] Ogni pagina a 390, 768, 1024, 1440, 2088.
+- [x] ~~Ogni pagina a 390, 768, 1024, 1440, 2088~~: saltato, Gyo ha cambiato il layout.
 - [ ] Telefono vero: dive, barra blu, cookie nella TV, chat a tutto schermo, scorrimenti laterali.
-- [ ] Tastiera: focus visibile su tutte le pill, chat con focus intrappolato e ritorno del focus, `Esc`.
-- [ ] Contrasto in NEGATIVE e KONAMI.
+- [x] Tastiera (3 dic, in headless): la chat mette il cursore nel campo, il Tab resta dentro, `Esc` chiude e il focus torna al bottone; il carrello prende il focus e si chiude con `Esc`. Corretto un bug: aprendo la chat il focus finiva sul `<body>`. Da rivedere a occhio il focus visibile sulle pill.
+- [x] Contrasto in NEGATIVE e KONAMI: `npm run check:modes` pulito (3 dic).
 - [ ] `prefers-reduced-motion`: niente si muove, tutto si legge, i video non partono da soli.
-- [ ] Suono spento al primo caricamento; nessun `AudioContext` prima di un gesto.
+- [x] Nessun `AudioContext` prima di un gesto (3 dic, in headless).
 - [ ] Chat completa: invio vero con Resend, Reply-To corretto, honeypot, rate limit, errore con email di ripiego.
 - [ ] I 5 codici su desktop; da mobile almeno dalla chat.
 - [ ] Onda di pixel: nessun lampo di contenuto; cmd/ctrl-click esclusi.
