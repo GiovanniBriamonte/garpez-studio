@@ -201,7 +201,7 @@ Ogni progetto ha la sua sequenza di blocchi, decisa con Gyo il 3 dic:
 - `full`: un pezzo 16:9 a tutta larghezza.
 - `row`: pezzi affiancati alla stessa altezza, larghi secondo la loro proporzione (`r` = larghezza/altezza dello spazio; il file viene ritagliato per riempirlo).
 - Le coppie di schermate verticali vanno in `row` a `TALL` (7:8) con `crop: 'top'`: due colonne alte quanto un blocco 16:9, tagliate sotto (le schermate sono fatte apposta). **Niente fondo grigio dietro** (Gyo).
-- In alto: `heroVideo`, altrimenti `heroImage` (Rarearth), altrimenti `heroRow` (Vegman: due quadrati semplici).
+- In alto: `heroVideo` (Rarearth: `effect-02`, deciso da Gyo), altrimenti `heroImage`, altrimenti `heroRow` (Vegman: due quadrati semplici).
 - **Telefono:** quadrati e verticali in gruppo = carousel tipo Instagram, uno per volta con i pallini; tutto il resto uno sotto l'altro. **Mai un pezzo tagliato che spunta dal bordo** (Gyo).
 - I video partono solo quando sono sullo schermo.
 - Contenuti in `public/projects/p-contents/<progetto>/`. Le immagini si servono in WebP (qualità 88, massimo 2800px di larghezza per gli orizzontali, 1600 per verticali e quadrati). **Gli originali PNG/JPG sono ancora lì: si cancellano solo quando lo dice Gyo.** Da comprimere: `la-grassa/loop-2.mp4` (6,9 MB per 5 s).

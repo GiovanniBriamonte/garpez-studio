@@ -147,9 +147,9 @@ export const PROJECTS: Project[] = [
     link: "https://www.rarearth.it/",
     services: [SERVICES_WEB],
     cardVideo: '/projects/preview/rarearth-prev.mp4',
-    heroImage: `${C}/rarearth/p-horizontal.webp`,
+    heroVideo: `${C}/rarearth/effect-02.mp4`,
     blocks: [
-      { kind: 'full', items: [m('rarearth/effect-02.mp4', W)] },
+      { kind: 'full', items: [m('rarearth/p-horizontal.webp', W)] },
       { kind: 'row', items: [top(m('rarearth/p-01.webp', TALL)), top(m('rarearth/p-02.webp', TALL))] },
       { kind: 'full', items: [m('rarearth/effect.mp4', W)] },
     ],
