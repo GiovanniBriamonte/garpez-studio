@@ -14,6 +14,7 @@ type Body = {
   need?: unknown;
   budget?: unknown;
   start?: unknown;
+  more?: unknown;
   email?: unknown;
   cheats?: unknown;
   /* honeypot: a hidden field people never fill */
@@ -67,6 +68,7 @@ export async function POST(request: Request) {
   const email = str(body.email, 200);
   const budget = str(body.budget, 40);
   const start = str(body.start, 40);
+  const more = str(body.more, 600);
   const need = Array.isArray(body.need) ? body.need.filter((n): n is string => NEEDS.includes(String(n))) : [];
   const cheats = typeof body.cheats === 'number' ? Math.max(0, Math.min(5, Math.round(body.cheats))) : 0;
 
@@ -86,6 +88,7 @@ export async function POST(request: Request) {
     `Need: ${need.join(', ')}`,
     `Budget: ${budget}`,
     `Start: ${start}`,
+    `Anything else: ${more || '—'}`,
     `Email: ${email}`,
     '',
     `Cheats found: ${cheats}/5`,

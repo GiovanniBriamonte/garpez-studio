@@ -10,7 +10,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { toast } from './Toast';
+import { cheatToast } from './Toast';
 import { chat } from '@/src/site/chat-store';
 import { CODES, foundCount, isFound, playJingle, trigger, turnOff, useCheats } from '@/src/site/cheats';
 import { useSound } from '@/src/site/sound';
@@ -41,7 +41,7 @@ export default function Effects() {
       const hit = trigger('ARCADE');
       if (!hit) return;
       bip([523, 659, 784, 1047], 0.07, 0.07);
-      toast('cheat', 'Cheat found · ARCADE');
+      cheatToast(hit);
       chat.post({
         who: 'andrea',
         text: hit.all

@@ -119,7 +119,7 @@ function CopyEmail() {
       /* clipboard blocked: the address is on screen anyway */
     }
     bip([...SFX.copy]);
-    toast('email', 'Email copied');
+    toast('email', 'Email copied', { description: EMAIL });
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 2000);

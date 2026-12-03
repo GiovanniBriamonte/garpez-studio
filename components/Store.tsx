@@ -132,7 +132,7 @@ export function ProductDetail({ p }: { p: Product }) {
             shape="quadrata"
             onClick={() => {
               bip([...SFX.coin]);
-              toast('cheat', "You're on the list");
+              toast('cart', "You're on the list", { description: 'We write when it is back.' });
             }}
           >
             Notify me when it&rsquo;s back
@@ -143,12 +143,12 @@ export function ProductDetail({ p }: { p: Product }) {
               <div key={k} className="pd-acc-riga" data-open={open === i ? 'true' : 'false'}>
                 <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
                   <span>{k}</span>
-                  <span className="pd-acc-segno" aria-hidden="true">
-                    {open === i ? '−' : '+'}
-                  </span>
+                  <span className="pd-acc-segno" aria-hidden="true" />
                 </button>
                 <div className="pd-acc-corpo">
-                  <p>{v}</p>
+                  <div>
+                    <p>{v}</p>
+                  </div>
                 </div>
               </div>
             ))}

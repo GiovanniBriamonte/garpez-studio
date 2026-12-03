@@ -150,7 +150,7 @@ Chat, bottone Let's talk, carrello e (in KONAMI) toast **seguono** le modalità 
 **Controllo automatico:** `npm run build && npm start`, poi `npm run check:modes` (`BASE=` per un'altra porta). Apre 7 pagine × pagina/chat/carrello/toast in entrambe le modalità e segnala superfici rimaste chiare o testo blu scuro su scuro; esce con 1 se trova qualcosa. Le eccezioni volute stanno in `ALLOWED` nello script. Attenzione: se il server gira su una build poi rifatta, il CSS non carica e il controllo segnala centinaia di falsi problemi (blu 0,0,238 e grigio 239 sono gli stili di default del browser).
 
 ### Chat e email
-- Domande una alla volta: nome, provenienza (facoltativa), cosa serve (multipla), budget, quando, email. ("Anything else?" non c'è nel codice: vedi §7.) Poi riepilogo → *Send it*.
+- Domande una alla volta: nome, provenienza (facoltativa), cosa serve (multipla), budget, quando, "Anything else?" (facoltativa, testo libero fino a 600 caratteri, con Skip), email. Poi riepilogo → *Send it*. Nell'email arriva come `Anything else:`. Poi riepilogo → *Send it*.
 - `POST /api/lets-talk`: Resend via REST, `replyTo` = email del cliente. Honeypot `website`. Validazione server. Rate limit 5/ora per IP su Upstash (`src/site/redis.ts`, chiave `garpez:talk:<hash IP>:<ora>`, l'IP non si salva in chiaro); senza Upstash ricade sul limite in memoria per istanza.
 - Env: `RESEND_API_KEY` (obbligatoria), `LETS_TALK_FROM` (default `Garpez chat <chat@garpez.studio>`: **deve essere un mittente verificato su Resend**), `LETS_TALK_TO` (default `ciao@garpez.studio`).
 - Comandi in chat: `help`, `off`, `tv`, `work`, `info`, `store`, `mute`; bonus GYO e ANDREA.
@@ -185,9 +185,16 @@ Oggi è applicato a: pagina progetto, Info, griglia Work, griglia Store, 404. St
 Solo rotella; il touch resta nativo. Spento su `/tv`. `autoToggle`: si ferma da solo quando il menu mobile o la chat mettono `overflow: hidden` su `<html>`. Chat, menu e carrello scorrono nativi (lista `NATIVE` nel file): **ogni nuovo pannello con uno scroll suo va aggiunto lì**. Al cambio pagina `lenis.reset()` toglie l'inerzia rimasta. Non usare `stop()`/`start()` per questo: con `autoToggle` passano da `overflow` e Lenis resta bloccato.
 
 ### Apertura e chiusura di chat e carrello (3 dic, niente pixel)
-- **Chat** (`components/Chat.tsx`): il bottone si allarga fino alla larghezza del pannello sulla sua riga, poi il pannello sale (440 ms); testata, linea, messaggi, campo e nota entrano a cascata, la X ruota. In chiusura il contenuto sparisce (130 ms), il pannello si ripiega sulla riga del bottone e poi si stringe dentro (300 ms), il bottone fa un piccolo rimbalzo. Se si inverte a metà, parte dal rettangolo visibile e va dritto alla fine.
+- **Chat** (`components/Chat.tsx`): il bottone si allarga fino alla larghezza del pannello sulla sua riga, poi il pannello sale (440 ms); testata, linea, messaggi, campo e nota entrano a cascata, la X ruota. In chiusura il contenuto sparisce (90 ms), il pannello si ripiega sulla riga del bottone e poi si stringe dentro (220 ms; Gyo l'ha voluta più veloce), il bottone fa un piccolo rimbalzo. Se si inverte a metà, parte dal rettangolo visibile e va dritto alla fine.
 - **Carrello** (`components/CartDrawer.tsx`): entra da destra con un leggero rimbalzo, le righe seguono a 50 ms, il logo arriva per ultimo ruotando. Ora ha anche l'uscita (prima spariva di colpo): il pannello resta montato finché non è uscito, `inert` nel frattempo.
 - Con `prefers-reduced-motion` entrambi compaiono e spariscono senza animazione.
+
+### Toast (`components/Toast.tsx`)
+Un solo stile per tutti (decisione di Gyo, 3 dic): impostazione del toast di shadcn (titolo, descrizione, azione facoltativa, X) con Geist Pixel nel titolo e Geist nella descrizione. Card scura `#272622` in tutte le modalità; il LED quadrato dice il tipo: giallo cheat, verde email copiata, magenta store, blu messaggio inviato. In KONAMI: nero `#111`, angoli vivi, contorno da 2px nel colore del LED.
+`toast(kind, titolo, { description, action })`; per i codici usare `cheatToast(hit)`, che scrive trovato/acceso/spento, il conteggio e mette **Undo** sugli effetti che restano accesi. Fino a 3 impilati, 4 s ciascuno, il tempo si ferma col mouse sopra. Entrano e escono con un movimento fluido (niente scatti).
+
+### Tendina del prodotto (Store)
+Si apriva a 4 scatti e il margine sotto il testo compariva di colpo: sembrava un lag. Ora l'altezza scorre fluida (340 ms), il testo entra in dissolvenza e il + diventa − ruotando la sua barra verticale (disegnato in CSS, due barre da 2px).
 
 ### Barra blu sotto la TV
 È un `<button>`: tap = play/pausa, 10 quadratini = avanzamento reale, timecode = `currentTime`.
@@ -220,12 +227,12 @@ Se serve rifarli: ffmpeg (`xfade` per i loop, `lutrgb` per la tinta, `settb=1/30
 
 1. ~~Spazio sotto le pagine~~: **chiuso**, uniformato da Gyo (08c0af1).
 2. ~~Icona del suono acceso~~: **chiuso**, c'è.
-3. **"Anything else?"** nella chat: la TODO la cita, ma nel flusso non esiste (nome → provenienza → cosa serve → budget → quando → email). Aggiungerla come domanda facoltativa prima dell'email?
+3. ~~"Anything else?"~~: **chiuso**, aggiunta come domanda facoltativa prima dell'email (3 dic).
 4. ~~Pill dell'effetto attivo~~: **chiuso**, quadrata scura in tutte le modalità, scrive "CODICE ✕".
 5. **Faccine / "Let's talk":** il bottone ora ha il gamepad; le faccine sono morte, ma resta traccia nei doc vecchi.
 6. **Marchio La Grassa:** interno bianco o rosso (§6).
 7. **Reveal su mobile:** non è disegnato. Oggi non parte sotto i 1200. Gyo: lo facciamo per ultimo.
-8. NEGATIVE: Figma non ha la modalità Dark nelle variabili; i colori sono presi dai frame. Il blu del testo sulle tinte scure è schiarito (`#6b8bff`) per leggerlo: da approvare.
+8. NEGATIVE: Figma non ha la modalità Dark nelle variabili; i colori sono presi dai frame. Il blu del testo sulle tinte scure è schiarito: **approvato da Gyo**, portato a `#8aa4ff` perché `#6b8bff` sul fondo della chat (`#34332e`) stava a 4,1:1. `#8aa4ff` resta sopra 4,5:1 su tutti i fondi scuri (`#272622` 6,4, `#34332e` 5,3, `#3e3d38` 4,6, `#111` 7,9).
 9. ~~NEGATIVE e KONAMI per chat, toast, carrello~~: **chiuso**, seguono le modalità (§5).
 10. 404: PIXEL si sblocca cliccando lo "0".
 

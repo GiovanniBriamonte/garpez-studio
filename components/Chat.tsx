@@ -19,14 +19,14 @@ import { CODES, foundCount, nextHint, trigger, turnOff, useCheats } from '@/src/
 import { EMAIL } from '@/src/site/links';
 import { Icon } from './icons';
 import { Button, Pill, SmallButton, type Tint } from './ui';
-import { toast } from './Toast';
+import { cheatToast, toast } from './Toast';
 
 type Who = 'andrea' | 'giovanni' | 'you';
 type Msg = { id: number; who: Who; text: string };
 
-type Step = 'menu' | 'name' | 'company' | 'need' | 'budget' | 'start' | 'email' | 'recap' | 'edit' | 'sending' | 'sent';
+type Step = 'menu' | 'name' | 'company' | 'need' | 'budget' | 'start' | 'more' | 'email' | 'recap' | 'edit' | 'sending' | 'sent';
 
-type Answers = { name: string; company: string; need: string[]; budget: string; start: string; email: string };
+type Answers = { name: string; company: string; need: string[]; budget: string; start: string; more: string; email: string };
 
 const NEEDS: { label: string; tint: Tint }[] = [
   { label: 'Brand identity', tint: 'arancio' },
@@ -46,7 +46,7 @@ const MENU: { label: string; tint: Tint; key: string }[] = [
   { label: 'Who are you?', tint: 'blu', key: 'who' },
 ];
 
-const EMPTY: Answers = { name: '', company: '', need: [], budget: '', start: '', email: '' };
+const EMPTY: Answers = { name: '', company: '', need: [], budget: '', start: '', more: '', email: '' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const NAME = { andrea: 'Andrea', giovanni: 'Gio', you: '' } as const;
 const TONE = { andrea: 560, giovanni: 440 } as const;
@@ -54,9 +54,9 @@ const TONE = { andrea: 560, giovanni: 440 } as const;
 const match = (list: string[], text: string) => list.find((o) => o.toLowerCase() === text.trim().toLowerCase());
 
 const GROW_MS = 440;
-const SHRINK_MS = 300;
+const SHRINK_MS = 220;
 /* the content leaves before the panel folds */
-const FADE_MS = 130;
+const FADE_MS = 90;
 const GROW_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 type Box = Pick<DOMRect, 'top' | 'left' | 'width' | 'height'>;
@@ -413,6 +413,7 @@ export default function Chat() {
       if (s === 'need') say({ who: 'giovanni', text: 'What do you need? Pick as many as you like.' });
       if (s === 'budget') say({ who: 'giovanni', text: 'Budget around?' });
       if (s === 'start') say({ who: 'andrea', text: 'When would you like to start?' });
+      if (s === 'more') say({ who: 'andrea', text: 'Anything else? Links, deadlines, ideas. Or skip.' });
       if (s === 'email') say({ who: 'giovanni', text: `Last one: where do we write back, ${a.name}?` });
       if (s === 'recap') say({ who: 'andrea', text: 'Here is what lands in our inbox. All good?' });
       if (s === 'edit') say({ who: 'andrea', text: 'What do you want to change?' });
@@ -428,7 +429,7 @@ export default function Chat() {
       ask('recap', a);
       return;
     }
-    const order: Step[] = ['name', 'company', 'need', 'budget', 'start', 'email', 'recap'];
+    const order: Step[] = ['name', 'company', 'need', 'budget', 'start', 'more', 'email', 'recap'];
     ask(order[order.indexOf(from) + 1], a);
   };
 
@@ -443,7 +444,7 @@ export default function Chat() {
       });
       if (!res.ok) throw new Error(String(res.status));
       bip([523, 659, 784], 0.09, 0.08);
-      toast('sent', 'Message sent');
+      toast('sent', 'Message sent', { description: 'We answer within two days.' });
       say({ who: 'andrea', text: `Got it, ${answers.name}! It's in our inbox. Expect a reply within two days.` });
       setStep('sent');
     } catch {
@@ -484,7 +485,7 @@ export default function Chat() {
     const hit = trigger(text);
     if (hit) {
       bip(hit.on ? [523, 659, 784, 1047] : [784, 523], 0.07, 0.07);
-      toast('cheat', hit.isNew ? `Cheat found · ${hit.code}` : `Cheat ${hit.on ? 'on' : 'off'} · ${hit.code}`);
+      cheatToast(hit);
       if (!hit.on) say({ who: 'andrea', text: `Cheat off · ${hit.code}` });
       else if (hit.all) say({ who: 'andrea', text: `${hit.code} unlocked. That's all 5! There's a secret channel on the TV now.` });
       else say({ who: 'andrea', text: `${hit.code} unlocked. ${foundCount()}/${CODES.length}.` });
@@ -523,6 +524,7 @@ export default function Chat() {
       return advance('name', { ...answers, name: text });
     }
     if (step === 'company') return advance('company', { ...answers, company: /^skip$/i.test(text) ? '' : text });
+    if (step === 'more') return advance('more', { ...answers, more: /^skip$/i.test(text) ? '' : text });
     if (step === 'need') {
       const n = match(NEEDS.map((x) => x.label), text);
       if (!n) return void say({ who: 'giovanni', text: 'Pick from the list, or "Not sure yet".' });
@@ -552,7 +554,7 @@ export default function Chat() {
       ? 'Pick one, or type it'
       : step === 'recap' || step === 'edit'
         ? 'Anything to change?'
-        : step === 'name' || step === 'company' || step === 'email'
+        : step === 'name' || step === 'company' || step === 'more' || step === 'email'
           ? 'Type your answer'
           : mobile
             ? 'Say hi, or a cheat'
@@ -587,10 +589,10 @@ export default function Chat() {
           ))}
         </div>
       );
-    if (step === 'company')
+    if (step === 'company' || step === 'more')
       widget = (
         <div className="chat-scelte">
-          <SmallButton after={null} onClick={() => (say({ who: 'you', text: 'Skip' }), advance('company', { ...answers, company: '' }))}>
+          <SmallButton after={null} onClick={() => (say({ who: 'you', text: 'Skip' }), advance(step, { ...answers, [step]: '' }))}>
             Skip
           </SmallButton>
         </div>
@@ -641,6 +643,7 @@ export default function Chat() {
                 ['Need', answers.need.join(', ')],
                 ['Budget', answers.budget],
                 ['Start', answers.start],
+                ['More', answers.more || '—'],
                 ['Email', answers.email],
               ] as const
             ).map(([k, v]) => (
@@ -670,6 +673,7 @@ export default function Chat() {
               ['need', 'Need'],
               ['budget', 'Budget'],
               ['start', 'Start'],
+              ['more', 'More'],
               ['email', 'Email'],
             ] as const
           ).map(([s, label]) => (
@@ -743,7 +747,7 @@ export default function Chat() {
             aria-label="Write a message or a cheat"
             autoComplete="off"
             spellCheck={false}
-            maxLength={200}
+            maxLength={step === 'more' ? 600 : 200}
           />
           {/* honeypot: hidden from people, bots fill it */}
           <input className="chat-honey" tabIndex={-1} value={honey} onChange={(e) => setHoney(e.target.value)} aria-hidden="true" autoComplete="off" />

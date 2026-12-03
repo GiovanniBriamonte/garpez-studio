@@ -151,6 +151,12 @@ export function trigger(input: string): CheatResult | null {
   return { code, on, isNew, all: isNew && state.found.length === CODES.length };
 }
 
+/** Whether a toggle code is on right now. */
+export function isActive(code: Code) {
+  load();
+  return state.active.includes(code);
+}
+
 export function turnOff(code?: Code) {
   load();
   state.active = code ? state.active.filter((c) => c !== code) : [];

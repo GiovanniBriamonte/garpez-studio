@@ -127,7 +127,7 @@ html.fx-negative {
   --magenta-chiaro: #4e2a44;
   --viola-chiaro: #3e3449;
   --rosso-chiaro: #452927;
-  --blu-testo: #6b8bff;
+  --blu-testo: #8aa4ff;
   --verde-testo: var(--verde);
   --arancio-testo: var(--arancio);
   --magenta-testo: var(--magenta);
@@ -215,7 +215,7 @@ html.fx-konami {
   --magenta-chiaro: transparent;
   --viola-chiaro: transparent;
   --rosso-chiaro: transparent;
-  --blu-testo: #6b8bff;
+  --blu-testo: #8aa4ff;
   --verde-testo: var(--verde);
   --arancio-testo: var(--arancio);
   --magenta-testo: var(--magenta);
@@ -316,12 +316,10 @@ html.fx-konami .cart-checkout {
   border: 2px dashed rgb(255 255 255 / 0.3);
 }
 html.fx-konami .toast {
-  border-radius: var(--quadro);
+  border-radius: 0;
   background: #111111;
-  color: var(--giallo);
-  box-shadow: inset 0 0 0 2px currentColor;
+  box-shadow: inset 0 0 0 2px var(--led);
 }
-html.fx-konami .toast[data-kind='email'] { color: var(--verde); }
-html.fx-konami .toast[data-kind='cart'] { color: var(--magenta); }
-html.fx-konami .toast[data-kind='sent'] { color: var(--blu-testo); }
-html.fx-konami .toast .toast-led { background: currentColor; }
+html.fx-konami .toast-led { box-shadow: none; }
+html.fx-konami .toast-desc { font-family: var(--f-pixel); }
+html.fx-konami .toast :is(.toast-azione, .toast-x) { border-radius: 0; }

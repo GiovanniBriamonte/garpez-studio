@@ -30,7 +30,7 @@ Branch `arcade` (da `main` f7c6d11). `main` non è stato toccato. Il branch `gar
 - Info: nome "Gyo" e pill dei ruoli come nella versione desktop
 - 404: PIXEL si sblocca cliccando lo "0"
 - Spazio sotto le pagine: copiato da Figma pagina per pagina (da 246 a 523 px), forse va uniformato
-- NEGATIVE: Figma non ha la modalità Dark nelle variabili, i colori sono presi dai frame; il testo blu sulle tinte scure è schiarito (`#6b8bff`) per leggerlo
+- NEGATIVE: Figma non ha la modalità Dark nelle variabili, i colori sono presi dai frame; il testo blu sulle tinte scure è schiarito (`#8aa4ff`, approvato) per leggerlo
 - NEGATIVE e KONAMI: chat, toast, carrello e bottoni tondi restano nei colori normali (non disegnati in dark / arcade)
 - PIXEL: tocca immagini e video delle pagine, non la TV 3D della Landing (troppo pesante)
 - Gli effetti durano la visita; i codici trovati restano per sempre

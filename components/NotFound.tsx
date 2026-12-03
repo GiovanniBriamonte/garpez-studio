@@ -10,7 +10,7 @@ import { chat } from '@/src/site/chat-store';
 import { trigger } from '@/src/site/cheats';
 import { Button } from './ui';
 import { useWave } from './WaveLink';
-import { toast } from './Toast';
+import { cheatToast } from './Toast';
 
 export default function NotFoundBody() {
   const wave = useWave();
@@ -39,7 +39,7 @@ export default function NotFoundBody() {
           aria-label="Zero"
           onClick={() => {
             const r = trigger('PIXEL');
-            if (r) toast('cheat', r.on ? 'Cheat activated · PIXEL' : 'Cheat off · PIXEL');
+            if (r) cheatToast(r);
           }}
         >
           <img src="/system/404-zero.png" alt="" width={119} height={173} />
