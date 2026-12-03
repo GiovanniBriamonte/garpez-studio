@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation';
 import { mountLandingTv } from '../src/landing/tv-stage';
 import { createAudio } from '../src/audio';
 import { useChannelNav } from '../src/site/nav';
+import { readSoundOn, SOUND_EVENT } from '../src/site/sound';
 import { useConsent } from '../src/site/consent';
 import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL } from '../src/site/links';
 import CookieBanner from '../components/CookieBanner';
@@ -197,6 +198,28 @@ export default function Landing() {
     if (v && mayAutoplay()) v.play().catch(() => {});
   }, [mayAutoplay]);
 
+  /* the navbar sound button is the master mute, including this reel */
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const apply = (on: boolean) => {
+      if (!on) {
+        v.muted = true;
+        return;
+      }
+      v.muted = false;
+      const pr = v.play();
+      if (pr) pr.catch(() => {
+        v.muted = true;
+        v.play().catch(() => {});
+      });
+    };
+    const onSound = (e: Event) => apply(Boolean((e as CustomEvent<{ on?: boolean }>).detail?.on));
+    apply(readSoundOn());
+    window.addEventListener(SOUND_EVENT, onSound);
+    return () => window.removeEventListener(SOUND_EVENT, onSound);
+  }, []);
+
   /* ── out of view = paused (and shown as paused) ── */
   useEffect(() => {
     const stage = stageRef.current;
@@ -234,7 +257,7 @@ export default function Landing() {
     busy.current = false;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     router.prefetch('/tv');
-    const sound = createAudio(() => false);
+    const sound = createAudio(() => !readSoundOn());
     let alive = true;
 
     const enter = async () => {
@@ -263,10 +286,10 @@ export default function Landing() {
     };
   }, [router]);
 
-  const follow = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+  const follow = (event: MouseEvent<HTMLAnchorElement>, href: string, channel?: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
-    go(href);
+    go(href, channel ? { channel } : undefined);
   };
 
   const askCookies = consent === null;
@@ -274,7 +297,7 @@ export default function Landing() {
   return (
     <section className="home" aria-label="Garpez">
       {/* mobile: showreel strip */}
-      <a className="home-reel home-reel--mob" href="/tv" onClick={(e) => follow(e, '/tv')}>
+      <a className="home-reel home-reel--mob" href="/tv" onClick={(e) => follow(e, '/tv', 'SHOWREEL')}>
         <Ladybug className="home-reel-bug" aria-hidden="true" />
         <span className="home-reel-label">Showreel 2026</span>
         <ArrowNE className="home-reel-arrow" />
@@ -306,7 +329,7 @@ export default function Landing() {
       {/* desktop: left column, cookie banner on top, showreel card at the bottom */}
       <div className="home-col">
         {askCookies ? <CookieBanner className="cookie--desk" /> : null}
-        <a className="home-card" href="/tv" onClick={(e) => follow(e, '/tv')}>
+        <a className="home-card" href="/tv" onClick={(e) => follow(e, '/tv', 'SHOWREEL')}>
           <span className="home-card-row">
             <span>Showreel 2026</span>
             <span className="home-card-dur">1:04</span>

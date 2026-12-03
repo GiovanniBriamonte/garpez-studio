@@ -4,7 +4,7 @@
  * Footer (Figma 182:12, desktop) and Footer · mobile (276:2603).
  * One DOM, two layouts: desktop from 1200px, the mobile one below.
  * Interactions (README §7.6): dot grid that turns yellow near the cursor
- * (desktop), wordmark letters that jump with a note, Copy email.
+ * (desktop), Copy email.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
@@ -96,30 +96,11 @@ function DotGrid() {
 }
 
 function Wordmark() {
-  const { bip } = useSound();
-  const cooldown = useRef<number[]>([]);
-  const [jumping, setJumping] = useState<boolean[]>(() => WORDMARK_LETTERS.map(() => false));
-
-  const jump = (i: number) => {
-    const now = performance.now();
-    if (now - (cooldown.current[i] ?? 0) < 500 + 320) return;
-    cooldown.current[i] = now;
-    bip([SFX.footerNotes[i]], 0.07, 0.12);
-    setJumping((j) => j.map((v, k) => (k === i ? true : v)));
-    window.setTimeout(() => setJumping((j) => j.map((v, k) => (k === i ? false : v))), 320);
-  };
-
   return (
     <div className="foot-wordmark">
       <svg viewBox="0 -4 1928 319" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Garpez">
         {WORDMARK_LETTERS.map((d, i) => (
-          <path
-            key={i}
-            d={d}
-            fill="currentColor"
-            className={jumping[i] ? 'is-jumping' : undefined}
-            onPointerEnter={() => jump(i)}
-          />
+          <path key={i} d={d} fill="currentColor" />
         ))}
       </svg>
     </div>

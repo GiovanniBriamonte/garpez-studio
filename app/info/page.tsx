@@ -24,9 +24,7 @@ export default function InfoPage() {
       <section className="info-top">
         <h1 className="info-title" data-reveal="pixels">
           <span>Two people</span>
-          <video className="info-gif" aria-hidden="true" poster="/info/two-people.webp" autoPlay loop muted playsInline>
-            <source src="/info/two-people.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
-          </video>
+          <img className="info-gif" src="/info/portrait.gif" alt="" />
           <span className="c-grigio">making</span>
           <span className="c-arancio">brands,</span>
           <span className="c-viola">websites</span>

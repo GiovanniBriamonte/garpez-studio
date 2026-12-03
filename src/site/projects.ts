@@ -27,8 +27,6 @@ export type Project = {
   mobileH: number;
   /* outline colour of the card in KONAMI retro mode (Figma "Retro arcade mode") */
   arcade: Tint;
-  /* palette colour behind the project film */
-  stage: Tint;
   title: string;
   about: string;
   whatWeDid: string;
@@ -39,6 +37,8 @@ export type Project = {
   cardVideo?: string;
   cardImage?: string;
   heroVideo?: string;
+  /* two stills in place of the film, when there is no video */
+  photos?: string[];
   /* 6 frames for the list view */
   frames?: string[];
 };
@@ -50,13 +50,12 @@ export const PROJECTS: Project[] = [
   {
     slug: 'marivo',
     arcade: 'arancio',
-    stage: 'blu',
     name: 'Marivo',
     channel: 1,
     disciplines: ['Brand identity', 'Website'],
     card: { h: 764, media: [476, 504] },
     mobileH: 350,
-    title: "Marivo takes its bearings from a swallow.",
+    title: "Marivo takes its bearings from a swallow. Three facets of its wing stand for the three partners.",
     about: "Marivo is a maritime data platform. Its identity needed to make sense in two places: out at sea, and on a screen full of information.",
     whatWeDid: "We drew a swallow for its instinct for finding the way home. Three facets make up its wing, one for each founding partner. The same sea colours and precise shapes carry through to the website.",
     services: [SERVICES_BRAND, SERVICES_WEB],
@@ -66,13 +65,12 @@ export const PROJECTS: Project[] = [
   {
     slug: 'aptide',
     arcade: 'viola',
-    stage: 'verde',
     name: 'Aptide',
     channel: 2,
     disciplines: ['Brand identity', 'Website', 'Motion', 'UI/UX'],
     card: { h: 545, media: [476, 360] },
     mobileH: 262,
-    title: "Aptide gives municipal data a common language.",
+    title: "Aptide gives municipal data a common language, so a council can see what an answer rests on.",
     about: "A question about a school budget can send a council member digging through spreadsheets, reports and past decisions. Aptide brings those sources together so Norwegian municipalities can see what an answer is based on.",
     whatWeDid: "We took a square from the logo and used it to build patterns. The pictograms follow the shapes of the lettering, giving Aptide a family of signs that works across the website, interface and motion pieces.",
     link: "https://aptide.ai",
@@ -83,13 +81,12 @@ export const PROJECTS: Project[] = [
   {
     slug: 'osteria-la-grassa',
     arcade: 'arancio',
-    stage: 'rosso',
     name: 'Osteria La Grassa',
     channel: 3,
     disciplines: ['Brand identity', 'Website'],
     card: { h: 607, media: [476, 401] },
     mobileH: 300,
-    title: "Osteria La Grassa brings Emilia to Barcelona.",
+    title: "Osteria La Grassa brings Emilia to Barcelona, with fresh pasta and ragù on Carrer de París.",
     about: "On Carrer de París in Barcelona’s Eixample, La Grassa serves the food of Emilia-Romagna: fresh pasta, tortellini and tagliatelle al ragù.",
     whatWeDid: "We paired hand-lettered script with a small black-and-white illustration. They can sit together as a restaurant sign or stand apart. On the website, the lettering introduces La Grassa and the menu does the talking.",
     link: "https://www.osterialagrassa.es/",
@@ -100,13 +97,12 @@ export const PROJECTS: Project[] = [
   {
     slug: 'rarearth',
     arcade: 'magenta',
-    stage: 'magenta',
     name: 'Rarearth',
     channel: 4,
     disciplines: ['Website'],
     card: { h: 545, media: [476, 360] },
     mobileH: 262,
-    title: "Rarearth gives used magnets another life.",
+    title: "Rarearth gives used magnets another life, from old motors back into alloys.",
     about: "Even when a motor stops working, its magnets still contain useful material. Rarearth recovers magnets from old motors and electronics and turns them into alloys that manufacturers can use again.",
     whatWeDid: "We designed and built the website around the journey of a magnet. Visitors can follow the recycling process, explore the resulting materials or go straight to the team about a batch of magnets they want to recycle.",
     link: "https://www.rarearth.it/",
@@ -116,18 +112,18 @@ export const PROJECTS: Project[] = [
   {
     slug: 'vegman',
     arcade: 'verde',
-    stage: 'verde',
     name: 'Vegman',
     channel: 5,
     disciplines: ['Brand identity'],
     label: 'Branding',
     card: { h: 607, media: [476, 401] },
     mobileH: 300,
-    title: "Vegman, a street food superhero.",
+    title: "Vegman, a street food superhero, in chunky orange letters on electric blue.",
     about: "Vegman serves entirely vegan street food. The brief gave us a character to work with from day one: if this place were a person, it would be a superhero.",
     whatWeDid: "We gave Vegman chunky orange lettering on electric blue and a mascot to go with it. The name reads like the title on a comic cover, even when the logo is all you see.",
     services: [SERVICES_BRAND],
     cardImage: '/projects/preview/vegman-prev.png',
+    photos: ['/projects/preview/vegman-prev.png', '/projects/preview/vegman-prev.png'],
   },
 ];
 

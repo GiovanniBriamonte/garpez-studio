@@ -57,7 +57,17 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
 
       <h1 className="pj-title">{p.title}</h1>
 
-      <ProjectHero src={p.heroVideo} stage={p.stage} />
+      {p.heroVideo ? (
+        <ProjectHero src={p.heroVideo} />
+      ) : p.photos?.length ? (
+        <div className="pj-row pj-row--2">
+          {p.photos.map((src, i) => (
+            <img key={`${src}-${i}`} className="pj-still" src={src} alt="" />
+          ))}
+        </div>
+      ) : (
+        <ProjectHero />
+      )}
 
       <div className="pj-info">
         <div className="pj-testo">
@@ -101,10 +111,12 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
       </div>
 
       <div className="pj-gallery" data-reveal="children" data-reveal-motion="glide">
-        <div className="pj-row pj-row--2">
-          <Ph label="Immagine · 4:3" ratio="4 / 3" />
-          <Ph label="Immagine · 4:3" ratio="4 / 3" />
-        </div>
+        {!p.photos?.length && (
+          <div className="pj-row pj-row--2">
+            <Ph label="Immagine · 4:3" ratio="4 / 3" />
+            <Ph label="Immagine · 4:3" ratio="4 / 3" />
+          </div>
+        )}
         <Ph label="Immagine o video · 16:9" ratio="16 / 9" />
         <div className="pj-row pj-row--3">
           <Ph label="Immagine · 3:4" ratio="3 / 4" />

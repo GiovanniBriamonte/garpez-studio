@@ -34,44 +34,6 @@ function pageOf(path: string): PageKey {
   return null;
 }
 
-function osloTime(date: Date) {
-  return new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/Oslo',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).format(date);
-}
-
-/* "Oslo 16:35", ticks on the minute */
-export function OsloClock({ className }: { className?: string }) {
-  const [time, setTime] = useState<string | null>(null);
-  useEffect(() => {
-    let timer = 0;
-    const arm = () => {
-      window.clearTimeout(timer);
-      const now = new Date();
-      setTime(osloTime(now));
-      const wait = (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 50;
-      timer = window.setTimeout(arm, Math.max(wait, 1000));
-    };
-    arm();
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') arm();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, []);
-  return (
-    <span className={className} suppressHydrationWarning>
-      Oslo {time ?? '--:--'}
-    </span>
-  );
-}
-
 /* the chat lives in the shell; anything can open it */
 export function openChat() {
   chat.open();
@@ -136,10 +98,12 @@ export default function Navbar({ cartCount = 0 }: { cartCount?: number }) {
             ))}
           </nav>
           <div className="nav-destra">
-            <a className="nav-box nav-onair t-ui" href="/tv" onClick={(e) => follow(e, '/tv')}>
+            <a className="nav-box nav-onair t-ui" href="/tv" aria-label="Watch TV" onClick={(e) => follow(e, '/tv')}>
               <span className="nav-led nav-led--rosso" aria-hidden="true" />
-              <span>On air</span>
-              <OsloClock className="nav-oslo" />
+              <span className="nav-onair-label">
+                <span className="nav-onair-now">On air</span>
+                <span className="nav-onair-hover">Watch TV</span>
+              </span>
             </a>
             {page === 'store' ? (
               <button type="button" className="nav-box nav-cart t-ui" onClick={() => window.dispatchEvent(new CustomEvent('garpez:open-cart'))}>
@@ -261,10 +225,12 @@ function MobileMenu({ page, onClose }: { page: PageKey; onClose: () => void }) {
       </ol>
 
       <div className="menu-fondo">
-        <a className="menu-onair" href="/tv" onClick={(e) => follow(e, '/tv', onClose)}>
+        <a className="menu-onair t-ui" href="/tv" aria-label="Watch TV" onClick={(e) => follow(e, '/tv', onClose)}>
           <span className="nav-led nav-led--rosso" aria-hidden="true" />
-          <span className="t-ui">On air</span>
-          <OsloClock className="menu-oslo" />
+          <span className="nav-onair-label">
+            <span className="nav-onair-now">On air</span>
+            <span className="nav-onair-hover">Watch TV</span>
+          </span>
         </a>
         <a className="menu-mail" href={`mailto:${EMAIL}`}>
           {EMAIL}

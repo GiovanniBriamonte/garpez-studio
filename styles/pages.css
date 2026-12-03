@@ -600,6 +600,15 @@ html.cart-open {
   color: var(--grigio-600);
   font-size: 11px;
 }
+.pj > .pj-row { margin-top: 24px; }
+.pj-still {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--contenitore);
+}
 .pj-info {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -657,6 +666,7 @@ html.cart-open {
   flex-wrap: wrap;
   gap: 8px;
 }
+.pj-tags .t-ui { font-size: 11px; }
 .pj-gallery {
   display: flex;
   flex-direction: column;
@@ -795,6 +805,7 @@ html.cart-open {
     line-height: 0.95;
     letter-spacing: -0.01em;
   }
+  .pj > .pj-row { margin-top: 64px; }
   .pj-hero {
     margin-top: 64px;
     height: 740px;
@@ -823,17 +834,18 @@ html.cart-open {
   }
   /* a project film fills the viewport under the navbar; the picture is 10% shorter, in a rounded frame */
   .pj-hero.pj-hero--film {
-    margin-top: 32px;
-    margin-inline: calc(-1 * var(--margine));
-    width: calc(100% + 2 * var(--margine));
-    height: 100svh;
+    margin-top: 64px;
+    width: auto;
+    height: calc(100svh - var(--header-h));
     max-height: none;
     aspect-ratio: auto;
     padding: 0;
-    border-radius: 0;
+    border-radius: var(--contenitore);
     place-items: center;
     align-items: center;
     justify-items: center;
+    background: var(--grigio-100);
+    box-shadow: inset 0 0 0 1px var(--nero-08);
   }
   .pj-hero.pj-hero--film .pj-hero-frame {
     width: 100%;
@@ -856,8 +868,7 @@ html.cart-open {
     max-width: calc(100% - 64px);
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    border: 10px solid rgb(255 255 255 / 0.5);
-    border-radius: 28px;
+    border-radius: var(--contenitore);
   }
   .pj-info {
     grid-template-columns: minmax(0, 900px) minmax(48px, 1fr) 218px 162px 244px;

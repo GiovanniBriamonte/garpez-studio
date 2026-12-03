@@ -85,8 +85,8 @@ export default function Shell({ children }: { children: ReactNode }) {
 
   const go = (href: string, options: NavOptions = {}) => {
     if (href === pathname || pendingRef.current) return;
-    /* the click on the home set: arrive with the television already on channel 1 */
-    if (href === '/tv' && pathname === '/') armTvOn();
+    /* home → /tv arrives with the set already on; a named channel tunes that station */
+    if (href === '/tv' && pathname === '/') armTvOn(options.channel ?? null);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const overlay = overlayRef.current;
     const wave = waveRef.current;

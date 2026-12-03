@@ -16,7 +16,23 @@ type Sound = {
 };
 
 const KEY = 'garpez-sound';
+/** Fired when the master mute changes. `detail.on` is the new state; `detail.quiet` skips OSD. */
+export const SOUND_EVENT = 'garpez:sound';
+const SOUND_TOGGLE = 'garpez:sound-toggle';
 const SoundContext = createContext<Sound>({ on: false, toggle: () => {}, bip: () => {} });
+
+export function readSoundOn() {
+  try {
+    return localStorage.getItem(KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+function publish(on: boolean, quiet = false) {
+  document.documentElement.dataset.sound = on ? 'on' : 'off';
+  window.dispatchEvent(new CustomEvent(SOUND_EVENT, { detail: { on, quiet } }));
+}
 
 export function useSound() {
   return useContext(SoundContext);
@@ -28,7 +44,6 @@ export const SFX = {
   newMessage: [880, 1175],
   cheat: [523, 659, 784, 1047],
   sent: [523, 659, 784],
-  footerNotes: [523, 587, 659, 698, 784, 880],
   copy: [880, 1320],
   coin: [988, 1319],
   unknown: [180],
@@ -36,15 +51,15 @@ export const SFX = {
 
 export function SoundProvider({ children }: { children: ReactNode }) {
   const [on, setOn] = useState(false);
+  const onRef = useRef(false);
   const ctxRef = useRef<AudioContext | null>(null);
 
   /* the choice is remembered, but audio only starts after a gesture on the page */
   useEffect(() => {
-    try {
-      if (localStorage.getItem(KEY) === 'on') setOn(true);
-    } catch {
-      /* storage blocked: stay off */
-    }
+    const stored = readSoundOn();
+    onRef.current = stored;
+    setOn(stored);
+    publish(stored, true);
   }, []);
 
   const ensure = useCallback(() => {
@@ -58,17 +73,25 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toggle = useCallback(() => {
-    setOn((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(KEY, next ? 'on' : 'off');
-      } catch {
-        /* ignore */
-      }
-      if (next) ensure();
-      return next;
-    });
+    const next = !onRef.current;
+    onRef.current = next;
+    setOn(next);
+    try {
+      localStorage.setItem(KEY, next ? 'on' : 'off');
+    } catch {
+      /* ignore */
+    }
+    if (next) ensure();
+    /* sync, still inside the click, so the TV can unmute under a user gesture */
+    publish(next);
   }, [ensure]);
+
+  /* the TV's M key asks for the same master mute */
+  useEffect(() => {
+    const onAsk = () => toggle();
+    window.addEventListener(SOUND_TOGGLE, onAsk);
+    return () => window.removeEventListener(SOUND_TOGGLE, onAsk);
+  }, [toggle]);
 
   const bip = useCallback(
     (notes: number[], step = 0.07, length = 0.06) => {

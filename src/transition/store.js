@@ -8,23 +8,31 @@
 let arrival = null;
 /* set when leaving home for /tv; the set reads it once it has actually started */
 let tvOn = false;
+/* channel name to tune when the set powers on from home; null keeps channel 1 */
+let tvChannel = null;
 const listeners = new Set();
 
 export function setArrival(kind) {
   arrival = kind;
 }
 
-/** Home → /tv should open with the set already on channel 1. */
-export function armTvOn() {
+/** Home → /tv should open with the set already on. `channel` names the station (e.g. "SHOWREEL"). */
+export function armTvOn(channel = null) {
   tvOn = true;
+  tvChannel = channel;
 }
 
 export function peekTvOn() {
   return tvOn;
 }
 
+export function peekTvChannel() {
+  return tvChannel;
+}
+
 export function clearTvOn() {
   tvOn = false;
+  tvChannel = null;
 }
 
 /** Returns the pending arrival kind once, then clears it. */

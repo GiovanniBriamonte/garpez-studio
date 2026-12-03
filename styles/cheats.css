@@ -144,6 +144,11 @@ html.fx-negative {
 html.fx-negative body {
   background: #272622;
 }
+/* /tv paints its own gradient under the header. Without this, the dark page
+   colour fills only the navbar and reads as a bar across the top. */
+html.fx-negative body.tv-mode {
+  background: linear-gradient(var(--tv-top) 50%, var(--tv-bottom) 50%);
+}
 html.fx-negative .g-pill[data-tint='giallo'][data-stile='tinta'] {
   --bg: #4e4724;
   --fg: var(--giallo);
