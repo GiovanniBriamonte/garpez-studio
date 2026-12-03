@@ -2,9 +2,14 @@
 
 import type { Metadata } from 'next';
 import { Pill, type Tint } from '@/components/ui';
+import { pageMeta } from '@/src/site/seo';
 
 
-export const metadata: Metadata = { title: 'Info · Garpez' };
+export const metadata: Metadata = pageMeta({
+  title: 'Info',
+  description: 'Garpez is a small branding studio in Oslo. We work directly with founders: the people you meet are the people who design.',
+  path: '/info',
+});
 
 const SERVICES: { name: string; tint: string; text: string }[] = [
   { name: 'Brand identity', tint: 'var(--arancio)', text: 'Names, logos, systems and the rules that keep them alive.' },

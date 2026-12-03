@@ -1,8 +1,9 @@
 /* Project page · Figma "Progetto · Template" 128:2 (desktop), 279:3096 (mobile). */
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { DISCIPLINE_TINT, PROJECTS, ch, labelOf, projectBySlug } from '@/src/site/projects';
+import { DISCIPLINE_TINT, PROJECTS, ch, labelOf, posterOf, projectBySlug } from '@/src/site/projects';
 import ProjectHero from '@/components/ProjectHero';
+import { pageMeta } from '@/src/site/seo';
 import ProjectGallery, { HeroRow } from '@/components/ProjectGallery';
 import { Pill } from '@/components/ui';
 import WaveLink from '@/components/WaveLink';
@@ -18,15 +19,13 @@ export const instant = false;
 export async function generateMetadata({ params }: PageProps<'/work/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const p = projectBySlug(slug);
-  return { title: p ? `${p.name} · Garpez` : 'Garpez' };
-}
-
-function Ph({ label, ratio }: { label: string; ratio: string }) {
-  return (
-    <div className="pj-ph" style={{ aspectRatio: ratio }} data-load="tiles">
-      <span className="ph-label">{label}</span>
-    </div>
-  );
+  if (!p) return {};
+  return pageMeta({
+    title: p.name,
+    description: p.about,
+    path: `/work/${p.slug}`,
+    image: { url: `/og/${p.slug}.jpg`, alt: `${p.name}, a project by Garpez` },
+  });
 }
 
 export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>) {
@@ -59,20 +58,12 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
       <h1 className="pj-title" data-load="decode">{p.title}</h1>
 
       {p.heroVideo ? (
-        <ProjectHero src={p.heroVideo} />
+        <ProjectHero src={p.heroVideo} poster={posterOf(p.heroVideo)} />
       ) : p.heroRow?.length ? (
         <HeroRow items={p.heroRow} />
       ) : p.heroImage ? (
         <ProjectHero image={p.heroImage} />
-      ) : p.photos?.length ? (
-        <div className="pj-row pj-row--2" data-load="children">
-          {p.photos.map((src, i) => (
-            <img key={`${src}-${i}`} className="pj-still" src={src} alt="" />
-          ))}
-        </div>
-      ) : (
-        <ProjectHero />
-      )}
+      ) : null}
 
       <div className="pj-info">
         <div className="pj-testo">
@@ -115,24 +106,7 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
         </dl>
       </div>
 
-      {p.blocks?.length ? (
-        <ProjectGallery blocks={p.blocks} />
-      ) : (
-      <div className="pj-gallery">
-        {!p.photos?.length && (
-          <div className="pj-row pj-row--2">
-            <Ph label="Immagine · 4:3" ratio="4 / 3" />
-            <Ph label="Immagine · 4:3" ratio="4 / 3" />
-          </div>
-        )}
-        <Ph label="Immagine o video · 16:9" ratio="16 / 9" />
-        <div className="pj-row pj-row--3">
-          <Ph label="Immagine · 3:4" ratio="3 / 4" />
-          <Ph label="Immagine · 3:4" ratio="3 / 4" />
-          <Ph label="Immagine · 3:4" ratio="3 / 4" />
-        </div>
-      </div>
-      )}
+      {p.blocks?.length ? <ProjectGallery blocks={p.blocks} /> : null}
 
       <section className="pj-more" aria-label="Next channel">
         <header className="pj-more-head">

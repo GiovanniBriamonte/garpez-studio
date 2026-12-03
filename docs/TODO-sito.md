@@ -1,6 +1,6 @@
 # garpez.studio · to do per priorità
 
-Aggiornato: 1 dicembre 2026
+Aggiornato: 3 dicembre 2026
 Regola: **UI e UX = Figma** (file `LY5HIX6lw5Rl9hMA97XbGQ`, pagina Sito). Il repo `GiovanniBriamonte/garpez-studio` è lo stato dell'arte: si riusa il codice, non la grafica.
 
 ---
@@ -17,13 +17,13 @@ Branch `arcade` (da `main` f7c6d11). `main` non è stato toccato. Il branch `gar
 - [ ] **Blocco 6 · verifica finale:** giro completo su telefono vero, accessibilità, prestazioni
 
 **Dove si mettono i contenuti**
-- Progetti (testi, video, colore del bordo in KONAMI): `src/site/projects.ts` · media in `public/work/<slug>/`
+- Progetti (testi, video, gallerie, colore del bordo in KONAMI): `src/site/projects.ts` · media in `public/projects/` · immagine di condivisione in `public/og/<slug>.jpg`
 - Prodotti dello Store: `src/site/store.ts`
-- Link Instagram: `src/site/links.ts` (`INSTAGRAM_URL`, ora è `#instagram`)
+- Link Instagram: `src/site/links.ts` (`INSTAGRAM_URL`)
 
-**Su Vercel servono**
-- `RESEND_API_KEY`, `LETS_TALK_FROM` (mittente verificato), `LETS_TALK_TO`
-- Upstash / Vercel KV (`KV_REST_API_URL` e `KV_REST_API_TOKEN`) per le visite: senza, il contatore resta nascosto
+**Per andare online:** passo passo in `docs/GUIDA-online.md`
+- `RESEND_API_KEY` (obbligatoria), `LETS_TALK_FROM` e `LETS_TALK_TO` (facoltative), dominio verificato su Resend
+- Upstash da Vercel → Storage (`KV_REST_API_URL` e `KV_REST_API_TOKEN`) per visite e limite della chat: senza, il contatore resta nascosto
 
 **Scelte fatte da me, da confermare**
 - Testi segnaposto: risposte della chat, indizi, categorie e descrizioni dello Store (tranne le mutande), fisarmonica del prodotto, taglia "Andrea's"
@@ -31,10 +31,10 @@ Branch `arcade` (da `main` f7c6d11). `main` non è stato toccato. Il branch `gar
 - 404: PIXEL si sblocca cliccando lo "0"
 - Spazio sotto le pagine: copiato da Figma pagina per pagina (da 246 a 523 px), forse va uniformato
 - NEGATIVE: Figma non ha la modalità Dark nelle variabili, i colori sono presi dai frame; il testo blu sulle tinte scure è schiarito (`#8aa4ff`, approvato) per leggerlo
-- NEGATIVE e KONAMI: chat, toast, carrello e bottoni tondi restano nei colori normali (non disegnati in dark / arcade)
+- NEGATIVE e KONAMI: chat, toast e carrello seguono le modalità (3 dic)
 - PIXEL: tocca immagini e video delle pagine, non la TV 3D della Landing (troppo pesante)
 - Gli effetti durano la visita; i codici trovati restano per sempre
-- Mancano: icona del suono acceso; la domanda "Anything else?" nella chat
+- Privacy (3 dic): da confermare i DPA dei fornitori e quanto teniamo le email della chat (fine di `docs/GUIDA-online.md`)
 
 ---
 

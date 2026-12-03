@@ -119,12 +119,10 @@ function YourProject() {
   );
 }
 
-const SCREENS = [220, 280, 200, 240, 260, 300];
-
-/* what a list row previews on hover: the card media, the hero film (or picture), then the frames (max 3, no repeats) */
+/* what a list row previews on hover: the card media, then the hero film (or picture), no repeats */
 function previews(p: Project): string[] {
-  const list = [p.cardVideo ?? p.cardImage, p.heroVideo ?? p.heroImage ?? p.heroRow?.[0]?.src, ...(p.frames ?? [])].filter((x): x is string => !!x);
-  return [...new Set(list)].slice(0, 3);
+  const list = [p.cardVideo ?? p.cardImage, p.heroVideo ?? p.heroImage ?? p.heroRow?.[0]?.src].filter((x): x is string => !!x);
+  return [...new Set(list)];
 }
 const isVideo = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
 
@@ -215,18 +213,6 @@ function ListRow({ p, index }: { p: Project; index: number }) {
           <path d="M0 8H24V12H0V8ZM16 0H20V4H16V0ZM20 4H24V8H20V4ZM24 8H28V12H24V8ZM20 12H24V16H20V12ZM16 16H20V20H16V16Z" fill="currentColor" />
         </svg>
       </WaveLink>
-      {p.frames?.length ? (
-        <div className="work-row-strip" aria-hidden="true">
-          <div className="work-row-strip-in">
-            {SCREENS.map((h, i) => (
-              <figure className="work-row-shot" key={i}>
-                <figcaption className="t-ui">{String(i + 1).padStart(2, '0')}</figcaption>
-                {p.frames?.[i] ? <img src={p.frames[i]} alt="" style={{ height: h }} /> : <span style={{ height: h }} />}
-              </figure>
-            ))}
-          </div>
-        </div>
-      ) : null}
     </li>
   );
 }
