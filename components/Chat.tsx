@@ -53,8 +53,10 @@ const TONE = { andrea: 560, giovanni: 440 } as const;
 
 const match = (list: string[], text: string) => list.find((o) => o.toLowerCase() === text.trim().toLowerCase());
 
-const GROW_MS = 320;
-const SHRINK_MS = 230;
+const GROW_MS = 440;
+const SHRINK_MS = 300;
+/* the content leaves before the panel folds */
+const FADE_MS = 130;
 const GROW_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 type Box = Pick<DOMRect, 'top' | 'left' | 'width' | 'height'>;
@@ -265,27 +267,79 @@ export default function Chat() {
       return;
     }
 
-    // On reversal, the previous cleanup pins the exact visible rectangle.
+    // On reversal, the previous cleanup pins the exact visible rectangle: go straight to the end.
     const interrupted = shell.classList.contains('is-flying');
-    const start = interrupted ? shell.getBoundingClientRect() : open ? origin : panel;
     const buttonRadius = origin.height / 2 + 'px';
-    const startRadius = interrupted ? getComputedStyle(shell).borderRadius : open ? buttonRadius : panelRadius;
     const end = open ? panel : origin;
     const endRadius = open ? panelRadius : buttonRadius;
     content.style.width = panel.width + 'px';
     content.style.height = panel.height + 'px';
-    pinShell(shell, start, startRadius);
-    const flight = shell.animate([
-      { ...frame(start, startRadius), opacity: 1 },
-      { ...frame(end, endRadius), opacity: open ? 1 : 0 },
-    ], {
-      duration: open ? GROW_MS : SHRINK_MS,
-      easing: GROW_EASE,
-      fill: 'both',
-    });
+    const anims: Animation[] = [];
+    let flight: Animation;
+
+    if (interrupted) {
+      const start = shell.getBoundingClientRect();
+      const startRadius = getComputedStyle(shell).borderRadius;
+      pinShell(shell, start, startRadius);
+      flight = shell.animate([frame(start, startRadius), frame(end, endRadius)], {
+        duration: open ? GROW_MS : SHRINK_MS,
+        easing: GROW_EASE,
+        fill: 'both',
+      });
+    } else {
+      /* two axes: the pill stretches to the panel's width on the button's row, then the
+         panel rises from that bar (and folds back the same way) */
+      const bar: Box = { top: origin.top, height: origin.height, left: panel.left, width: panel.width };
+      const start = open ? origin : panel;
+      pinShell(shell, start, open ? buttonRadius : panelRadius);
+      flight = shell.animate(
+        open
+          ? [frame(origin, buttonRadius), { ...frame(bar, buttonRadius), offset: 0.38 }, frame(panel, panelRadius)]
+          : [frame(panel, panelRadius), { ...frame(bar, buttonRadius), offset: 0.55 }, frame(origin, buttonRadius)],
+        {
+          duration: open ? GROW_MS : SHRINK_MS,
+          delay: open ? 0 : FADE_MS * 0.6,
+          easing: open ? 'cubic-bezier(0.65, 0, 0.35, 1)' : 'cubic-bezier(0.5, 0, 0.75, 0)',
+          fill: 'both',
+        },
+      );
+    }
+
+    /* the content: in a cascade as the panel lands, out all at once before it folds */
+    const parts = [...content.querySelectorAll<HTMLElement>(':scope > .chat-head, :scope > .chat-linea, :scope > .chat-thread, :scope > .chat-line, :scope > .chat-nota')];
+    if (open) {
+      parts.forEach((el, i) =>
+        anims.push(
+          el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], {
+            duration: 260,
+            delay: (interrupted ? 0 : GROW_MS * 0.62) + i * 45,
+            easing: GROW_EASE,
+            fill: 'backwards',
+          }),
+        ),
+      );
+      anims.push(content.querySelector('.chat-x')!.animate([{ opacity: 0, transform: 'rotate(-90deg)' }, { opacity: 1, transform: 'none' }], {
+        duration: 300,
+        delay: interrupted ? 0 : GROW_MS * 0.7,
+        easing: GROW_EASE,
+        fill: 'backwards',
+      }));
+    } else {
+      anims.push(content.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(6px)' }], {
+        duration: FADE_MS,
+        easing: 'ease-in',
+        fill: 'forwards',
+      }));
+    }
+
     flight.onfinish = () => {
       if (!open) {
-        // Keep the final frame until React removes the panel.
+        // the button takes the hit, then React removes the panel (the final frame stays until then)
+        const talk = [...document.querySelectorAll<HTMLElement>('.talk')].find((el) => el.getBoundingClientRect().width > 0);
+        talk?.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.92, 1.06)' }, { transform: 'scale(1.03, 0.97)' }, { transform: 'scale(1)' }], {
+          duration: 280,
+          easing: 'ease-out',
+        });
         setPresent(false);
         return;
       }
@@ -302,6 +356,7 @@ export default function Chat() {
         pinShell(shell, rect, radius);
       }
       flight.cancel();
+      anims.forEach((a) => a.cancel());
     };
   }, [present, open]);
 
