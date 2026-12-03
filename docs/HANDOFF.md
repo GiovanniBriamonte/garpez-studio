@@ -1,0 +1,294 @@
+# garpez.studio · documento di passaggio per un altro agente
+
+Scritto il 3 dicembre 2026, aggiornato lo stesso giorno dopo lo scroll reveal (vedi §5 e §8). Stato verificato: `next build` senza errori, deploy Vercel di `arcade` riuscito.
+
+I documenti stanno in `docs/`, il riferimento del reveal in `reference/reveal/`.
+
+**Leggi tutto prima di toccare qualcosa.** Gyo continua a lavorare sul sito in parallelo, quindi gli errori più costosi non sono tecnici: sono pestargli i piedi.
+
+---
+
+## 0. Le sei regole che non si negoziano
+
+1. **Si lavora solo sul branch `arcade`** (nato da `main` f7c6d11). `main` non si tocca. Nessun altro branch. Niente force push, niente rebase senza chiedere.
+2. **Il branch remoto `garpez-tv` lo cancella Gyo a mano su GitHub.** Dal proxy della sandbox non si può. Non provarci.
+3. **Prima di ogni commit: `git fetch && git status`.** Gyo lavora in Cursor sullo stesso repo. Se `origin/arcade` è avanti, integra senza sovrascrivere nulla di suo.
+4. **Non toccare il dominio della TV (è di Gyo):** `src/tv-engine.js`, `src/about/`, `src/commercial/`, `app/television.tsx`, `app/channels.ts`, `styles/tv.css`, `public/tv/`, `public/about/`. `src/landing/tv-stage.js` si tocca solo avvisando.
+5. **La grafica la decide Figma, il movimento lo decide il lab** (vedi §2). Se non coincidono, non scegli tu: chiedi.
+6. **Mai nominare lo studio in cui Gyo lavorava prima** in niente: crediti, outro, firme, testi del sito, commenti, commit. Per Gyo è acqua passata.
+
+**Modo di lavorare con Gyo**
+- Risposte **sempre in italiano**. Il codice e i commenti nel repo sono in inglese.
+- Non essere accomodante. Se qualcosa è fragile, brutto o sbagliato, dillo e proponi. Gyo accetta il dibattito.
+- Gyo chiede precisione: "non voglio niente fuori posto". Verifica con screenshot, non a occhio.
+- Prima una frase su cosa stai per fare, poi lavora. Consegne brevi: cosa è venuto fuori, dove sta, un prossimo passo.
+- Gyo lavora sul codice in Cursor. I blocchi più lunghi si scrivono come prompt per Cursor (vedi §8).
+
+---
+
+## 1. Il progetto in due righe
+
+Sito di **Garpez**, studio di branding di Gyo (Giovanni Briamonte) e Andrea. Dominio `garpez.studio`. Estetica "pixel / gioco / TV": Geist Pixel, movimento a scatti (`steps()`), tutto piatto, una TV 3D in Landing, chat "Let's talk" viola, codici nascosti (cheat), store finto tutto esaurito.
+
+Stack: **Next 16.4.5 (App Router), React 19.3, three 0.187, CSS semplice con token** (niente Tailwind, niente libreria UI). Font self-hosted. Repo: `GiovanniBriamonte/garpez-studio`.
+
+---
+
+## 2. Fonti di verità (in ordine)
+
+| Cosa | Dove | Regola |
+|---|---|---|
+| UI e UX | **Figma** file `LY5HIX6lw5Rl9hMA97XbGQ`, pagina **Sito**. Desktop a y ≈ 9960, mobile a y = 18000 sotto ogni pagina desktop. Componenti nella tavola "Componenti · sito", regole nella tavola "Canoni · Garpez" | Vince sempre sulla grafica |
+| Movimento, suoni, tempi | **Details lab** https://claude.ai/artifact/HQ3pVSKAYiD9tGLRQwLeNR | Vince sul movimento. È JS senza framework: va riscritto in React, non copiato |
+| Codici e easter egg | `CODICI-ed-easter-egg.md` (30 nov) | **Sostituisce** le sezioni sui codici di README-animazioni |
+| To do e decisioni | `TODO-sito.md` (1 dic, sezione "Stato del codice · branch arcade") | È la lista viva |
+| Animazioni, token, comportamenti | `README-animazioni.md` | **Parzialmente superato**: vedi sotto |
+| Ingresso della Home | `components/HomeReveal.tsx` (riferimento: `reference/reveal/`, `docs/CURSOR-reveal.md`) | **Implementato** da Gyo. Si ripete a ogni apertura della Home (scelta di Gyo, 9f04603), non solo alla prima visita |
+
+Questi doc stanno in `docs/` nel repo e anche nel Project "Garpez" come `claude/…`. Se cambi una regola, aggiorna `docs/`.
+
+**Cosa è superato in `README-animazioni.md`** (non fidarti di queste parti):
+- §5.1 tabella delle faccine e badge esterno: **non vale più**. Il bottone Let's talk ha un gamepad fisso; con un messaggio non letto il cerchio diventa giallo col numero.
+- §5.2: stato online/offline **tolto**. Contatore "Cheats n/7" → **n/5**. Dimensione pannello 640×1040 → Figma dice **480×780**.
+- §6: il **dialogo da gioco è eliminato**; Andrea e Giovanni parlano solo in chat. Lo sguardo degli occhi è tolto.
+- §7.2 coccinella che attraversa la pagina: **tolta** (resta il titolo della scheda "Come back 🐞").
+- §7.3 salvaschermo e §7.4 titoli di coda: **versione 2**.
+- Codici LADYBUG e HESOYAM: **tolti**. Restano 5 codici.
+
+---
+
+## 3. Stato dei blocchi
+
+| Blocco | Contenuto | Stato | Commit |
+|---|---|---|---|
+| 1 | Base: token, font, pill, bottoni, icone, navbar, menu mobile, footer, suono, onda di pixel | fatto | 3c9ec48 |
+| 2 | Landing: TV 3D con dive, barra blu funzionante, cookie, contatore visite, Pitch Deck, Showreel | fatto | 99083a7 |
+| 3 | Chat Let's talk + invio email | fatto | 6c29555 |
+| 4 | Pagine: Work (griglia e List), Progetto, Info, Store, Prodotto, carrello, 404, Privacy, toast | fatto | 1e43e3d |
+| 5 | Codici ed effetti | fatto | b0bc785 |
+| — | Ingresso della Home (reveal) | fatto (Gyo, in Cursor) | 9f04603, d2f0e36 |
+| — | Scroll reveal delle pagine interne + Lenis | fatto (3 dic) | 99f4936 |
+| — | Vie d'uscita (`rv` e `ld`), CRT tarato, debug dell'onda tolto | fatto (3 dic) | 6758ad9, 7bafc6f |
+| 6 | **Verifica finale** (telefono vero, accessibilità, prestazioni) | **da fare** | — |
+
+Tutto è pushato su `origin/arcade`.
+
+**Verificato davvero:** build di produzione pulita (23 pagine). Screenshot di Work (desktop e mobile), Info, Store, Prodotto e 404 confrontati con Figma. NEGATIVE, KONAMI e PIXEL controllati su desktop e mobile. Sblocco ARCADE e attivazione dalla chat testati con Playwright. Sequenza del reveal controllata a velocità ×4.
+
+**Verificato il 3 dic (Playwright, Chrome headless):** scroll reveal su Marivo, Info, Work e Store a 1440 e su iPhone 13: nessun errore in console, nessun elemento che resta nascosto a fine scroll. Navigazione con l'onda Work → progetto → progetto. Con il JS bloccato la Home e le pagine interne tornano visibili entro 4 s. Livello CRT sopra la TV 3D a 1440×900 e 2088×1350 (§8). Scroll a 60 fps senza task lunghi su Info, Work e Marivo (in headless, senza GPU).
+
+**NON verificato (non dirlo come fatto):**
+- Il jingle GARPEZ (in headless non c'è audio).
+- Qualsiasi cosa su un **telefono vero**: il dive, la barra blu, il cookie dentro la TV, la chat a tutto schermo.
+- Lenis con una **rotella vera** e un trackpad veri (in headless la rotella è simulata).
+- Accessibilità da tastiera e contrasto in NEGATIVE e KONAMI.
+- Prestazioni con i video veri (i video dei progetti non ci sono ancora).
+
+---
+
+## 4. Mappa del codice
+
+```
+app/
+  layout.tsx          font, import CSS, <Shell>. Script inline: classe tv-mode su /tv
+  shell.tsx           onda di pixel, navigazione, monta Navbar/Footer/TalkButton/Chat/Toaster/Effects/CartDrawer/Reveal/SmoothScroll
+  landing.tsx         Home: TV, barra blu, cookie, card, Pitch Deck, Showreel
+  television.tsx      /tv (DI GYO)
+  work/ [slug]/       Work e pagina Progetto
+  info/ store/ [slug]/ privacy/ not-found.tsx
+  api/lets-talk/route.ts   POST → email via Resend
+  api/visits/route.ts      GET/POST → contatore visite (Upstash Redis REST)
+components/
+  Chat.tsx (575 righe)   chat viola: menu, domande una alla volta, riepilogo, invio, codici, comandi
+  Effects.tsx            pill degli effetti attivi, righe di scansione, filtro PIXEL, ARCADE entrando in /tv, jingle
+  Navbar.tsx Footer.tsx TalkButton.tsx Toast.tsx CookieBanner.tsx
+  Work.tsx Store.tsx CartDrawer.tsx ProjectHero.tsx NotFound.tsx Privacy.tsx
+  ui.tsx (Pill, Button, Tag…)  icons.tsx  WaveLink.tsx  wordmark.ts
+  HomeReveal.tsx         ingresso della Home (desktop ≥1200)
+  Reveal.tsx             scroll reveal delle pagine interne (data-load, §5)
+  SmoothScroll.tsx       Lenis
+src/site/
+  cheats.ts       codici, effetti, storage, hint (CODES = GARPEZ, ARCADE, PIXEL, KONAMI, NEGATIVE)
+  projects.ts     i 5 progetti (testi segnaposto, media, colore arcade)
+  store.ts        i prodotti finti
+  links.ts        EMAIL, LINKEDIN_URL, INSTAGRAM_URL (ora '#instagram')
+  chat-store.ts consent.ts sound.tsx nav.ts
+src/transition/   onda di pixel, glitch, freeze
+src/landing/tv-stage.js   scena three.js della TV (avvisare prima di toccarla)
+styles/
+  tokens.css      token da Figma + selettore lungo che ripristina i colori nelle zone esenti
+  shell.css components.css landing.css chat.css pages.css cheats.css tv.css
+  reveal.css (ingresso Home)  load.css (scroll reveal)
+public/
+  tv/ (2 video)  chat/ (andrea.png, giovanni.png)  store/ (svg)  system/  sounds/garpez-jingle.mp3
+  assets/landing/ (tv.glb, faceplate…)
+docs/              questo file e gli altri doc
+reference/reveal/  reveal.js e reveal.css della demo approvata (la index.html da 666 KB non è nel repo)
+```
+
+Convenzioni: classi con prefisso `g-` per le primitive; CSS puro; breakpoint desktop ≥1200, tablet 768–1199, mobile <768 (disegnato a 390); desktop 2088 = misura 1x. Niente ombre, blur, gradienti decorativi. Quasi tutto il movimento è `steps(n)`.
+
+**Palette (9 + bianco):** blu `#083BF7`, verde `#00F84E`, giallo `#FFDB2D`, arancio `#FF6A24`, magenta `#FF3DDE`, viola `#A974F9`, rosso `#CE353E` (solo coccinella, ON AIR, errori), nero `#272622`, grigio/100 `#F0F0F0`. Il crema è **eliminato**. Font: Geist Pixel (desktop mai sotto 20px; mobile fino a 16px, 14px solo se serve), Geist, Archivo Regular per pill/bottoni/navbar.
+
+**Forme:** pill quadrate = valori/filtri/sezioni (LED solo se attive); bottoni tondi = azioni, con icona pixel. Bottoni grandi quadrati solo per Send it, Notify me, Checkout.
+
+---
+
+## 5. Come funzionano i sistemi non ovvi
+
+### Codici ed effetti
+- Effetti = classi su `<html>`: `fx-negative`, `fx-konami`, `fx-pixel`, più `has-fx`.
+- Storage: **trovati** in `localStorage['garpez-cheats']` (per sempre). **Attivi** in `sessionStorage['garpez-cheats-on']` (durano la visita). Altre chiavi: `garpez-sound`, `garpez-cookies`, `garpez-counted` (localStorage); `garpez-waved` (sessionStorage).
+- ARCADE si sblocca da solo dopo 1200 ms sull'arrivo in `/tv`. Toast, arpeggio, messaggio di Andrea.
+- GARPEZ: Andrea lo regala in chat. Il jingle suona allo sblocco anche a suono spento; poi solo navigando verso "/" (non al primo caricamento) e solo con suono acceso e GARPEZ attivo.
+- PIXEL tocca immagini e video di `.site-main`, **non** la TV 3D (troppo pesante).
+- 5/5 trovati: dovrebbe comparire un canale segreto nella TV. **Il materiale non esiste ancora.**
+
+### ⚠ Fragilità di NEGATIVE e KONAMI (importante)
+I colori sono token CSS ridefiniti sotto `html.fx-negative` / `html.fx-konami`. Le zone che devono restare nei colori normali (footer, chat, toast, carrello, bottoni tondi, pill piene, tag prezzo, `.home-card`) sono elencate in un **selettore lungo in cima a `styles/tokens.css`** che ri-dichiara il blocco colori.
+**Ogni nuovo componente con sfondo colorato va aggiunto lì**, altrimenti in NEGATIVE/KONAMI cambia colore senza che nessuno lo noti. È il punto più facile da rompere e non ha test.
+
+### Chat e email
+- Domande una alla volta: nome, provenienza (facoltativa), cosa serve (multipla), budget, quando, "anything else" (facoltativa), email. Poi riepilogo → *Send it*.
+- `POST /api/lets-talk`: Resend via REST, `replyTo` = email del cliente. Honeypot `website`. Validazione server. **Rate limit 5/ora per IP, ma in memoria per istanza: su Vercel serverless è un limite debole.** Se serve davvero, va spostato su Upstash.
+- Env: `RESEND_API_KEY` (obbligatoria), `LETS_TALK_FROM` (default `Garpez chat <chat@garpez.studio>`: **deve essere un mittente verificato su Resend**), `LETS_TALK_TO` (default `ciao@garpez.studio`).
+- Comandi in chat: `help`, `off`, `tv`, `work`, `info`, `store`, `mute`; bonus GYO e ANDREA.
+
+### Visite
+`/api/visits`: `INCR` su Upstash. Il browser fa POST una volta sola, **solo dopo OK sul cookie banner**. Senza `KV_REST_API_URL` e `KV_REST_API_TOKEN` (o `UPSTASH_REDIS_REST_*`) il contatore resta nascosto: non è un bug.
+
+### Cookie
+Desktop: banner nella hero, il video parte subito. Mobile: banner dentro lo schermo della TV, il video aspetta la scelta.
+
+### Scroll reveal delle pagine interne (`components/Reveal.tsx`, `styles/load.css`)
+Le pagine dichiarano cosa animare con `data-load`:
+- `decode`: il testo si risolve da glifi pixel blu, riga per riga (lo stesso effetto del testo "about" della Home). Solo titoli, etichette di sezione, nomi. Immagini dentro il testo (la GIF di Info) compaiono al loro posto nella riga.
+- `lines`: un paragrafo si stampa una riga alla volta, ogni riga in 3 scatti da sinistra a destra.
+- `tiles`: un blocco si riempie a tasselli dall'alto in basso (24px sopra i 900px di larghezza, 16px sopra i 360px, poi 12px). Su un `<img>` nudo diventa una maschera a 8 scatti.
+- `list`: i figli si accendono uno dopo l'altro (pill, liste corte).
+- `children`: ogni figlio come `tiles` (griglie di Work e Store).
+
+**Regola:** gli scatti stanno su maschere, tasselli e lettere, **mai sulla posizione**. Il vecchio reveal muoveva gli elementi di 24px in 4 scatti e sembrava un lag.
+
+Funzionamento: pezzi che entrano insieme partono a 90 ms l'uno dall'altro (al massimo 5 intervalli). Partono quando il bordo alto supera il 92% dell'altezza della finestra, dopo che l'onda di pixel è passata, e solo dopo che React ha idratato l'elemento (altrimenti errore React #418 su Work e Store). Cosa è già sopra la finestra (ritorno indietro) si mostra senza effetto. Il focus da tastiera mostra subito l'elemento. Niente su `/`, `/tv` e con `prefers-reduced-motion`.
+
+`html.ld` nasconde (opacity 0) ciò che non è caricato: lo mette lo script nel `<head>` prima del primo paint; `Reveal` aggiunge `ld-on`; se `ld-on` non arriva entro 3 s, lo script toglie `ld`.
+
+Oggi è applicato a: pagina progetto, Info, griglia Work, griglia Store. Store prodotto, 404 e Privacy non lo hanno.
+
+### Lenis (`components/SmoothScroll.tsx`)
+Solo rotella; il touch resta nativo. Spento su `/tv`. `autoToggle`: si ferma da solo quando il menu mobile o la chat mettono `overflow: hidden` su `<html>`. Chat, menu e carrello scorrono nativi (lista `NATIVE` nel file): **ogni nuovo pannello con uno scroll suo va aggiunto lì**. Al cambio pagina `lenis.reset()` toglie l'inerzia rimasta. Non usare `stop()`/`start()` per questo: con `autoToggle` passano da `overflow` e Lenis resta bloccato.
+
+### Barra blu sotto la TV
+È un `<button>`: tap = play/pausa, 10 quadratini = avanzamento reale, timecode = `currentTime`.
+
+---
+
+## 6. Contenuti: cosa è segnaposto e cosa manca
+
+Tutto ciò che segue è **di Gyo**: non inventarlo, non riempirlo "tanto per".
+
+- **5 progetti** (ordine: Marivo, Aptide, Osteria La Grassa, Rarearth, Vegman) in `src/site/projects.ts`, media in `public/work/<slug>/` (la cartella non esiste ancora). Per ciascuno: video card (loop muto), 6 schermate per la lista, video hero 16:9 max 20 s, 2 immagini 4:3, 1 immagine/video 16:9, 3 immagini 3:4, testi (titolo, about the client, what we did, servizi, anno, link). I testi attuali sono segnaposto.
+- **Info:** foto vere di Gyo e Andrea; GIF nel titolo ("Two people [GIF] making…") da esportare come MP4 muto quadrato in loop.
+- **Instagram:** URL mancante (`INSTAGRAM_URL = '#instagram'`).
+- **TV:** canali, canale segreto: dominio di Gyo.
+- **Store:** testi segnaposto tranne le mutande di Andrea.
+
+**Video già prodotti per le card (stanno nella sandbox e Gyo li ha ricevuti; non sono nel repo):**
+- `aptide-frog-loop-verde.mp4` rana su `#90F4C8`, 1080×1080
+- `aptide-frog-loop-1920.mp4` 1920×1080, rana ~30% dell'altezza
+- `aptide-prev-rana-214F45.mp4` rana ricolorata `#214F45`
+- `lagrassa-loop.mp4` originale con fine sfumata sull'inizio
+- `lagrassa-marchio-loop.mp4` solo disegno del marchio, 1,8 s, in loop
+- `lagrassa-marchio-loop-rosso.mp4` come sopra con sfondo `#c6413e` (tinta su tutto il video: il corpo dentro il cherubino è rosso, non bianco; **Gyo deve ancora dire se lo vuole bianco nel marchio finito**)
+
+Se serve rifarli: ffmpeg (`xfade` per i loop, `lutrgb` per la tinta, `settb=1/30` e `fps=30` per evitare errori di timebase), Pillow/scipy per ricolorare frame per frame.
+
+---
+
+## 7. Decisioni aperte (chiedi a Gyo, non scegliere)
+
+1. ~~Spazio sotto le pagine~~: **chiuso**, uniformato da Gyo (08c0af1).
+2. **Icona del suono acceso:** manca.
+3. **"Anything else?"** nella chat: la domanda c'è nel flusso, ma la sua forma finale va confermata.
+4. **Pill dell'effetto attivo:** tonda o quadrata?
+5. **Faccine / "Let's talk":** il bottone ora ha il gamepad; le faccine sono morte, ma resta traccia nei doc vecchi.
+6. **Marchio La Grassa:** interno bianco o rosso (§6).
+7. **Reveal su mobile:** non è disegnato. Oggi non parte sotto i 1200.
+8. NEGATIVE: Figma non ha la modalità Dark nelle variabili; i colori sono presi dai frame. Il blu del testo sulle tinte scure è schiarito (`#6b8bff`) per leggerlo: da approvare.
+9. NEGATIVE e KONAMI: chat, toast, carrello e bottoni tondi restano nei colori normali perché non sono disegnati in dark/arcade. Va bene o li vuole anche lui?
+10. 404: PIXEL si sblocca cliccando lo "0".
+
+---
+
+## 8. L'ingresso della Home (reveal) · fatto
+
+Implementato da Gyo in Cursor: `components/HomeReveal.tsx` + `styles/reveal.css`, riferimento in `reference/reveal/` e `docs/CURSOR-reveal.md`.
+
+Com'è oggi (diverso dalla demo e dal prompt per Cursor):
+- **Si ripete ogni volta che si apre la Home**, non solo alla prima visita (9f04603). `garpez-entered` non si usa più.
+- La timeline parte con la barra blu già giù (i tempi della demo spostati di 1080 ms) ed è allungata a circa 2 s (d2f0e36).
+- Solo ≥1200 e senza `prefers-reduced-motion`. Clic o tasto = salta.
+
+**Via d'uscita:** lo script nel `<head>` mette `rv` prima del primo paint; `HomeReveal` aggiunge `rv-on` quando parte; se `rv-on` non arriva entro 4 s, lo script toglie `rv`. Verificato bloccando il JS.
+
+**Livello CRT:** le frazioni `left 0.1449, top 0.1522, width 0.7103, height 0.5834` combaciano con lo schermo della TV 3D a 1440×900 e 2088×1350. Il raggio fisso di 22px andava bene solo a 1440: ora è `0.0337 × larghezza` di `.home-stage` (22px a 1440, circa 35px a 2088).
+
+Verificato il 3 dic: il testo "about" a fine sequenza torna identico all'HTML del server (3 link, nessuno `span` rimasto); nessun `.rv-c`, `.rv-px` o `.rv-crt` resta nel DOM; ricaricare a metà sequenza riparte pulito; il video della Home riceve `play()` solo al passo di accensione del CRT, con `rv` ancora attivo.
+
+**Rischio da misurare su una macchina vera:** la sequenza è una catena di `setTimeout`. In headless la scena three.js (WebGL su CPU) blocca il thread per 2,2 s mentre la TV si carica, i timer slittano e la sequenza si comprime a fine corsa. Con una GPU vera il blocco sarà molto più corto, ma va controllato con DevTools → Performance: se la compilazione degli shader cade dentro i primi 2 s, conviene far partire la sequenza solo quando la TV ha disegnato il primo fotogramma.
+
+---
+
+## 9. Cosa resta da fare, in ordine
+
+1. **Blocco 6, verifica finale** (checklist qui sotto), con Lenis e scroll reveal compresi.
+2. **Scroll reveal:** regolare velocità e dosi dopo averlo visto con i contenuti veri; decidere se estenderlo a prodotto, 404 e Privacy.
+3. **Contenuti** quando Gyo li consegna: inserirli in `projects.ts` e `public/work/`, adattare i testi ai blocchi di Figma. Dare un `poster` ai video dei progetti (oggi l'hero resta nero finché il video non carica). Le immagini vere vanno messe dentro un contenitore con `data-load="tiles"` (su un `<img>` nudo i tasselli non si possono disegnare).
+4. **Deploy:** anteprima Vercel; variabili `RESEND_API_KEY`, `LETS_TALK_FROM`, `LETS_TALK_TO`; Upstash KV; dominio `garpez.studio`; mittente verificato su Resend. Titolo scheda e link Insta del sito vecchio.
+5. **Versione 2:** salvaschermo, titoli di coda (KONAMI ora attiva la modalità retrò, quindi serve un altro innesco), dive al contrario uscendo dalla TV.
+
+### Checklist blocco 6
+- [ ] Ogni pagina a 390, 768, 1024, 1440, 2088.
+- [ ] Telefono vero: dive, barra blu, cookie nella TV, chat a tutto schermo, scorrimenti laterali.
+- [ ] Tastiera: focus visibile su tutte le pill, chat con focus intrappolato e ritorno del focus, `Esc`.
+- [ ] Contrasto in NEGATIVE e KONAMI.
+- [ ] `prefers-reduced-motion`: niente si muove, tutto si legge, i video non partono da soli.
+- [ ] Suono spento al primo caricamento; nessun `AudioContext` prima di un gesto.
+- [ ] Chat completa: invio vero con Resend, Reply-To corretto, honeypot, rate limit, errore con email di ripiego.
+- [ ] I 5 codici su desktop; da mobile almeno dalla chat.
+- [ ] Onda di pixel: nessun lampo di contenuto; cmd/ctrl-click esclusi.
+- [ ] Lenis su Mac (trackpad) e Windows (rotella): velocità giusta, nessun conflitto con chat, menu, carrello, scorrimenti laterali su mobile.
+- [ ] Lighthouse mobile: prestazioni ≥ 90, accessibilità ≥ 95.
+- [ ] Jingle GARPEZ con audio vero.
+
+---
+
+## 10. Ambiente e come testare
+
+- La sandbox ha rete limitata (registri npm/pip e GitHub). Dal proxy **non si può cancellare un branch remoto**. Se un comando di rete viene rifiutato, non insistere con altri strumenti.
+- Build e prova: `cd garpez-studio && pkill -f "next-server|next start"; npx next build && npx next start -p 3100`.
+- Screenshot e flussi: Playwright (Python o Node: `require('playwright')` funziona ovunque), Chrome headless. Gli script usati sono temporanei e **non sono nel repo**: ricostruiscili. Per gli errori di idratazione ascolta anche `pageerror`, non solo la console: il #418 arriva da lì.
+- Figma: strumenti MCP Figma (`get_screenshot`, `get_metadata`, `get_design_context`, `use_figma`). Prima `create_session` con la fileKey.
+- I confronti con Figma si fanno a 1440 di larghezza (desktop) e 390 (mobile, la misura disegnata).
+
+---
+
+## 11. Debiti tecnici e rischi, detti senza giri di parole
+
+1. **NEGATIVE/KONAMI dipendono da un selettore lungo a mano** (§5). Fragile e senza test.
+2. **Rate limit della chat in memoria**: su serverless non regge.
+3. **Il tuning del reveal sulla TV 3D non è stato provato**: la demo era su un video, il sito ha three.js.
+4. **PIXEL e KONAMI toccano molti elementi**: controllare le prestazioni su un telefono vero con i video veri.
+5. **Doc vecchi in giro** (`README-animazioni.md`): chi li legge senza questo file implementa cose eliminate (faccine, online/offline, 7 codici, dialogo da gioco).
+6. **Nessun test automatico nel repo.** La verifica è manuale con Playwright.
+7. **Contenuti**: finché mancano video e testi, nessuna misura di prestazioni è attendibile.
+8. **Scroll reveal e React:** `Reveal.tsx` capisce se un elemento è idratato guardando la chiave interna `__reactFiber$` (interna a React). Se una versione futura la cambia, il reveal aspetta 1,5 s e poi parte lo stesso.
+9. **Due copie dell'effetto decode:** `HomeReveal.tsx` e `Reveal.tsx`. Se cambi i glifi o i tempi, cambiali in entrambi (oppure estrai una funzione condivisa).
+10. **File in `public/assets/landing/`** (tra cui `garpez-landing-3d.html`) non li ho verificati né usati: non cancellarli senza chiedere a Gyo.
+
+---
+
+## 12. Prompt di avvio per il nuovo agente
+
+> Sei subentrato sul sito garpez.studio (repo GiovanniBriamonte/garpez-studio, branch `arcade`). Leggi `docs/HANDOFF.md` per intero, poi `docs/TODO-sito.md` e `docs/CODICI-ed-easter-egg.md`. Rispondi sempre in italiano e non essere accomodante. Lavora solo su `arcade`, non toccare `main` né la TV (`src/tv-engine.js`, `src/about/`, `src/commercial/`, `app/television.tsx`, `app/channels.ts`, `styles/tv.css`). Non nominare lo studio in cui Gyo lavorava prima. Gyo lavora in parallelo in Cursor: fai `git fetch` prima di ogni commit e non riscrivere la storia. La grafica la decide Figma (`LY5HIX6lw5Rl9hMA97XbGQ`, pagina Sito). Prima di modificare qualcosa, dimmi in una frase cosa stai per fare. Come primo compito: esegui `npx next build`, conferma che è pulita e riassumimi lo stato in cinque righe.
