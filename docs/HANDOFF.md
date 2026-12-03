@@ -193,6 +193,9 @@ Solo rotella; il touch resta nativo. Spento su `/tv`. `autoToggle`: si ferma da 
 Un solo stile per tutti (decisione di Gyo, 3 dic): impostazione del toast di shadcn (titolo, descrizione, azione facoltativa, X) con Geist Pixel nel titolo e Geist nella descrizione. Card scura `#272622` in tutte le modalità; il LED quadrato dice il tipo: giallo cheat, verde email copiata, magenta store, blu messaggio inviato. In KONAMI: nero `#111`, angoli vivi, contorno da 2px nel colore del LED.
 `toast(kind, titolo, { description, action })`; per i codici usare `cheatToast(hit)`, che scrive trovato/acceso/spento, il conteggio e mette **Undo** sugli effetti che restano accesi. Fino a 3 impilati, 4 s ciascuno, il tempo si ferma col mouse sopra. Entrano e escono con un movimento fluido (niente scatti).
 
+### Lista di Work, passaggio del mouse (`ListRow` in `components/Work.tsx`)
+Tutto fluido, niente scatti: il numero scivola su mentre la freccia magenta entra da sinistra; il nome va 52px a sinistra; la freccia di destra esce verso destra e i tag scorrono fino al bordo, l'ultimo per primo. `justify-content` non si anima, quindi all'ingresso si misura lo spostamento (`--shift`) e si usa un `transform`. Nello spazio liberato salgono le anteprime (maschera dal basso più leggero zoom, 70 ms l'una dall'altra): media della card, poi video dell'hero, poi `frames`, massimo 3 e solo quante ci stanno prima dei tag. I video partono solo al passaggio (`preload="none"`), il secondo parte dal 40%. Stesso effetto col focus da tastiera.
+
 ### Tendina del prodotto (Store)
 Si apriva a 4 scatti e il margine sotto il testo compariva di colpo: sembrava un lag. Ora l'altezza scorre fluida (340 ms), il testo entra in dissolvenza e il + diventa − ruotando la sua barra verticale (disegnato in CSS, due barre da 2px).
 

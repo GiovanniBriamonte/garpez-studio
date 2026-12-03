@@ -408,6 +408,7 @@ html.cart-open {
   border-top: 1px solid var(--nero-15);
 }
 .work-row-link {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   display: grid;
   grid-template-columns: 120px 760px 1fr 32px;
@@ -416,9 +417,15 @@ html.cart-open {
   color: var(--nero);
   text-decoration: none;
 }
+/* the number slides up out of its slot as the magenta arrow pushes in from the left */
 .work-row-num {
+  overflow: hidden;
+  justify-self: start;
   font: 400 28px/1.1 var(--f-pixel);
-  transition: opacity 0.15s steps(3);
+}
+.work-row-num > span {
+  display: block;
+  transition: transform 0.38s var(--ease), opacity 0.2s ease;
 }
 .work-row-in {
   position: absolute;
@@ -427,16 +434,63 @@ html.cart-open {
   margin-top: -15px;
   color: var(--magenta);
   clip-path: inset(0 100% 0 0);
-  transition: clip-path 0.3s steps(6);
+  transform: translateX(-24px);
+  transition: clip-path 0.42s var(--ease), transform 0.42s var(--ease);
 }
 .work-row-name {
+  justify-self: start;
   font: 400 48px/1 var(--f-pixel);
-  transition: transform 0.25s steps(5);
+  transition: transform 0.45s var(--ease);
 }
 .work-row-disc {
   display: flex;
   gap: 10px;
 }
+/* each tag travels on its own, the last one first */
+.work-row-disc > * {
+  transition: transform 0.5s var(--ease);
+}
+.work-row-disc > :nth-last-child(2) { transition-delay: 0.03s; }
+.work-row-disc > :nth-last-child(3) { transition-delay: 0.06s; }
+.work-row-disc > :nth-last-child(4) { transition-delay: 0.09s; }
+.work-row-disc > :nth-last-child(5) { transition-delay: 0.12s; }
+.work-row-arrow {
+  justify-self: end;
+  transition: transform 0.3s var(--ease), opacity 0.2s ease;
+}
+
+/* the previews: in the room the tags leave, they rise behind a mask one after the other */
+.work-row-thumbs {
+  position: absolute;
+  left: var(--thumbs-x, 440px);
+  top: 50%;
+  display: flex;
+  gap: 12px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.work-row-thumb {
+  display: block;
+  width: 132px;
+  height: 80px;
+  overflow: hidden;
+  border-radius: var(--card);
+  background: var(--grigio-100);
+  clip-path: inset(100% 0 0 0 round var(--card));
+  transition: clip-path 0.18s ease-in;
+}
+.work-row-thumb[hidden] {
+  display: none;
+}
+.work-row-thumb :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.18);
+  transition: transform 0.18s ease-in;
+}
+
 .work-row-strip {
   display: grid;
   grid-template-rows: 0fr;
@@ -466,27 +520,45 @@ html.cart-open {
   background: var(--nero);
   object-fit: cover;
 }
-@media (hover: hover) {
-  .work-row:hover .work-row-num {
-    opacity: 0;
-  }
-  .work-row:hover .work-row-in {
-    clip-path: inset(0 0 0 0);
-  }
-  .work-row:hover .work-row-name {
-    transform: translateX(-52px);
-  }
-  .work-row:hover .work-row-disc {
-    justify-content: flex-end;
-  }
-  .work-row:hover .work-row-arrow {
-    visibility: hidden;
-  }
-  .work-row:hover .work-row-strip {
-    grid-template-rows: 1fr;
-  }
-  .work-row:hover .work-row-strip-in {
-    padding-bottom: 36px;
+
+.work-row[data-hot] .work-row-num > span {
+  transform: translateY(-110%);
+  opacity: 0;
+}
+.work-row[data-hot] .work-row-in {
+  clip-path: inset(0 0 0 0);
+  transform: none;
+}
+.work-row[data-hot] .work-row-name {
+  transform: translateX(-52px);
+}
+.work-row[data-hot] .work-row-disc > * {
+  transform: translateX(var(--shift, 0px));
+}
+.work-row[data-hot] .work-row-arrow {
+  transform: translateX(24px);
+  opacity: 0;
+}
+.work-row[data-hot] .work-row-thumb {
+  clip-path: inset(0 0 0 0 round var(--card));
+  transition: clip-path 0.55s var(--ease) calc(0.12s + var(--d, 0s));
+}
+.work-row[data-hot] .work-row-thumb :is(img, video) {
+  transform: none;
+  transition: transform 0.8s var(--ease) calc(0.12s + var(--d, 0s));
+}
+.work-row-thumb:nth-child(2) { --d: 0.07s; }
+.work-row-thumb:nth-child(3) { --d: 0.14s; }
+.work-row[data-hot] .work-row-strip {
+  grid-template-rows: 1fr;
+}
+.work-row[data-hot] .work-row-strip-in {
+  padding-bottom: 36px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-row-link *,
+  .work-row[data-hot] .work-row-link * {
+    transition: none !important;
   }
 }
 

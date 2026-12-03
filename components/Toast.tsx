@@ -30,7 +30,7 @@ export function cheatToast(hit: CheatResult) {
   const title = !hit.on ? `Cheat off · ${hit.code}` : hit.isNew ? `Cheat found · ${hit.code}` : `Cheat on · ${hit.code}`;
   const description = hit.all ? `All ${CODES.length} found. Check the TV.` : `${foundCount()} of ${CODES.length} found`;
   const action = hit.on && isActive(hit.code) ? { label: 'Undo', onClick: () => turnOff(hit.code) } : undefined;
-  toast('cheat', title, { description, action });
+  toast('cheat', title.toUpperCase(), { description, action });
 }
 
 export default function Toaster() {
