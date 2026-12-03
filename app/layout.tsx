@@ -5,6 +5,7 @@ import { GeistMono } from 'geist/font/mono';
 import { GeistPixelSquare } from 'geist/font/pixel/square';
 import { GeistSans } from 'geist/font/sans';
 import geo from '../src/tv-geometry.json';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../src/site/seo';
 import Shell from './shell';
 import '../styles/tokens.css';
 import '../styles/components.css';
@@ -61,10 +62,24 @@ const chakra = localFont({
   display: 'swap',
 });
 
+/* defaults for every page; each page sets its own with pageMeta() (src/site/seo.ts) */
 export const metadata: Metadata = {
-  title: 'Garpez',
-  description: 'Garpez is a branding studio run by two people, Gio & Andrea.',
-  icons: { icon: '/system/favicon.svg' },
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  icons: { icon: '/system/favicon.svg', apple: '/apple-icon.png' },
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'en',
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: [{ url: '/og/garpez.png', width: 1200, height: 630, alt: 'Garpez: two people making brands, websites and motion.' }],
+  },
+  twitter: { card: 'summary_large_image' },
+  /* the address and numbers on the page are text, not links the phone invents */
+  formatDetection: { telephone: false, address: false, email: false },
 };
 
 const tvStyle = {

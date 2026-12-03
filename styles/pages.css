@@ -486,36 +486,6 @@ html.cart-open {
   transition: transform 0.18s ease-in;
 }
 
-.work-row-strip {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.3s steps(6);
-}
-.work-row-strip-in {
-  overflow: hidden;
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-}
-.work-row-shot {
-  flex: 1 1 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.work-row-shot figcaption {
-  align-self: flex-end;
-}
-.work-row-shot img,
-.work-row-shot > span {
-  display: block;
-  width: 100%;
-  border-radius: 8px;
-  background: var(--nero);
-  object-fit: cover;
-}
-
 .work-row[data-hot] .work-row-num > span {
   transform: translateY(-110%);
   opacity: 0;
@@ -544,12 +514,6 @@ html.cart-open {
 }
 .work-row-thumb:nth-child(2) { --d: 0.07s; }
 .work-row-thumb:nth-child(3) { --d: 0.14s; }
-.work-row[data-hot] .work-row-strip {
-  grid-template-rows: 1fr;
-}
-.work-row[data-hot] .work-row-strip-in {
-  padding-bottom: 36px;
-}
 @media (prefers-reduced-motion: reduce) {
   .work-row-link *,
   .work-row[data-hot] .work-row-link * {
@@ -709,19 +673,6 @@ html.cart-open {
   height: 100%;
   object-fit: cover;
 }
-.pj-hero-ph {
-  color: var(--grigio-600);
-  font-size: 11px;
-}
-.pj > .pj-row { margin-top: 24px; }
-.pj-still {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: var(--contenitore);
-}
 .pj-info {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -867,35 +818,6 @@ html.cart-open {
   }
 }
 
-.pj-row {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-.pj-row--3 {
-  flex-direction: row;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--margine);
-  scrollbar-width: none;
-  margin-inline: calc(-1 * var(--margine));
-  padding-inline: var(--margine);
-}
-.pj-row--3 > * {
-  flex: 0 0 80%;
-  scroll-snap-align: start;
-}
-.pj-ph {
-  display: grid;
-  place-items: center;
-  border-radius: var(--contenitore);
-  background: var(--grigio-100);
-  box-shadow: inset 0 0 0 1px var(--nero-08);
-}
-.pj-ph .ph-label {
-  color: var(--grigio-400);
-  font-size: 11px;
-}
 .pj-more {
   margin-top: 56px;
 }
@@ -967,20 +889,6 @@ html.cart-open {
   .pj-canali {
     display: flex;
   }
-  .pj-row--2 {
-    flex-direction: row;
-  }
-  .pj-row--2 > * {
-    flex: 1 1 0;
-  }
-  .pj-row--3 {
-    overflow: visible;
-    margin: 0;
-    padding: 0;
-  }
-  .pj-row--3 > * {
-    flex: 1 1 0;
-  }
   .pj-more-row {
     grid-template-columns: 1fr 1fr;
   }
@@ -999,7 +907,6 @@ html.cart-open {
     line-height: 0.95;
     letter-spacing: -0.01em;
   }
-  .pj > .pj-row { margin-top: 64px; }
   .pj-hero {
     margin-top: 64px;
     height: 740px;
@@ -1021,10 +928,6 @@ html.cart-open {
   }
   .pj-hero-video {
     object-fit: contain;
-  }
-  .pj-hero-ph {
-    font-size: 14px;
-    letter-spacing: 0.04em;
   }
   /* a project film fills the viewport under the navbar; the picture is 10% shorter, in a rounded frame */
   .pj-hero.pj-hero--film {
@@ -1106,9 +1009,6 @@ html.cart-open {
   }
   .pj-gallery {
     margin-top: 127px;
-  }
-  .pj-ph .ph-label {
-    font-size: 14px;
   }
   .pj-more {
     margin-top: 160px;
@@ -1893,6 +1793,37 @@ html.cart-open {
 .pv-sez a {
   color: inherit;
 }
+.pv-sez strong {
+  font-weight: 600;
+}
+/* key → what it is: stacked on phones, two columns from 768px */
+.pv-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.pv-lista li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--nero-08);
+}
+.pv-lista code {
+  font: 400 0.82em/1.6 var(--f-pixel);
+}
+@media (min-width: 768px) {
+  .pv-lista li {
+    display: grid;
+    grid-template-columns: 11em minmax(0, 1fr);
+    gap: 16px;
+  }
+}
 @media (min-width: 1200px) {
   .pv {
     grid-template-columns: 720px minmax(0, 1000px);
@@ -1931,6 +1862,10 @@ html.cart-open {
     font-size: 28px;
   }
   .pv-sez p {
+    margin-top: 16px;
+    font-size: 22px;
+  }
+  .pv-lista {
     margin-top: 16px;
     font-size: 22px;
   }

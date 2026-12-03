@@ -1,7 +1,10 @@
 /*
  * Projects (Work grid, list and project pages). Order and channels from Figma.
  * Work-card previews live in /public/projects/preview/ (`cardVideo` or `cardImage`).
- * Full project films live in /public/projects/ and fill `heroVideo`.
+ * Full project films live in /public/projects/ and fill `heroVideo`; each hero film has its
+ * first frame next to it as `<name>.poster.webp` (shown while the film loads).
+ * Gallery pieces live in /public/projects/p-contents/<project>/.
+ * Videos: H.264, no audio track, "faststart"; pictures: WebP.
  */
 import type { Tint } from '@/components/ui';
 
@@ -37,10 +40,6 @@ export type Project = {
   cardVideo?: string;
   cardImage?: string;
   heroVideo?: string;
-  /* two stills in place of the film, when there is no video */
-  photos?: string[];
-  /* 6 frames for the list view */
-  frames?: string[];
   /* the big landscape picture at the top when there is no film (decided 3/12: no video in its place) */
   heroImage?: string;
   /* or a few pieces side by side at the top, as a plain row (Vegman: two squares) */
@@ -82,7 +81,7 @@ export const PROJECTS: Project[] = [
     about: "Marivo is a maritime data platform. Its identity needed to make sense in two places: out at sea, and on a screen full of information.",
     whatWeDid: "We drew a swallow for its instinct for finding the way home. Three facets make up its wing, one for each founding partner. The same sea colours and precise shapes carry through to the website.",
     services: [SERVICES_BRAND, SERVICES_WEB],
-    cardImage: '/projects/preview/marivo-prev.png',
+    cardImage: '/projects/preview/marivo-prev.webp',
     heroVideo: '/projects/marivo.mp4',
     blocks: [
       { kind: 'full', items: [m('marivo/9.webp', W)] },
@@ -167,7 +166,7 @@ export const PROJECTS: Project[] = [
     about: "Vegman serves entirely vegan street food. The brief gave us a character to work with from day one: if this place were a person, it would be a superhero.",
     whatWeDid: "We gave Vegman chunky orange lettering on electric blue and a mascot to go with it. The name reads like the title on a comic cover, even when the logo is all you see.",
     services: [SERVICES_BRAND],
-    cardImage: '/projects/preview/vegman-prev.png',
+    cardImage: '/projects/preview/vegman-prev.webp',
     heroRow: [m('vegman/loop.mp4', 1), m('vegman/mockup.webp', 1)],
     blocks: [
       { kind: 'row', items: [m('vegman/insta-01.webp', 1), m('vegman/insta-02.webp', 1), m('vegman/insta-03.webp', 1)] },
@@ -177,6 +176,9 @@ export const PROJECTS: Project[] = [
 ];
 
 export const projectBySlug = (slug: string) => PROJECTS.find((p) => p.slug === slug);
+
+/* the first frame of a hero film, saved next to it */
+export const posterOf = (film: string) => film.replace(/\.mp4$/, '.poster.webp');
 
 export const labelOf = (p: Project) => p.label ?? p.disciplines.join(', ');
 

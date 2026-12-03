@@ -152,7 +152,7 @@ html.fx-negative .g-pill[data-tint='neutro'][data-stile='pieno'] {
   --bg: #ffffff;
   --fg: #272622;
 }
-html.fx-negative :is(.work-card-media, .pj-ph, .pj-more-media, .st-foto, .pd-foto) {
+html.fx-negative :is(.work-card-media, .pj-more-media, .st-foto, .pd-foto) {
   background: var(--grigio-800);
 }
 html.fx-negative .tag--sold {

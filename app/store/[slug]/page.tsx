@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { PRODUCTS, productBySlug } from '@/src/site/store';
 import { ProductDetail } from '@/components/Store';
+import { pageMeta } from '@/src/site/seo';
 
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
@@ -14,7 +15,8 @@ export const instant = false;
 export async function generateMetadata({ params }: PageProps<'/store/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const p = productBySlug(slug);
-  return { title: p ? `${p.name} · Garpez` : 'Garpez' };
+  if (!p) return {};
+  return pageMeta({ title: p.name, description: p.description, path: `/store/${p.slug}` });
 }
 
 export default async function ProductPage({ params }: PageProps<'/store/[slug]'>) {

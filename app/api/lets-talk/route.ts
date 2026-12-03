@@ -28,16 +28,18 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /* 5 messages per hour per address. Kept in Upstash Redis (shared by every serverless
    instance), the address stored only as a hash and gone after the hour. Without Redis:
-   in memory, per instance (weak on Vercel, better than nothing). */
+   in memory, per instance (weak on Vercel, better than nothing), also by hash only.
+   The privacy page (components/Privacy.tsx) describes this: keep the two in step. */
 const WINDOW = 60 * 60 * 1000;
 const LIMIT = 5;
 const hits = new Map<string, number[]>();
 
-function limitedHere(ip: string) {
+function limitedHere(id: string) {
   const now = Date.now();
-  const list = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW);
+  for (const [k, list] of hits) if (list.every((t) => now - t >= WINDOW)) hits.delete(k);
+  const list = (hits.get(id) ?? []).filter((t) => now - t < WINDOW);
   list.push(now);
-  hits.set(ip, list);
+  hits.set(id, list);
   return list.length > LIMIT;
 }
 
@@ -46,7 +48,7 @@ async function limited(ip: string) {
   const id = Array.from(new Uint8Array(digest).slice(0, 12), (b) => b.toString(16).padStart(2, '0')).join('');
   const key = `garpez:talk:${id}:${Math.floor(Date.now() / WINDOW)}`;
   const r = await pipeline([['INCR', key], ['EXPIRE', key, WINDOW / 1000]]);
-  if (!r) return limitedHere(ip);
+  if (!r) return limitedHere(id);
   return Number(r[0]) > LIMIT;
 }
 

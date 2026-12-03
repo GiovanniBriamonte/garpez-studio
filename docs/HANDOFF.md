@@ -1,8 +1,8 @@
 # garpez.studio · documento di passaggio per un altro agente
 
-Scritto il 3 dicembre 2026, aggiornato lo stesso giorno dopo lo scroll reveal (vedi §5 e §8). Stato verificato: `next build` senza errori, deploy Vercel di `arcade` riuscito.
+Scritto il 3 dicembre 2026, aggiornato lo stesso giorno dopo lo scroll reveal (vedi §5 e §8) e poi con contenuti, SEO e privacy pronti per andare online. Stato verificato: `next build` senza errori, deploy Vercel di `arcade` riuscito.
 
-I documenti stanno in `docs/`, il riferimento del reveal in `reference/reveal/`.
+I documenti stanno in `docs/`, il riferimento del reveal in `reference/reveal/`. Per mettere online chat, contatore ed email: **`docs/GUIDA-online.md`** (Resend, Upstash, variabili su Vercel, dominio, Search Console).
 
 **Leggi tutto prima di toccare qualcosa.** Gyo continua a lavorare sul sito in parallelo, quindi gli errori più costosi non sono tecnici: sono pestargli i piedi.
 
@@ -82,7 +82,7 @@ Tutto è pushato su `origin/arcade`.
 - Qualsiasi cosa su un **telefono vero**: il dive, la barra blu, il cookie dentro la TV, la chat a tutto schermo.
 - Lenis con una **rotella vera** e un trackpad veri (in headless la rotella è simulata).
 - Accessibilità da tastiera e contrasto in NEGATIVE e KONAMI.
-- Prestazioni con i video veri (i video dei progetti non ci sono ancora).
+- Prestazioni con i video veri (ora ci sono, compressi: misurare con Lighthouse su un telefono vero).
 
 ---
 
@@ -96,6 +96,7 @@ app/
   television.tsx      /tv (DI GYO)
   work/ [slug]/       Work e pagina Progetto
   info/ store/ [slug]/ privacy/ not-found.tsx
+  robots.ts sitemap.ts apple-icon.png   SEO (§5 "Ricerca e condivisione")
   api/lets-talk/route.ts   POST → email via Resend
   api/visits/route.ts      GET/POST → contatore visite (Upstash Redis REST)
 components/
@@ -109,9 +110,10 @@ components/
   SmoothScroll.tsx       Lenis
 src/site/
   cheats.ts       codici, effetti, storage, hint (CODES = GARPEZ, ARCADE, PIXEL, KONAMI, NEGATIVE)
-  projects.ts     i 5 progetti (testi segnaposto, media, colore arcade)
+  projects.ts     i 5 progetti (testi, media, gallerie a blocchi, colore arcade)
+  seo.ts          pageMeta() per titolo/descrizione/canonico/Open Graph, ORGANIZATION (JSON-LD)
   store.ts        i prodotti finti
-  links.ts        EMAIL, LINKEDIN_URL, INSTAGRAM_URL (ora '#instagram')
+  links.ts        EMAIL, LINKEDIN_URL, INSTAGRAM_URL
   chat-store.ts consent.ts sound.tsx nav.ts
 src/transition/   onda di pixel, glitch, freeze
 src/landing/tv-stage.js   scena three.js della TV (avvisare prima di toccarla)
@@ -121,6 +123,8 @@ styles/
   reveal.css (ingresso Home)  load.css (scroll reveal)
 public/
   tv/ (2 video)  chat/ (andrea.png, giovanni.png)  store/ (svg)  system/  sounds/garpez-jingle.mp3
+  projects/  film dei progetti (+ .poster.webp), preview/ (card), p-contents/<progetto>/ (gallerie)
+  og/        immagini di condivisione 1200×630: garpez.png (studio), <slug>.jpg (progetti)
   assets/landing/ (tv.glb, faceplate…)
 docs/              questo file e gli altri doc
 reference/reveal/  reveal.js e reveal.css della demo approvata (la index.html da 666 KB non è nel repo)
@@ -151,7 +155,7 @@ Chat, bottone Let's talk, carrello e (in KONAMI) toast **seguono** le modalità 
 
 ### Chat e email
 - Domande una alla volta: nome, provenienza (facoltativa), cosa serve (multipla), budget, quando, "Anything else?" (facoltativa, testo libero fino a 600 caratteri, con Skip), email. Poi riepilogo → *Send it*. Nell'email arriva come `Anything else:`. Poi riepilogo → *Send it*.
-- `POST /api/lets-talk`: Resend via REST, `replyTo` = email del cliente. Honeypot `website`. Validazione server. Rate limit 5/ora per IP su Upstash (`src/site/redis.ts`, chiave `garpez:talk:<hash IP>:<ora>`, l'IP non si salva in chiaro); senza Upstash ricade sul limite in memoria per istanza.
+- `POST /api/lets-talk`: Resend via REST, `replyTo` = email del cliente. Honeypot `website`. Validazione server. Rate limit 5/ora per IP su Upstash (`src/site/redis.ts`, chiave `garpez:talk:<hash IP>:<ora>`, l'IP non si salva in chiaro); senza Upstash ricade sul limite in memoria per istanza, anche lì solo con l'hash. **La pagina Privacy descrive questo comportamento: se lo cambi, aggiorna `components/Privacy.tsx`.**
 - Env: `RESEND_API_KEY` (obbligatoria), `LETS_TALK_FROM` (default `Garpez chat <chat@garpez.studio>`: **deve essere un mittente verificato su Resend**), `LETS_TALK_TO` (default `ciao@garpez.studio`).
 - Comandi in chat: `help`, `off`, `tv`, `work`, `info`, `store`, `mute`; bonus GYO e ANDREA.
 
@@ -194,7 +198,7 @@ Un solo stile per tutti (decisione di Gyo, 3 dic): impostazione del toast di sha
 `toast(kind, titolo, { description, action })`; per i codici usare `cheatToast(hit)`, che scrive trovato/acceso/spento, il conteggio e mette **Undo** sugli effetti che restano accesi. Fino a 3 impilati, 4 s ciascuno, il tempo si ferma col mouse sopra. Entrano e escono con un movimento fluido (niente scatti).
 
 ### Lista di Work, passaggio del mouse (`ListRow` in `components/Work.tsx`)
-Tutto fluido, niente scatti: il numero scivola su mentre la freccia magenta entra da sinistra; il nome va 52px a sinistra; la freccia di destra esce verso destra e i tag scorrono fino al bordo, l'ultimo per primo. `justify-content` non si anima, quindi all'ingresso si misura lo spostamento (`--shift`) e si usa un `transform`. Nello spazio liberato salgono le anteprime (maschera dal basso più leggero zoom, 70 ms l'una dall'altra): media della card, poi video dell'hero, poi `frames`, massimo 3. Partono tutte dalla stessa linea verticale, 48px dopo la fine del nome più lungo della lista (Osteria La Grassa, già spostato di 52px), decisione di Gyo; se ne mostrano quante ci stanno prima dei tag. I video partono solo al passaggio (`preload="none"`), il secondo parte dal 40%. Stesso effetto col focus da tastiera.
+Tutto fluido, niente scatti: il numero scivola su mentre la freccia magenta entra da sinistra; il nome va 52px a sinistra; la freccia di destra esce verso destra e i tag scorrono fino al bordo, l'ultimo per primo. `justify-content` non si anima, quindi all'ingresso si misura lo spostamento (`--shift`) e si usa un `transform`. Nello spazio liberato salgono le anteprime (maschera dal basso più leggero zoom, 70 ms l'una dall'altra): media della card, poi video dell'hero (o la sua immagine), senza doppioni. Partono tutte dalla stessa linea verticale, 48px dopo la fine del nome più lungo della lista (Osteria La Grassa, già spostato di 52px), decisione di Gyo; se ne mostrano quante ci stanno prima dei tag. I video partono solo al passaggio (`preload="none"`), il secondo parte dal 40%. Stesso effetto col focus da tastiera.
 
 ### Gallerie dei progetti (`components/ProjectGallery.tsx`, `blocks` in `src/site/projects.ts`)
 Ogni progetto ha la sua sequenza di blocchi, decisa con Gyo il 3 dic:
@@ -204,7 +208,21 @@ Ogni progetto ha la sua sequenza di blocchi, decisa con Gyo il 3 dic:
 - In alto: `heroVideo` (Rarearth: `effect-02`, deciso da Gyo), altrimenti `heroImage`, altrimenti `heroRow` (Vegman: due quadrati semplici).
 - **Telefono:** quadrati e verticali in gruppo = carousel tipo Instagram, uno per volta con i pallini; tutto il resto uno sotto l'altro. **Mai un pezzo tagliato che spunta dal bordo** (Gyo).
 - I video partono solo quando sono sullo schermo.
-- Contenuti in `public/projects/p-contents/<progetto>/`. Le immagini si servono in WebP (qualità 88, massimo 2800px di larghezza per gli orizzontali, 1600 per verticali e quadrati). **Gli originali PNG/JPG sono ancora lì: si cancellano solo quando lo dice Gyo.** Da comprimere: `la-grassa/loop-2.mp4` (6,9 MB per 5 s).
+- Contenuti in `public/projects/p-contents/<progetto>/`. Le immagini si servono in WebP (qualità 88, massimo 2800px di larghezza per gli orizzontali, 1600 per verticali e quadrati). Gli originali PNG/JPG sono stati **cancellati su richiesta di Gyo** (3 dic): se servono, sono nella storia di git (commit precedenti a quello della pulizia). `public/projects` è passato da 38 a 17 MB.
+- Video: H.264 senza traccia audio e con `faststart` (partono prima di essere scaricati tutti). Ricompressi solo dove si risparmiava più del 20% senza differenze visibili (`libx264 -preset slow -crf 20`, `loop-2` a `crf 18`: da 6,9 a 3,2 MB, SSIM 0,996); gli altri sono solo rimpacchettati. Per un video nuovo: `ffmpeg -i in.mp4 -an -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart out.mp4`.
+- Ogni `heroVideo` ha accanto il primo fotogramma come `<nome>.poster.webp` (`posterOf()` in `projects.ts`): si vede mentre il film carica. **Un hero nuovo vuole il suo poster**: `ffmpeg -i film.mp4 -frames:v 1 -c:v libwebp -quality 85 film.poster.webp`.
+- Niente più segnaposto: un progetto senza `blocks` non mostra la galleria, uno senza hero non mostra l'hero. I campi `photos` e `frames` (e la striscia di schermate della lista) sono stati tolti perché nessun progetto li usava.
+
+### Ricerca e condivisione (SEO, 3 dic)
+- `pageMeta()` in `src/site/seo.ts` dà a ogni pagina titolo (`<Pagina> · Garpez`; la Home è `Garpez · Branding studio in Oslo`), descrizione, link canonico e card Open Graph. X/Twitter legge le stesse: il layout aggiunge solo `twitter:card`.
+- Descrizioni prese da testi già sul sito: Home = intro di Info + titolo di Info; Info = intro; Work = discipline + nomi dei progetti (generata da `PROJECTS`); progetto = `about`; Store = la nota "Everything is sold out…"; prodotto = la sua descrizione. Privacy: una riga nuova, da far vedere a Gyo.
+- Immagini di condivisione in `public/og/`: `garpez.png` è disegnata con i font e i colori del sito (logo, "Two people [GIF] making brands, websites and motion.", garpez.studio / Oslo, Norway); `<slug>.jpg` è un fotogramma scelto del film o un'immagine del progetto. **Un progetto nuovo vuole la sua `public/og/<slug>.jpg` 1200×630** (`ffmpeg -ss <secondi> -i film.mp4 -frames:v 1 -vf "scale=1200:630:force_original_aspect_ratio=increase,crop=1200:630" -q:v 3 public/og/<slug>.jpg`).
+- `app/robots.ts` (tutto aperto tranne `/api/`), `app/sitemap.ts` (pagine fisse + progetti + prodotti, generata), JSON-LD `Organization` sulla Home (Garpez AS, indirizzo, email, Instagram, LinkedIn), `apple-icon.png` (la coccinella su bianco, 180px).
+- `/tv` eredita titolo e descrizione del layout: è di Gyo, non l'ho toccata.
+- Il dominio canonico è `https://garpez.studio` senza www: su Vercel il www deve rimandare lì (vedi la guida).
+
+### Privacy (`components/Privacy.tsx`, 3 dic)
+Riscritta su quello che il codice fa davvero: chat (campi, Reply-To, base giuridica), limite anti-spam con IP ridotto a hash per un'ora, contatore solo col consenso e solo un totale, log dell'hosting, tabella delle chiavi `garpez-*` salvate nel browser, fornitori (Vercel, Resend, Upstash), tempi di conservazione, diritti. **Due frasi sono impegni che Gyo deve confermare** (DPA dei fornitori, tempo di conservazione delle email della chat): stanno anche in fondo alla guida. Se aggiungi una chiave nel browser o un servizio esterno, aggiungilo qui.
 
 ### Tendina del prodotto (Store)
 Si apriva a 4 scatti e il margine sotto il testo compariva di colpo: sembrava un lag. Ora l'altezza scorre fluida (340 ms), il testo entra in dissolvenza e il + diventa − ruotando la sua barra verticale (disegnato in CSS, due barre da 2px).
@@ -218,9 +236,9 @@ Si apriva a 4 scatti e il margine sotto il testo compariva di colpo: sembrava un
 
 Tutto ciò che segue è **di Gyo**: non inventarlo, non riempirlo "tanto per".
 
-- **5 progetti** (ordine: Marivo, Aptide, Osteria La Grassa, Rarearth, Vegman) in `src/site/projects.ts`, media in `public/work/<slug>/` (la cartella non esiste ancora). Per ciascuno: video card (loop muto), 6 schermate per la lista, video hero 16:9 max 20 s, 2 immagini 4:3, 1 immagine/video 16:9, 3 immagini 3:4, testi (titolo, about the client, what we did, servizi, anno, link). I testi attuali sono segnaposto.
+- **5 progetti** (ordine: Marivo, Aptide, Osteria La Grassa, Rarearth, Vegman) in `src/site/projects.ts`, con i contenuti consegnati da Gyo il 3 dic (media in `public/projects/`, §5 "Gallerie"). I testi li sta rileggendo Gyo.
 - **Info:** foto vere di Gyo e Andrea; GIF nel titolo ("Two people [GIF] making…") da esportare come MP4 muto quadrato in loop.
-- **Instagram:** URL mancante (`INSTAGRAM_URL = '#instagram'`).
+- **Instagram:** fatto (`https://www.instagram.com/garpez.tv`).
 - **TV:** canali, canale segreto: dominio di Gyo.
 - **Store:** testi segnaposto tranne le mutande di Andrea.
 
@@ -274,8 +292,8 @@ Verificato il 3 dic: il testo "about" a fine sequenza torna identico all'HTML de
 
 1. **Blocco 6, verifica finale** (checklist qui sotto), con Lenis e scroll reveal compresi.
 2. **Scroll reveal:** regolare velocità e dosi dopo averlo visto con i contenuti veri; decidere se estenderlo a prodotto, 404 e Privacy.
-3. **Contenuti** quando Gyo li consegna: inserirli in `projects.ts` e `public/work/`, adattare i testi ai blocchi di Figma. Dare un `poster` ai video dei progetti (oggi l'hero resta nero finché il video non carica). Le immagini vere vanno messe dentro un contenitore con `data-load="tiles"` (su un `<img>` nudo i tasselli non si possono disegnare).
-4. **Deploy:** anteprima Vercel; variabili `RESEND_API_KEY`, `LETS_TALK_FROM`, `LETS_TALK_TO`; Upstash KV; dominio `garpez.studio`; mittente verificato su Resend. Titolo scheda e link Insta del sito vecchio.
+3. ~~Contenuti~~: **fatto** (3 dic): gallerie, video compressi, poster, originali cancellati, SEO, privacy.
+4. **Messa online** (la fa Gyo): seguire `docs/GUIDA-online.md` (Resend con dominio verificato, Upstash, `RESEND_API_KEY`, redeploy, prova, dominio senza www, Search Console).
 5. **Versione 2:** salvaschermo, titoli di coda (KONAMI ora attiva la modalità retrò, quindi serve un altro innesco), dive al contrario uscendo dalla TV.
 
 ### Checklist blocco 6
@@ -307,12 +325,12 @@ Verificato il 3 dic: il testo "about" a fine sequenza torna identico all'HTML de
 ## 11. Debiti tecnici e rischi, detti senza giri di parole
 
 1. **NEGATIVE/KONAMI dipendono da un selettore lungo a mano** (§5). Fragile e senza test.
-2. **Rate limit della chat in memoria**: su serverless non regge.
+2. **Rate limit della chat**: regge solo con Upstash configurato; senza, è in memoria per istanza e su serverless non regge.
 3. **Il tuning del reveal sulla TV 3D non è stato provato**: la demo era su un video, il sito ha three.js.
 4. **PIXEL e KONAMI toccano molti elementi**: controllare le prestazioni su un telefono vero con i video veri.
 5. **Doc vecchi in giro** (`README-animazioni.md`): chi li legge senza questo file implementa cose eliminate (faccine, online/offline, 7 codici, dialogo da gioco).
 6. **Nessun test automatico nel repo.** La verifica è manuale con Playwright.
-7. **Contenuti**: finché mancano video e testi, nessuna misura di prestazioni è attendibile.
+7. **Prestazioni**: i contenuti veri ci sono, ma nessuna misura su un telefono vero è stata fatta (Lighthouse va lanciato da Gyo).
 8. **Scroll reveal e React:** `Reveal.tsx` capisce se un elemento è idratato guardando la chiave interna `__reactFiber$` (interna a React). Se una versione futura la cambia, il reveal aspetta 1,5 s e poi parte lo stesso.
 9. **Due copie dell'effetto decode:** `HomeReveal.tsx` e `Reveal.tsx`. Se cambi i glifi o i tempi, cambiali in entrambi (oppure estrai una funzione condivisa).
 10. **File in `public/assets/landing/`** (tra cui `garpez-landing-3d.html`) non li ho verificati né usati: non cancellarli senza chiedere a Gyo.
