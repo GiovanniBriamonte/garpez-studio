@@ -320,6 +320,5 @@ html.fx-konami .toast {
   background: #111111;
   box-shadow: inset 0 0 0 2px var(--led);
 }
-html.fx-konami .toast-led { box-shadow: none; }
 html.fx-konami .toast-desc { font-family: var(--f-pixel); }
 html.fx-konami .toast :is(.toast-azione, .toast-x) { border-radius: 0; }

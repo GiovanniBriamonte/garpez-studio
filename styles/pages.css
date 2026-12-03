@@ -54,8 +54,8 @@
   bottom: 48px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  width: min(380px, calc(100vw - 40px));
+  gap: 6px;
+  width: min(300px, calc(100vw - 40px));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -64,53 +64,47 @@
   --led: var(--giallo);
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 12px 14px 16px;
-  border-radius: var(--contenitore);
+  gap: 10px;
+  padding: 10px 8px 10px 14px;
+  border-radius: 10px;
   background: #272622;
   color: #ffffff;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 10px 30px -8px rgb(0 0 0 / 0.35);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 8px 24px -8px rgb(0 0 0 / 0.35);
   animation: toast-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .toast[data-leaving] {
   animation: toast-out 0.2s ease-in both;
 }
+/* the kind's colour: only the KONAMI outline uses it */
 .toast[data-kind='email'] { --led: var(--verde); }
 .toast[data-kind='cart'] { --led: var(--magenta); }
 .toast[data-kind='sent'] { --led: #8aa4ff; }
-.toast-led {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  background: var(--led);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--led) 22%, transparent);
-}
 .toast-testo {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 .toast-title {
   margin: 0;
-  font: 400 16px/1.15 var(--f-pixel);
-  letter-spacing: 0.01em;
+  font: 400 13px/1.15 var(--f-pixel);
+  letter-spacing: 0.02em;
 }
 .toast-desc {
   margin: 0;
-  font: 400 13px/1.35 var(--f-sans);
+  font: 400 12px/1.3 var(--f-sans);
   color: rgb(255 255 255 / 0.62);
 }
 .toast-azione {
   flex: none;
-  padding: 7px 10px;
+  padding: 5px 8px;
   border: 0;
   border-radius: var(--quadro);
   background: rgb(255 255 255 / 0.1);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
   color: #ffffff;
-  font-size: 12px;
+  font-size: 11px;
   cursor: pointer;
 }
 .toast-azione:hover { background: rgb(255 255 255 / 0.18); }
@@ -118,8 +112,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
   border-radius: var(--quadro);
@@ -127,6 +121,7 @@
   color: rgb(255 255 255 / 0.55);
   cursor: pointer;
 }
+.toast-x svg { width: 12px; height: 12px; }
 .toast-x:hover { color: #ffffff; background: rgb(255 255 255 / 0.08); }
 .toast :is(.toast-azione, .toast-x):focus-visible {
   outline: 2px solid #8aa4ff;

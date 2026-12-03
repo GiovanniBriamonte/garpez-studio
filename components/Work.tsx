@@ -137,7 +137,7 @@ function ListRow({ p, index }: { p: Project; index: number }) {
 
   /* Measured on the way in: how far the tags travel to the right edge (justify-content
      can't animate, a transform can), where the previews start (after the name, which
-     moves 52px left) and how many fit before the tags. */
+     moves 52px left; they start at the tag column) and how many fit before the tags. */
   const enter = () => {
     const li = row.current;
     if (!li) return;
@@ -150,8 +150,13 @@ function ListRow({ p, index }: { p: Project; index: number }) {
     const first = disc.firstElementChild as HTMLElement;
     const shift = link.clientWidth - (last.offsetLeft + last.offsetWidth);
     const tagsStart = first.offsetLeft + shift;
-    const start = Math.max(name.offsetLeft + name.offsetWidth - 52 + 56, 440);
-    const fit = Math.floor((tagsStart - 48 - start + THUMB_GAP) / (THUMB_W + THUMB_GAP));
+    /* the previews start where the tags were (the tag column); when the tags leave too
+       little room, they back up to the left just enough for two (never onto the name) */
+    const want = Math.min(media.length, 2);
+    const end = tagsStart - 24;
+    const nameEnd = name.offsetLeft + name.offsetWidth - 52 + 40;
+    const start = Math.max(nameEnd, Math.min(first.offsetLeft, end - want * THUMB_W - (want - 1) * THUMB_GAP));
+    const fit = Math.floor((end - start + THUMB_GAP) / (THUMB_W + THUMB_GAP));
     li.style.setProperty('--shift', `${shift}px`);
     li.style.setProperty('--thumbs-x', `${start}px`);
     li.querySelectorAll<HTMLElement>('.work-row-thumb').forEach((t, i) => {

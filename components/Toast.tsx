@@ -90,7 +90,6 @@ export default function Toaster() {
     <ol className="toast-zona" aria-live="polite" onPointerEnter={pause} onPointerLeave={resume}>
       {items.map((t) => (
         <li key={t.id} className="toast" data-kind={t.kind} data-leaving={t.leaving ? 'true' : undefined}>
-          <span className="toast-led" aria-hidden="true" />
           <div className="toast-testo">
             <p className="toast-title">{t.title}</p>
             {t.description ? <p className="toast-desc">{t.description}</p> : null}
