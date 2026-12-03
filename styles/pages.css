@@ -786,26 +786,7 @@ html.cart-open {
   gap: 24px;
   margin-top: 48px;
 }
-/* gallery blocks (ProjectGallery): one ratio per block; pairs and trios sit side by side
-   from 768px, below that pairs stack and trios scroll sideways like .pj-row--3 */
-.pj-blocco {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-.pj-blocco--trio {
-  flex-direction: row;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--margine);
-  scrollbar-width: none;
-  margin-inline: calc(-1 * var(--margine));
-  padding-inline: var(--margine);
-}
-.pj-blocco--trio > * {
-  flex: 0 0 80%;
-  scroll-snap-align: start;
-}
+/* gallery blocks (ProjectGallery). Every piece keeps the ratio of its slot (--r). */
 .pj-media {
   position: relative;
   aspect-ratio: var(--r);
@@ -820,20 +801,94 @@ html.cart-open {
   height: 100%;
   object-fit: cover;
 }
-@media (min-width: 768px) {
-  .pj-blocco--pair,
-  .pj-blocco--trio {
-    flex-direction: row;
-    overflow: visible;
-    margin: 0;
-    padding: 0;
+.pj-blocco--full > .pj-media { --r: 16 / 9; }
+
+/* row: one height, widths follow the ratios (flex-grow = ratio, so the row fills the page) */
+.pj-blocco--row {
+  display: flex;
+  gap: 24px;
+}
+.pj-blocco--row > .pj-media {
+  flex: var(--r) 1 0;
+  min-width: 0;
+}
+
+/* stage: the grey 16:9 surface of the hero, pieces centred at one height, never taller
+   than a full 16:9 block. On the hero it takes the hero's height. */
+.pj-stage {
+  --pad: 48px;
+  --gap: 24px;
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--contenitore);
+  background: var(--superficie);
+}
+.pj-stage-in {
+  display: flex;
+  gap: var(--gap);
+}
+.pj-stage-in > .pj-media {
+  --h: min(
+    calc(100cqw * 9 / 16 - 2 * var(--pad)),
+    calc((100cqw - 2 * var(--pad) - (var(--n) - 1) * var(--gap)) / var(--sum))
+  );
+  height: var(--h);
+  width: calc(var(--h) * var(--r));
+}
+.pj-stage--hero {
+  margin-top: 24px;
+}
+@media (min-width: 1200px) {
+  .pj-stage--hero {
+    --pad: 64px;
+    margin-top: 64px;
+    aspect-ratio: auto;
+    height: calc(100svh - var(--header-h));
   }
-  .pj-blocco--pair > *,
-  .pj-blocco--trio > * {
+  .pj-stage--hero .pj-stage-in > .pj-media {
+    --h: min(
+      calc(100svh - var(--header-h) - 2 * var(--pad)),
+      calc((100cqw - 2 * var(--pad) - (var(--n) - 1) * var(--gap)) / var(--sum))
+    );
+  }
+}
+
+/* phones */
+@media (max-width: 767px) {
+  .pj-blocco--row[data-mob='stack'] { flex-direction: column; }
+  .pj-blocco--row[data-mob='stack'] > .pj-media { flex: none; }
+  .pj-blocco--row[data-mob='side'] { gap: 12px; }
+  :is(.pj-blocco--row, .pj-stage-in)[data-mob='scroll'] {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--margine);
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--margine));
+    padding-inline: var(--margine);
+  }
+  :is(.pj-blocco--row, .pj-stage-in)[data-mob='scroll'] > .pj-media {
+    flex: 0 0 80%;
+    scroll-snap-align: start;
+  }
+  .pj-stage {
+    --pad: 16px;
+    --gap: 12px;
+    aspect-ratio: auto;
+    padding: var(--pad);
+  }
+  .pj-stage-in {
+    width: 100%;
+  }
+  .pj-stage-in > .pj-media {
+    height: auto;
+    width: auto;
     flex: 1 1 0;
     min-width: 0;
   }
 }
+
 .pj-row {
   display: flex;
   flex-direction: column;
