@@ -29,7 +29,7 @@ export default function NotFoundBody() {
 
   return (
     <section className="nf">
-      <h1 className="nf-titolo" aria-label="404">
+      <h1 className="nf-titolo" aria-label="404" data-load="children">
         <span className="nf-4 nf-4--a" aria-hidden="true">
           4
         </span>
@@ -48,12 +48,12 @@ export default function NotFoundBody() {
           4
         </span>
       </h1>
-      <p className="nf-testo">
+      <p className="nf-testo" data-load="lines">
         This page does not exist.
         <br />
         Or the ladybug ate it.
       </p>
-      <Button color="blu" href="/" onClick={wave('/')}>
+      <Button color="blu" href="/" onClick={wave('/')} data-load="tiles">
         Back home
       </Button>
     </section>

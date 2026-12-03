@@ -18,26 +18,20 @@
   display: flex;
   gap: 8px;
 }
+/* square and dark in every mode (decided 3/12, as the Negative frame), reads "CODE ✕" */
 .fx-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: var(--tondo);
-  background: #272622;
+  gap: 0.5ch;
+  padding: 10px 16px 10px 14px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--quadro);
+  background: #34332e;
   color: #ffffff;
   font: 400 13px/1 var(--f-ui);
   letter-spacing: 0.03em;
   text-transform: uppercase;
   cursor: pointer;
-}
-.fx-pill-icon {
-  width: 12px;
-  height: 12px;
-}
-.fx-pill-x {
-  display: none;
 }
 .fx-pill:focus-visible {
   outline: 2px solid var(--blu);
@@ -170,14 +164,6 @@ html.fx-negative .cookie {
 @media (max-width: 1199px) {
   html.fx-negative .pv-indice { background: #272622; }
 }
-/* the effect pill (Figma "Negative · off switch") */
-html.fx-negative .fx-pill {
-  gap: 0.5ch;
-  padding: 10px 16px 10px 14px;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: var(--quadro);
-  background: #34332e;
-}
 
 /* ═════════ KONAMI (retro arcade mode) ═════════ */
 html.fx-konami {
@@ -265,14 +251,7 @@ html.fx-konami .foot-label--talk { --lc: var(--arancio); }
 
 /* the effect pill (Figma "Mode off · KONAMI ✕") */
 html.fx-konami .fx-pill {
-  gap: 0.5ch;
-  padding: 10px 16px 10px 14px;
   border: 2px solid var(--giallo);
-  border-radius: var(--quadro);
   background: #111111;
   color: var(--giallo);
 }
-
-/* in both modes the pill reads "CODE ✕" as text */
-html:is(.fx-negative, .fx-konami) .fx-pill-x { display: inline; }
-html:is(.fx-negative, .fx-konami) .fx-pill-icon { display: none; }

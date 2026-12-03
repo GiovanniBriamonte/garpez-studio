@@ -10,7 +10,6 @@
  */
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { Icon } from './icons';
 import { toast } from './Toast';
 import { chat } from '@/src/site/chat-store';
 import { CODES, foundCount, isFound, playJingle, trigger, turnOff, useCheats } from '@/src/site/cheats';
@@ -63,7 +62,6 @@ export default function Effects() {
               <span className="fx-pill-x" aria-hidden="true">
                 ✕
               </span>
-              <Icon name="chiudi" className="fx-pill-icon" />
             </button>
           ))}
         </div>
