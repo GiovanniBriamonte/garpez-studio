@@ -83,7 +83,6 @@ export function createPixelWave(canvas, color = WAVE_COLOR) {
   /* union of the cells whose old page is still showing, merged into row runs */
   function ghostPath(g, p) {
     let d = '';
-    const rects = [];
     for (let y = 0; y < g.rows; y++) {
       let runStart = -1;
       for (let x = 0; x <= g.cols; x++) {
@@ -95,30 +94,11 @@ export function createPixelWave(canvas, color = WAVE_COLOR) {
           const t = Math.max(0, Math.round(y * g.size) - 1);
           const r = Math.round(x * g.size) + 1;
           const b = Math.round((y + 1) * g.size) + 1;
-          rects.push({ l, t, r, b });
           d += `M${l} ${t}H${r}V${b}H${l}Z`;
           runStart = -1;
         }
       }
     }
-    // #region agent log
-    if (!ghostPath.logged) {
-      ghostPath.logged = true;
-      let pos = 0;
-      let maxGap = 0;
-      const samples = [];
-      for (let i = 1; i < rects.length; i++) {
-        const prev = rects[i - 1];
-        const gap = rects[i].t - prev.b;
-        if (gap > 0) {
-          pos += 1;
-          if (gap > maxGap) maxGap = gap;
-          if (samples.length < 6) samples.push({ y: i, gap });
-        }
-      }
-      fetch('http://127.0.0.1:7842/ingest/d39d7bc2-d6f8-4177-b62e-b13b15eee9ee',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'eb7faf'},body:JSON.stringify({sessionId:'eb7faf',runId:'post-fix',hypothesisId:'A',location:'pixel-wave.js:ghostPath',message:'clip row seams',data:{vw:window.innerWidth,vh:window.innerHeight,dpr:window.devicePixelRatio,cols:g.cols,rows:g.rows,size:g.size,cellDev:Math.round(g.size*(window.devicePixelRatio||1)),rects:rects.length,openGaps:pos,maxGap,samples},timestamp:Date.now()})}).catch(()=>{});
-    }
-    // #endregion
     return d;
   }
 
@@ -168,7 +148,6 @@ export function createPixelWave(canvas, color = WAVE_COLOR) {
         run.resolve();
       }
       return new Promise((resolve) => {
-        ghostPath.logged = false;
         const g = layout(dir);
         run = { g, ghost, t0: performance.now(), dur: ms, resolve };
         canvas.classList.add('is-on');
