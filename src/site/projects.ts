@@ -125,7 +125,7 @@ export const PROJECTS: Project[] = [
     whatWeDid: "We paired hand-lettered script with a small black-and-white illustration. They can sit together as a restaurant sign or stand apart. On the website, the lettering introduces La Grassa and the menu does the talking.",
     link: "https://www.osterialagrassa.es/",
     services: [SERVICES_BRAND, SERVICES_WEB],
-    cardVideo: '/projects/preview/lagrassa-loop.mp4',
+    cardVideo: `${C}/la-grassa/loop.mp4`,
     heroVideo: '/projects/lagrassa.mp4',
     blocks: [
       { kind: 'full', items: [m('la-grassa/effect-1.mp4', W)] },
@@ -146,7 +146,7 @@ export const PROJECTS: Project[] = [
     whatWeDid: "We designed and built the website around the journey of a magnet. Visitors can follow the recycling process, explore the resulting materials or go straight to the team about a batch of magnets they want to recycle.",
     link: "https://www.rarearth.it/",
     services: [SERVICES_WEB],
-    cardVideo: '/projects/preview/rarearth-prev.mp4',
+    cardImage: '/projects/preview/rarearth.png',
     heroVideo: `${C}/rarearth/effect-02.mp4`,
     blocks: [
       { kind: 'full', items: [m('rarearth/p-horizontal.webp', W)] },
@@ -167,7 +167,7 @@ export const PROJECTS: Project[] = [
     about: "Vegman serves entirely vegan street food. The brief gave us a character to work with from day one: if this place were a person, it would be a superhero.",
     whatWeDid: "We gave Vegman chunky orange lettering on electric blue and a mascot to go with it. The name reads like the title on a comic cover, even when the logo is all you see.",
     services: [SERVICES_BRAND],
-    cardImage: '/projects/preview/vegman-prev.png',
+    cardVideo: '/projects/preview/vegman.webm',
     heroRow: [m('vegman/loop.mp4', 1), m('vegman/mockup.webp', 1)],
     blocks: [
       { kind: 'row', items: [m('vegman/insta-01.webp', 1), m('vegman/insta-02.webp', 1), m('vegman/insta-03.webp', 1)] },
