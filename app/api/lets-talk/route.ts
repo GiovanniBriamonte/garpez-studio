@@ -6,6 +6,8 @@
  * default "Garpez chat <chat@garpez.studio>"), LETS_TALK_TO (default ciao@garpez.studio).
  */
 
+import { pipeline } from '@/src/site/redis';
+
 type Body = {
   name?: unknown;
   company?: unknown;
@@ -23,17 +25,28 @@ const BUDGETS = ['< €10k', '€10–25k', '€25–50k', '€50k+', 'No idea y
 const STARTS = ['ASAP', 'Next month', 'In a few months', 'Just exploring'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/* best effort: 5 messages per hour per address (per server instance) */
+/* 5 messages per hour per address. Kept in Upstash Redis (shared by every serverless
+   instance), the address stored only as a hash and gone after the hour. Without Redis:
+   in memory, per instance (weak on Vercel, better than nothing). */
 const WINDOW = 60 * 60 * 1000;
 const LIMIT = 5;
 const hits = new Map<string, number[]>();
 
-function limited(ip: string) {
+function limitedHere(ip: string) {
   const now = Date.now();
   const list = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW);
   list.push(now);
   hits.set(ip, list);
   return list.length > LIMIT;
+}
+
+async function limited(ip: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`garpez:${ip}`));
+  const id = Array.from(new Uint8Array(digest).slice(0, 12), (b) => b.toString(16).padStart(2, '0')).join('');
+  const key = `garpez:talk:${id}:${Math.floor(Date.now() / WINDOW)}`;
+  const r = await pipeline([['INCR', key], ['EXPIRE', key, WINDOW / 1000]]);
+  if (!r) return limitedHere(ip);
+  return Number(r[0]) > LIMIT;
 }
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -62,7 +75,7 @@ export async function POST(request: Request) {
   }
 
   const ip = (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
-  if (limited(ip)) return Response.json({ ok: false, error: 'rate' }, { status: 429 });
+  if (await limited(ip)) return Response.json({ ok: false, error: 'rate' }, { status: 429 });
 
   const key = process.env.RESEND_API_KEY;
   if (!key) return Response.json({ ok: false, error: 'not-configured' }, { status: 503 });
