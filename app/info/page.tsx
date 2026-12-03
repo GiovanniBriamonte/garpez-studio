@@ -22,7 +22,7 @@ export default function InfoPage() {
   return (
     <div className="info">
       <section className="info-top">
-        <h1 className="info-title" data-reveal="pixels">
+        <h1 className="info-title" data-load="decode">
           <span>Two people</span>
           <img className="info-gif" src="/info/portrait.gif" alt="" />
           <span className="c-grigio">making</span>
@@ -32,11 +32,11 @@ export default function InfoPage() {
           <span className="c-magenta">motion.</span>
         </h1>
         <div className="info-intro">
-          <p>
+          <p data-load="lines">
             Garpez is a small branding studio in Oslo. We work directly with founders: the people you meet are the people who
             design.
           </p>
-          <dl className="info-facts">
+          <dl className="info-facts" data-load="list">
             <div>
               <dt>Based</dt>
               <dd>Oslo, Norway</dd>
@@ -57,12 +57,12 @@ export default function InfoPage() {
       </section>
 
       <section className="info-do" aria-labelledby="do">
-        <h2 id="do" className="info-k">
+        <h2 id="do" className="info-k" data-load="decode">
           What we do
         </h2>
-        <ul>
+        <ul data-load="list">
           {SERVICES.map((s) => (
-            <li key={s.name} data-reveal="self">
+            <li key={s.name}>
               <span className="info-do-led" style={{ background: s.tint }} aria-hidden="true" />
               <span className="info-do-name">{s.name}</span>
               <span className="info-do-text">{s.text}</span>
@@ -72,13 +72,13 @@ export default function InfoPage() {
       </section>
 
       <section className="info-who" aria-labelledby="who">
-        <h2 id="who" className="info-k">
+        <h2 id="who" className="info-k" data-load="decode">
           Who we are
         </h2>
         <div className="info-persone">
           {PEOPLE.map((p) => (
-            <figure key={p.name} className="info-persona" data-reveal="self">
-              <span className="info-foto" style={{ background: p.bg }}>
+            <figure key={p.name} className="info-persona">
+              <span className="info-foto" style={{ background: p.bg }} data-load="tiles">
                 <img
                   src={p.src}
                   alt=""
@@ -89,8 +89,8 @@ export default function InfoPage() {
                 />
               </span>
               <figcaption>
-                <span className="info-nome">{p.name}</span>
-                <span className="info-ruoli">
+                <span className="info-nome" data-load="decode">{p.name}</span>
+                <span className="info-ruoli" data-load="list">
                   {p.roles.map(([r, t]) => (
                     <Pill key={r} tint={t}>
                       {r}

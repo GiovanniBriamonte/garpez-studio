@@ -19,7 +19,7 @@ export default function ProjectHero({ src }: { src?: string }) {
   }, []);
 
   return (
-    <div className={src ? 'pj-hero pj-hero--film' : 'pj-hero'}>
+    <div className={src ? 'pj-hero pj-hero--film' : 'pj-hero'} data-load="tiles">
       <div className="pj-hero-frame">
         {src ? (
           <video ref={v} className="pj-hero-video" src={src} muted loop playsInline preload="metadata" />

@@ -186,7 +186,7 @@ export default function WorkIndex() {
       </div>
 
       {view === 'grid' ? (
-        <div className="work-grid" data-reveal="children">
+        <div className="work-grid" data-load="children">
           {shown.map((p) => (
             <Card key={p.slug} p={p} />
           ))}

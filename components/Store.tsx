@@ -74,7 +74,7 @@ export function StoreGrid() {
         </div>
         <p className="st-nota">Everything is sold out. Come back later, or bribe us in the chat.</p>
       </div>
-      <div className="st-grid" ref={gridRef} data-reveal={previousSlots.current ? undefined : 'children'}>
+      <div className="st-grid" ref={gridRef} data-load={previousSlots.current ? undefined : 'children'}>
         {products.map((p) => (
           <ProductCard key={p.slug} p={p} />
         ))}

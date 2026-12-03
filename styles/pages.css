@@ -1700,21 +1700,3 @@ html.cart-open {
     font-size: 22px;
   }
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-reveal-pending] {
-    clip-path: inset(100% 0 0);
-  }
-  .info-title [data-glyph] {
-    position: relative;
-  }
-  .info-title [data-glyph]::after {
-    content: attr(data-glyph);
-    position: absolute;
-    inset: 0;
-    background: var(--reveal-paper, white);
-    overflow: hidden;
-    white-space: pre;
-    pointer-events: none;
-  }
-}

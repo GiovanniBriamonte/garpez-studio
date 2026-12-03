@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<'/work/[slug]'>): P
 
 function Ph({ label, ratio }: { label: string; ratio: string }) {
   return (
-    <div className="pj-ph" style={{ aspectRatio: ratio }}>
+    <div className="pj-ph" style={{ aspectRatio: ratio }} data-load="tiles">
       <span className="ph-label">{label}</span>
     </div>
   );
@@ -39,7 +39,7 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
 
   return (
     <article className="pj">
-      <nav className="pj-nav" aria-label="Projects">
+      <nav className="pj-nav" aria-label="Projects" data-load="list">
         <WaveLink href="/work" className="g-sbtn t-ui" data-tint="neutro" data-stile="tinta">
           <Icon name="freccia-sinistra" className="g-sbtn-icon" />
           <span className="g-sbtn-label">All work</span>
@@ -55,12 +55,12 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
         </div>
       </nav>
 
-      <h1 className="pj-title">{p.title}</h1>
+      <h1 className="pj-title" data-load="decode">{p.title}</h1>
 
       {p.heroVideo ? (
         <ProjectHero src={p.heroVideo} />
       ) : p.photos?.length ? (
-        <div className="pj-row pj-row--2">
+        <div className="pj-row pj-row--2" data-load="children">
           {p.photos.map((src, i) => (
             <img key={`${src}-${i}`} className="pj-still" src={src} alt="" />
           ))}
@@ -71,15 +71,15 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
 
       <div className="pj-info">
         <div className="pj-testo">
-          <h2 className="pj-k">About the client</h2>
-          <p>{p.about}</p>
-          <h2 className="pj-k pj-k--gap">What we did</h2>
-          <p>{p.whatWeDid}</p>
+          <h2 className="pj-k" data-load="decode">About the client</h2>
+          <p data-load="lines">{p.about}</p>
+          <h2 className="pj-k pj-k--gap" data-load="decode">What we did</h2>
+          <p data-load="lines">{p.whatWeDid}</p>
         </div>
         <div className="pj-servizi">
-          <h2 className="pj-k">Services</h2>
+          <h2 className="pj-k" data-load="decode">Services</h2>
           {p.services.map((s) => (
-            <ul key={s.group}>
+            <ul key={s.group} data-load="list">
               <li className="pj-gruppo">{s.group}</li>
               {s.items.map((it) => (
                 <li key={it}>{it}</li>
@@ -87,7 +87,7 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
             </ul>
           ))}
         </div>
-        <dl className="pj-dati">
+        <dl className="pj-dati" data-load="list">
           {p.year && <><dt className="pj-k">Year</dt><dd>{p.year}</dd></>}
           {p.link && (
             <>
@@ -110,7 +110,7 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
         </dl>
       </div>
 
-      <div className="pj-gallery" data-reveal="children" data-reveal-motion="glide">
+      <div className="pj-gallery">
         {!p.photos?.length && (
           <div className="pj-row pj-row--2">
             <Ph label="Immagine · 4:3" ratio="4 / 3" />
@@ -127,10 +127,10 @@ export default async function ProjectPage({ params }: PageProps<'/work/[slug]'>)
 
       <section className="pj-more" aria-label="Next channel">
         <header className="pj-more-head">
-          <span>Next channel</span>
+          <span data-load="decode">Next channel</span>
           <WaveLink href="/work">All work →</WaveLink>
         </header>
-        <div className="pj-more-row">
+        <div className="pj-more-row" data-load="children">
           {more.map((m) => (
             <WaveLink key={m.slug} href={`/work/${m.slug}`} className="pj-more-card">
               <span className="pj-more-media">

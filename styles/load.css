@@ -1,0 +1,42 @@
+/*
+ * Inner pages load as they scroll into view (components/Reveal.tsx).
+ * html.ld is set before the first paint; anything not loaded yet stays invisible
+ * (opacity, so it keeps its place, its focus and its accessible text).
+ */
+html.ld :is([data-load]:not([data-load='children']), [data-load='children'] > *):not([data-ld='in']) {
+  opacity: 0;
+}
+
+/* decode: each character waits, then flickers through blue pixel glyphs */
+.ld-c {
+  position: relative;
+}
+.ld-c.is-wait,
+.ld-c[data-g] {
+  color: transparent;
+}
+.ld-c[data-g]::after {
+  content: attr(data-g);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--blu);
+  font-family: var(--f-pixel);
+}
+
+/* tiles: the cover that is cleared block by block */
+.ld-px {
+  position: absolute;
+  z-index: 10;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.ld :is([data-load], [data-load='children'] > *) {
+    opacity: 1 !important;
+  }
+}
