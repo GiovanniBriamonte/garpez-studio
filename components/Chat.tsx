@@ -226,11 +226,13 @@ export default function Chat() {
 
   const typing = shown.index < msgs.length;
 
-  /* keep the last line in view */
+  /* keep the last line in view, the "Done" of the services included (it appears on the first pick,
+     on a new row under the pills: out of view, it looked like the step was stuck) */
+  const picked = answers.need.length > 0;
   useEffect(() => {
     const el = threadRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [msgs.length, shown, step]);
+  }, [msgs.length, shown, step, picked]);
 
   /* open / close: focus, Esc, return focus. The button stays hidden until the shell is gone. */
   useLayoutEffect(() => {
@@ -476,6 +478,11 @@ export default function Chat() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const text = input.trim();
+    /* the arrow with an empty line confirms the services already picked */
+    if (!text && step === 'need' && answers.need.length) {
+      say({ who: 'you', text: answers.need.join(', ') });
+      return advance('need', answers);
+    }
     if (!text) return;
     setInput('');
     say({ who: 'you', text });
