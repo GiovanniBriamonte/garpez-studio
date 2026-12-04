@@ -1,11 +1,26 @@
-/* Each desktop home entry starts with the playback bar already in place. */
-html.rv :is(.nav-logo, .nav-voci, .nav-onair, .nav-sound, .home-about, .home-deck, .cookie--desk, .home-card, .home-stage, .visits--desk, .talk--float),
-html.rv .osd :is(.osd-play, .osd-ch, .osd-time) { visibility: hidden; }
+/* Each home entry starts with the playback bar already in place (components/HomeReveal.tsx). */
+@media (min-width: 1200px) and (prefers-reduced-motion: no-preference) {
+  html.rv :is(.nav-logo, .nav-voci, .nav-onair, .nav-sound, .home-about, .home-deck, .cookie--desk, .home-card, .home-stage, .visits--desk, .talk--float),
+  html.rv .osd :is(.osd-play, .osd-ch, .osd-time) { visibility: hidden; }
+}
+/* phones and tablets (4 dic) */
+@media (max-width: 1199px) and (prefers-reduced-motion: no-preference) {
+  html.rv :is(.nav--mob .nav-logo, .nav--mob .nav-menu, .nav--mob .nav-sound, .home-reel--mob, .home-about, .visits--mob, .talk--inline, .home-stage, .cookie--tv),
+  html.rv .osd :is(.osd-play, .osd-ch, .osd-time) { visibility: hidden; }
+}
 .rv-crt { position: absolute; z-index: 2; overflow: hidden; border-radius: 22px; background: #000; pointer-events: none; }
 .rv-crt-line { position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; background: #fff; transform: scaleX(0); }
 .rv-noise { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; }
+/* typed text drawn over the real one (HomeReveal type()): the real text keeps its place, unseen */
+[data-rv-type] { position: relative; -webkit-text-fill-color: transparent; }
+[data-rv-type]::after { content: attr(data-rv-type); position: absolute; inset: 0; display: flex; align-items: center; white-space: pre; -webkit-text-fill-color: currentColor; }
 .rv-c { position: relative; }
 .rv-c.is-wait, .rv-c[data-g] { color: transparent; }
 .rv-c[data-g]::after { content: attr(data-g); position: absolute; left: 0; top: 0; color: var(--blu); font-family: var(--f-pixel); }
 .rv-px { position: absolute; z-index: 10; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); pointer-events: none; }
-@media (max-width: 1199px), (prefers-reduced-motion: reduce) { html.rv * { visibility: visible !important; } }
+@media (prefers-reduced-motion: reduce) { html.rv * { visibility: visible !important; } }
+/* phones: where the set will be while it loads. Pixel type and the tape squares of the bar. */
+.rv-load { position: absolute; z-index: 2; left: 50%; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 10px; transform: translate(-50%, -50%); color: var(--blu); font-family: var(--f-pixel); font-size: 14px; letter-spacing: 0.12em; pointer-events: none; }
+.rv-load-tape { display: flex; gap: 5px; }
+.rv-load-tape i { width: 6px; height: 14px; background: currentColor; opacity: 0.2; }
+.rv-load-tape i.on { opacity: 1; }

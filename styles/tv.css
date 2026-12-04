@@ -17,13 +17,21 @@ body.tv-mode {
   position: fixed;
   top: var(--header-h, 0px);
   right: 0;
-  bottom: var(--footer-h, 0px);
+  /* --remote-zone: room kept under the set for the touch remote (below) */
+  bottom: calc(var(--footer-h, 0px) + var(--remote-zone, 0px));
   left: 0;
   overflow: hidden;
   background: linear-gradient(var(--tv-top) 50%, var(--tv-bottom) 50%);
-  --avail-h: calc(100vh - var(--header-h, 0px) - var(--footer-h, 0px));
+  --avail-h: calc(100vh - var(--header-h, 0px) - var(--footer-h, 0px) - var(--remote-zone, 0px));
   --fit: min(100vw, calc(var(--avail-h) / 0.5625));
   --w: var(--fit);
+}
+/* phones upright: the set fills the width and some more, so the TV itself reads bigger;
+   the sides of the frame fall off screen (Gyo, 4 dic) */
+@media (orientation: portrait) and (max-width: 1099px) {
+  .wrap {
+    --w: min(calc(100vw * 1.35), calc(var(--avail-h) / 0.5625));
+  }
 }
 /* large screens: step the set back so the gradient has room around it */
 @media (min-width: 1100px) and (min-height: 680px) {
@@ -219,50 +227,83 @@ canvas#gl {
   position: fixed;
   left: 50%;
   z-index: 35;
-  bottom: calc(var(--footer-h, 0px) + 12px + env(safe-area-inset-bottom));
+  /* above the Let's talk button (bottom 16px, 52px tall) */
+  bottom: calc(var(--footer-h, 0px) + 84px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  gap: 10px;
-  padding: 10px;
-  background: #2b2c2e;
-  border-radius: 10px;
-  box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  gap: 6px;
+  padding: 6px;
+  background: rgba(23, 23, 23, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
+/* keys after shadcn's Kbd, with a keycap edge that sinks when pressed */
 .remote button {
-  width: 64px;
-  height: 52px;
-  border: 0;
-  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 66px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  background: #262626;
+  color: #d4d4d4;
   cursor: pointer;
-  font:
-    600 11px/1 ui-sans-serif,
-    system-ui,
-    sans-serif;
-  letter-spacing: 0.06em;
+  font: 400 12px/1 var(--f-pixel), ui-monospace, monospace;
+  letter-spacing: 0.08em;
   box-shadow:
-    inset 0 -4px 0 rgba(0, 0, 0, 0.35),
-    0 2px 0 #111;
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 3px 0 #0b0b0b;
+  transition:
+    transform 80ms steps(2, end),
+    box-shadow 80ms steps(2, end);
 }
 .remote button:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  transform: translateY(3px);
+  background: #2f2f2f;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 0 0 #0b0b0b;
 }
-.r-info {
-  background: #8d8d8b;
-  color: #1b1b1b;
-}
-.r-ch {
-  background: #1d1d1f;
-  color: #ccc;
+.remote button:focus-visible {
+  outline: 2px solid #f2b51a;
+  outline-offset: 2px;
 }
 .r-pw {
+  color: #f2b51a;
+}
+/* a square pixel LED, like the yellow key on the set */
+.r-pw::before {
+  content: '';
+  width: 6px;
+  height: 6px;
   background: #f2b51a;
-  color: #2a2000;
+  box-shadow: 0 0 6px rgba(242, 181, 26, 0.6);
 }
 @media (pointer: coarse) {
   .remote {
     display: flex;
+  }
+  /* the set centres in the space above the remote: 84px + 58px + 12px of air */
+  .wrap {
+    --remote-zone: 154px;
+  }
+}
+/* phones on their side: the remote stands in a column on the left, the set keeps its height */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  .remote {
+    flex-direction: column;
+    top: calc(50% + var(--header-h, 0px) / 2);
+    bottom: auto;
+    left: calc(16px + env(safe-area-inset-left));
+    transform: translateY(-50%);
+  }
+  .wrap {
+    --remote-zone: 0px;
   }
 }
 

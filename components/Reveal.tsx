@@ -12,7 +12,7 @@
  *
  * html.ld hides what has not loaded yet (styles/load.css). The inline script in app/layout.tsx
  * sets it before the first paint; this component adds ld-on, and if it never runs the script
- * drops ld after 3 s so nothing stays hidden.
+ * drops ld after 2.5 s so nothing stays hidden (then this component leaves the page as it is).
  */
 import { useLayoutEffect } from 'react';
 import { usePathname } from 'next/navigation';
@@ -232,6 +232,9 @@ function markSeen(path: string) {
 const hydrated = (el: HTMLElement) => Object.keys(el).some((key) => key.startsWith('__reactFiber$'));
 /* the wave covers the old page for 1 s: start loading under it instead of after it */
 const UNDER_WAVE = 300;
+/* the first run after a full page load. If the inline script already gave up waiting (slow phone,
+   JS later than its 2.5 s) the page is on screen: hiding it again to animate read as a flicker. */
+let firstRun = true;
 
 export default function Reveal() {
   const path = usePathname();
@@ -240,7 +243,10 @@ export default function Reveal() {
     const tv = path === '/tv' || path.startsWith('/tv/');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const main = document.querySelector<HTMLElement>('main.site-main');
-    if (path === '/' || tv || motion.matches || !main || seenPages().includes(path)) {
+    const late = firstRun && !html.classList.contains('ld');
+    firstRun = false;
+    if (late && main && path !== '/' && !tv) markSeen(path);
+    if (late || path === '/' || tv || motion.matches || !main || seenPages().includes(path)) {
       html.classList.remove('ld', 'ld-on');
       return;
     }

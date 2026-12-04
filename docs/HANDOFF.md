@@ -1,6 +1,6 @@
 # garpez.studio · documento di passaggio per un altro agente
 
-Scritto il 3 dicembre 2026, aggiornato lo stesso giorno dopo lo scroll reveal (vedi §5 e §8) e poi con contenuti, SEO e privacy pronti per andare online. Stato verificato: `next build` senza errori, deploy Vercel di `arcade` riuscito.
+Scritto il 3 dicembre 2026, aggiornato lo stesso giorno dopo lo scroll reveal (vedi §5 e §8) e poi con contenuti, SEO e privacy pronti per andare online. Aggiornato il 4 dic: reveal della Home anche su telefono (§8), velocità su telefono, footer mobile, telecomando di `/tv`, Pitch deck in chat, Vercel Analytics e Speed Insights (§5). Stato verificato: `next build` senza errori, deploy Vercel di `arcade` riuscito.
 
 I documenti stanno in `docs/`, il riferimento del reveal in `reference/reveal/`. Per mettere online chat, contatore ed email: **`docs/GUIDA-online.md`** (Resend, Upstash, variabili su Vercel, dominio, Search Console).
 
@@ -105,7 +105,7 @@ components/
   Navbar.tsx Footer.tsx TalkButton.tsx Toast.tsx CookieBanner.tsx
   Work.tsx Store.tsx CartDrawer.tsx ProjectHero.tsx NotFound.tsx Privacy.tsx
   ui.tsx (Pill, Button, Tag…)  icons.tsx  WaveLink.tsx  wordmark.ts
-  HomeReveal.tsx         ingresso della Home (desktop ≥1200)
+  HomeReveal.tsx         ingresso della Home (desktop ≥1200 e telefoni/tablet, §8)
   Reveal.tsx             scroll reveal delle pagine interne (data-load, §5)
   SmoothScroll.tsx       Lenis
 src/site/
@@ -156,8 +156,10 @@ Chat, bottone Let's talk, carrello e (in KONAMI) toast **seguono** le modalità 
 ### Chat e email
 - Domande una alla volta: nome, provenienza (facoltativa), cosa serve (multipla), budget, quando, "Anything else?" (facoltativa, testo libero fino a 600 caratteri, con Skip), email. Poi riepilogo → *Send it*. Nell'email arriva come `Anything else:`. Poi riepilogo → *Send it*.
 - `POST /api/lets-talk`: Resend via REST, `replyTo` = email del cliente. Honeypot `website`. Validazione server. Rate limit 5/ora per IP su Upstash (`src/site/redis.ts`, chiave `garpez:talk:<hash IP>:<ora>`, l'IP non si salva in chiaro); senza Upstash ricade sul limite in memoria per istanza, anche lì solo con l'hash. **La pagina Privacy descrive questo comportamento: se lo cambi, aggiorna `components/Privacy.tsx`.**
+- **Vercel Web Analytics (4 dic):** `<Analytics />` da `@vercel/analytics/next` in fondo al `<body>` di `app/layout.tsx`. Script dallo stesso dominio (`/_vercel/insights/script.js`), niente cookie né localStorage: per questo non passa dal banner. Descritto nella Privacy ("Visit statistics"); in locale non manda nulla. Accanto c'è `<SpeedInsights />` (`@vercel/speed-insights/next`, script da `/_vercel/speed-insights/script.js`, nella Privacy "Speed"): i dati veri sulla velocità dei telefoni stanno in Vercel → Speed Insights.
 - Env: `RESEND_API_KEY` (obbligatoria), `LETS_TALK_FROM` (default `Garpez chat <chat@garpez.studio>`: **deve essere un mittente verificato su Resend**), `LETS_TALK_TO` (default `ciao@garpez.studio`).
 - Comandi in chat: `help`, `off`, `tv`, `work`, `info`, `store`, `mute`; bonus GYO e ANDREA.
+- **Pitch deck (4 dic):** la card Pitch Deck della Home chiama `chat.deck()` (`src/site/chat-store.ts`). La chat salta il saluto e chiede email e una riga facoltativa ("vibe check"), poi manda a `/api/lets-talk` con `kind: 'deck'`: oggetto `Pitch deck · <email>`, stesso limite orario e honeypot. **Il deck lo mandate voi a mano** rispondendo alla mail. Una seconda richiesta nella stessa visita non riparte: Andrea dice che è già sul tavolo. Testi in `components/Chat.tsx`, da rivedere con Gyo.
 
 ### Visite
 `/api/visits`: `INCR` su Upstash. Il browser fa POST una volta sola, **solo dopo OK sul cookie banner**. Senza `KV_REST_API_URL` e `KV_REST_API_TOKEN` (o `UPSTASH_REDIS_REST_*`) il contatore resta nascosto: non è un bug.
@@ -181,7 +183,9 @@ Funzionamento: pezzi che entrano insieme partono a 90 ms l'uno dall'altro (al ma
 
 **Niente si scrive nel markup prima che React l'abbia idratato**, nemmeno un attributo: i nodi (canvas, span) rompono l'idratazione (errore #418 su Work e Store), gli attributi danno un avviso in sviluppo. Lo smontaggio non mostra gli elementi in attesa: ci pensa il montaggio successivo (in sviluppo React monta, smonta e rimonta ogni effect). Cosa è già sopra la finestra (ritorno indietro) si mostra senza effetto. Il focus da tastiera mostra subito l'elemento. Niente su `/`, `/tv` e con `prefers-reduced-motion`.
 
-`html.ld` nasconde (opacity 0) ciò che non è caricato: lo mette lo script nel `<head>` prima del primo paint; `Reveal` aggiunge `ld-on`; se `ld-on` non arriva entro 3 s, lo script toglie `ld`.
+`html.ld` nasconde (opacity 0) ciò che non è caricato: lo mette lo script nel `<head>` prima del primo paint; `Reveal` aggiunge `ld-on`; se `ld-on` non arriva entro 2,5 s, lo script toglie `ld`.
+
+**Telefono lento (4 dic):** se il JS arriva dopo la via d'uscita, la pagina è già visibile e `Reveal` non la nasconde più (prima si vedeva, spariva e ricompariva: il "lag" che vedeva Gyo). Lo decide `firstRun` a livello di modulo: al primo montaggio, se `ld` non c'è più, la pagina si segna come vista e non si anima. Stessa guardia in `HomeReveal` con `rv`.
 
 Oggi è applicato a: pagina progetto, Info, griglia Work, griglia Store, 404. Store prodotto e Privacy no (decisione di Gyo: solo la 404 in più).
 
@@ -231,6 +235,23 @@ Si apriva a 4 scatti e il margine sotto il testo compariva di colpo: sembrava un
 ### Barra blu sotto la TV
 È un `<button>`: tap = play/pausa, 10 quadratini = avanzamento reale, timecode = `currentTime`.
 
+### Velocità su telefono (4 dic)
+Misurato con Chrome headless a 1,6 Mbps, 150 ms di latenza e CPU ×4: la TV della Home compariva dopo circa 18 s, ora dopo circa 7,5 s. Su un telefono vero va rimisurato (Vercel → Speed Insights).
+- **`tv.glb` compresso con meshopt:** da 2,45 MB (1,04 MB gzip) a 0,55 MB (0,29 MB gzip), differenza media sui pixel 0,04/255. `tv-stage.js` registra il decoder (`loader.setMeshoptDecoder(MeshoptDecoder)` da `three/addons/libs/meshopt_decoder.module.js`): **un glb nuovo va compresso allo stesso modo**, altrimenti funziona lo stesso ma pesa il quadruplo. Ricetta: `npx @gltf-transform/cli@4 meshopt tv-originale.glb public/assets/landing/tv.glb --level high --quantize-normal 12 --quantize-texcoord 14`.
+- **Video della Home sui telefoni:** `public/assets/landing/reel-mobile.mp4`, 640×480, 0,8 MB invece di 1,9 (SSIM 0,996): lo schermo è largo circa 175px. In `app/landing.tsx` il `<video>` ha due `<source>`: prima quella desktop con `media="(min-width: 1200px)"`, poi quella mobile (i browser vecchi che ignorano `media` prendono la prima, cioè l'originale). Ricetta, se cambia il film: `ffmpeg -i public/tv/01-rai.mp4 -vf "scale=640:480:flags=lanczos,fps=30" -c:v libx264 -crf 23 -preset slow -profile:v high -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart public/assets/landing/reel-mobile.mp4`.
+- **Precaricamento:** `app/page.tsx` chiama `preload()` di React per `tv.glb` (`as: 'fetch'`), `tv-faceplate.jpg` e `tv-keys.png` (`as: 'image'`), tutti con `crossOrigin: 'anonymous'` come i loader di three: così il file si scarica una volta sola. Se cambi un loader, cambia anche il preload.
+- **Font della TV:** Fredoka, il serif, Doto e Chakra (`app/layout.tsx`) hanno `preload: false`: servono solo a `/tv` e non devono rubare banda alla Home. `app/shell.tsx` li scalda dopo il `load` con `document.fonts.load` (lista `TV_FONTS`). Un font nuovo della TV va aggiunto lì.
+- Scartati: `tv-keys.png` in WebP (17 KB risparmiati) e la ricompressione di `rarearth-prev.webp` (si vedeva).
+
+### Footer su telefono (4 dic)
+Prima aveva un'altezza fissa: sui telefoni bassi il wordmark finiva sopra l'indirizzo o spariva. Ora sotto i 1200 è `min-height: 100svh`, il wordmark sta in fondo con `margin-top: auto` e, se lo spazio non basta, il footer si allunga invece di sovrapporre. Sui telefoni molto bassi (media query in `styles/shell.css`) i margini si stringono. Desktop invariato. Lo Studio è un solo paragrafo (`.foot-addr`, Gyo): `Garpez AS · Org. 938725128 · Darres gate 12, 0175 Oslo, Norway`, con spazi non separabili dove la riga non deve spezzarsi.
+
+### `/tv` su telefono (4 dic, chiesto da Gyo, dominio suo)
+- TV più grande in verticale (≤1099px): `--w: min(100vw × 1.35, spazio libero / 0.5625)`.
+- Telecomando (`.remote` in `styles/tv.css`) rifatto sull'idea dei tasti `Kbd` di shadcn, in chiave arcade: tasti scuri 66×44 con bordo sottile, ombra piena sotto che sparisce alla pressione (il tasto scende di 3px), Geist Pixel 12px, POWER giallo con LED. Compare con `pointer: coarse`.
+- `--remote-zone` (154px) toglie lo spazio del telecomando a quello della TV, così non la copre sui telefoni bassi. In orizzontale (`max-height: 600px`) il telecomando diventa una colonna a sinistra e la zona torna a 0. Sta sopra il bottone Let's talk.
+- `app/television.tsx`: il link Insta del canale INFO puntava a `https://google.com`, ora usa `INSTAGRAM_URL`.
+
 ---
 
 ## 6. Contenuti: cosa è segnaposto e cosa manca
@@ -263,7 +284,7 @@ Se serve rifarli: ffmpeg (`xfade` per i loop, `lutrgb` per la tinta, `settb=1/30
 4. ~~Pill dell'effetto attivo~~: **chiuso**, quadrata scura in tutte le modalità, scrive "CODICE ✕".
 5. **Faccine / "Let's talk":** il bottone ora ha il gamepad; le faccine sono morte, ma resta traccia nei doc vecchi.
 6. **Marchio La Grassa:** interno bianco o rosso (§6).
-7. **Reveal su mobile:** non è disegnato. Oggi non parte sotto i 1200. Gyo: lo facciamo per ultimo.
+7. ~~Reveal su mobile~~: **fatto** (4 dic, chiesto da Gyo), stessa sequenza del desktop adattata (§8). Non c'è un disegno in Figma: va guardato da Gyo su un telefono vero.
 8. NEGATIVE: Figma non ha la modalità Dark nelle variabili; i colori sono presi dai frame. Il blu del testo sulle tinte scure è schiarito: **approvato da Gyo**, portato a `#8aa4ff` perché `#6b8bff` sul fondo della chat (`#34332e`) stava a 4,1:1. `#8aa4ff` resta sopra 4,5:1 su tutti i fondi scuri (`#272622` 6,4, `#34332e` 5,3, `#3e3d38` 4,6, `#111` 7,9).
 9. ~~NEGATIVE e KONAMI per chat, toast, carrello~~: **chiuso**, seguono le modalità (§5).
 10. 404: PIXEL si sblocca cliccando lo "0".
@@ -277,15 +298,24 @@ Implementato da Gyo in Cursor: `components/HomeReveal.tsx` + `styles/reveal.css`
 Com'è oggi (diverso dalla demo e dal prompt per Cursor):
 - **Si ripete ogni volta che si apre la Home**, non solo alla prima visita (9f04603). `garpez-entered` non si usa più.
 - La timeline parte con la barra blu già giù (i tempi della demo spostati di 1080 ms) ed è allungata a circa 2 s (d2f0e36).
-- Solo ≥1200 e senza `prefers-reduced-motion`. Clic o tasto = salta.
+- Desktop ≥1200 e, dal 4 dic, anche sotto (`DESK` e `MOB` in `HomeReveal.tsx`, due blocchi in `styles/reveal.css`). Mai con `prefers-reduced-motion`. Clic o tasto = salta.
 
-**Via d'uscita:** lo script nel `<head>` mette `rv` prima del primo paint; `HomeReveal` aggiunge `rv-on` quando parte; se `rv-on` non arriva entro 4 s, lo script toglie `rv`. Verificato bloccando il JS.
+**Su telefono (4 dic):** la TV 3D ci mette secondi a caricare, quindi la sequenza non la aspetta a tempo fisso. Prima entrano navbar, Showreel, testo "about", visite e Let's talk; poi compare lo spazio della TV. Se la TV non è ancora pronta, al suo posto c'è `LOADING` in pixel blu con i quadratini della barra che scorrono (`.rv-load`). Quando è pronta, il CRT si accende sopra lo schermo e poi entra il cookie dentro la TV.
+- `tv-stage.js` avvisa quando ha disegnato: mette `data-tv-ready` su `.home-stage` (il rettangolo dello schermo in JSON, oppure `none` se WebGL o il caricamento falliscono) e lancia l'evento `tv-ready`. `HomeReveal` legge l'attributo se la TV è già pronta, altrimenti ascolta l'evento. Il CRT mobile si posiziona su quel rettangolo (raggio `0.047 × larghezza dello schermo`), non sulle frazioni del desktop.
+- Con `none` salta il CRT. Dopo `MOB_WAIT` (12 s) la sequenza finisce comunque e mostra tutto.
+- Sui telefoni il video parte solo se il cookie è già stato scelto (come prima: dentro la TV aspetta la scelta).
+
+**Testo "battuto" (4 dic):** l'effetto macchina da scrivere della barra (PLAY, CH, timecode) non scrive più nel testo vero, che è di React: lo disegna sopra con `data-rv-type` e `::after` (`styles/reveal.css`), il testo vero resta al suo posto invisibile. Prima, alla fine, rimetteva un nodo di testo vecchio: il timecode restava fermo a 0:00:00 e la barra diceva PAUSE mentre il video andava (succedeva anche su desktop). **Regola: mai cambiare a mano un nodo di testo che React gestisce.**
+
+**Via d'uscita:** lo script nel `<head>` mette `rv` prima del primo paint (a tutte le larghezze); `HomeReveal` aggiunge `rv-on` quando parte; se `rv-on` non arriva entro 4 s, lo script toglie `rv`. Se il JS arriva dopo, la Home resta visibile e la sequenza non parte (`firstRun`, §5). Verificato bloccando il JS.
 
 **Livello CRT:** le frazioni `left 0.1449, top 0.1522, width 0.7103, height 0.5834` combaciano con lo schermo della TV 3D a 1440×900 e 2088×1350. Il raggio fisso di 22px andava bene solo a 1440: ora è `0.0337 × larghezza` di `.home-stage` (22px a 1440, circa 35px a 2088).
 
 Verificato il 3 dic: il testo "about" a fine sequenza torna identico all'HTML del server (3 link, nessuno `span` rimasto); nessun `.rv-c`, `.rv-px` o `.rv-crt` resta nel DOM; ricaricare a metà sequenza riparte pulito; il video della Home riceve `play()` solo al passo di accensione del CRT, con `rv` ancora attivo.
 
-**Rischio da misurare su una macchina vera:** la sequenza è una catena di `setTimeout`. In headless la scena three.js (WebGL su CPU) blocca il thread per 2,2 s mentre la TV si carica, i timer slittano e la sequenza si comprime a fine corsa. Con una GPU vera il blocco sarà molto più corto, ma va controllato con DevTools → Performance: se la compilazione degli shader cade dentro i primi 2 s, conviene far partire la sequenza solo quando la TV ha disegnato il primo fotogramma.
+**Rischio da misurare su una macchina vera:** la sequenza è una catena di `setTimeout`. In headless la scena three.js (WebGL su CPU) blocca il thread per 2,2 s mentre la TV si carica, i timer slittano e la sequenza si comprime a fine corsa. Con una GPU vera il blocco sarà molto più corto, ma va controllato con DevTools → Performance: se la compilazione degli shader cade dentro i primi 2 s, conviene far partire la sequenza solo quando la TV ha disegnato il primo fotogramma. L'evento `tv-ready` (sopra) esiste già: il desktop può usarlo come il telefono.
+
+**TV nera tornando da `/tv` (4 dic):** con `cacheComponents` la Home resta nel DOM mentre sei su `/tv`. Lo smontaggio di `tv-stage.js` svuotava anche il `<video>` della Home (che gli viene passato da fuori), e al ritorno la TV restava spenta. Ora svuota solo un video creato da sé (`if (!external)`). Verificato andata e ritorno con il logo, con il tasto indietro e su telefono.
 
 ---
 

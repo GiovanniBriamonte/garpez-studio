@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import localFont from 'next/font/local';
 import { GeistMono } from 'geist/font/mono';
 import { GeistPixelSquare } from 'geist/font/pixel/square';
@@ -31,23 +33,27 @@ const archivo = localFont({
   display: 'swap',
 });
 
-/* the television (/tv) channels */
+/* the television (/tv) channels. Not preloaded on every page (lighter first load on phones):
+   app/shell.tsx fetches them once the page is idle, and the engine asks for them on /tv */
 const fredoka = localFont({
   src: '../node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2',
   weight: '700',
   variable: '--font-fredoka',
+  preload: false,
   display: 'swap',
 });
 const serif = localFont({
   src: '../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2',
   weight: '400',
   variable: '--font-serif',
+  preload: false,
   display: 'swap',
 });
 const doto = localFont({
   src: '../node_modules/@fontsource/doto/files/doto-latin-900-normal.woff2',
   weight: '900',
   variable: '--font-doto',
+  preload: false,
   display: 'swap',
 });
 /* the menus of the ABOUT channel */
@@ -59,6 +65,7 @@ const chakra = localFont({
     { path: '../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-700-italic.woff2', weight: '700', style: 'italic' },
   ],
   variable: '--font-chakra',
+  preload: false,
   display: 'swap',
 });
 
@@ -111,7 +118,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={fonts} style={tvStyle} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement,p=location.pathname;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){if(p==='/'){if(innerWidth>=1200){d.classList.add('rv');setTimeout(function(){if(!d.classList.contains('rv-on'))d.classList.remove('rv')},4000)}}else if(p!=='/tv'&&p.indexOf('/tv/')!==0&&(JSON.parse(localStorage.getItem('garpez-seen')||'[]')+'').split(',').indexOf(p)<0){d.classList.add('ld');setTimeout(function(){if(!d.classList.contains('ld-on'))d.classList.remove('ld')},3000)}}}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{var d=document.documentElement,p=location.pathname;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){if(p==='/'){d.classList.add('rv');setTimeout(function(){if(!d.classList.contains('rv-on'))d.classList.remove('rv')},4000)}else if(p!=='/tv'&&p.indexOf('/tv/')!==0&&(JSON.parse(localStorage.getItem('garpez-seen')||'[]')+'').split(',').indexOf(p)<0){d.classList.add('ld');setTimeout(function(){if(!d.classList.contains('ld-on'))d.classList.remove('ld')},2500)}}}catch(e){}" }} />
       </head>
       <body suppressHydrationWarning>
         <script
@@ -121,6 +128,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           }}
         />
         <Shell>{children}</Shell>
+        {/* Vercel Web Analytics (page views) and Speed Insights (loading times): no cookies, described on the privacy page */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

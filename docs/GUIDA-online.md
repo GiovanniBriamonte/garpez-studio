@@ -158,16 +158,21 @@ Le variabili valgono solo per i deploy fatti **dopo** averle salvate. Hai due mo
 
 ---
 
-## 8. Privacy: due cose da confermare tu
+## 8. Privacy: tre cose da confermare tu
 
-La pagina `/privacy` descrive quello che il codice fa davvero. Due frasi però sono impegni dello studio, e vanno confermate:
+La pagina `/privacy` descrive quello che il codice fa davvero. Tre punti però sono impegni dello studio, e vanno confermati:
 
 1. **Fornitori e accordi (sezione 04):**
    - La pagina dice che Vercel, Resend e Upstash trattano i dati con accordi di trattamento (DPA) e con le garanzie del GDPR per i trasferimenti fuori dal SEE.
    - Controlla di avere o accettare i DPA:
      - per Vercel è incluso nei termini;
      - Resend e Upstash lo pubblicano nelle loro pagine legali.
-2. **Conservazione delle email della chat (sezione 05):**
+2. **Statistiche di Vercel Web Analytics (sezioni 02 e 05):**
+   - La pagina dice che non usa cookie, che il codice che distingue le visite si cancella dopo 24 ore e che l'indirizzo IP non viene salvato.
+   - È quello che Vercel dichiara, ma da qui non ho potuto aprire la loro pagina: controlla su vercel.com/docs/analytics/privacy-policy che sia ancora così.
+   - In Vercel → Analytics deve essere attivo **Web Analytics**, e in Vercel → Speed Insights **Speed Insights**: il codice c'è già (`<Analytics />` e `<SpeedInsights />` in `app/layout.tsx`).
+   - Speed Insights: la pagina dice che misura i tempi di caricamento, la pagina e il tipo di dispositivo, senza cookie. Controlla anche questa.
+3. **Conservazione delle email della chat (sezione 05):**
    - La pagina dice "il tempo necessario per parlarvi, e per il progetto se lavoriamo insieme; su richiesta le cancelliamo prima".
    - Se volete un termine preciso (per esempio 12 mesi), dimmelo e lo scrivo.
 
@@ -185,4 +190,5 @@ La pagina `/privacy` descrive quello che il codice fa davvero. Due frasi però s
 - [ ] Prova contatore e chat
 - [ ] Dominio principale senza www, con redirect da www
 - [ ] Search Console + sitemap
+- [ ] Vercel: Web Analytics e Speed Insights attivi, e frasi della privacy confermate
 - [ ] DPA e conservazione email confermati

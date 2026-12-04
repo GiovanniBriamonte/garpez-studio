@@ -3,8 +3,8 @@
 /*
  * Privacy policy: index pills (the current section is filled), smooth jump, 7 sections.
  * It describes what the code really does: keep it in step with app/api/lets-talk
- * (chat + hourly limit), app/api/visits (counter), src/site/consent.ts and the
- * browser storage keys (garpez-*).
+ * (chat + hourly limit), app/api/visits (counter), src/site/consent.ts, Vercel Web
+ * Analytics and Speed Insights (app/layout.tsx) and the browser storage keys (garpez-*).
  */
 import { useEffect, useState } from 'react';
 import { EMAIL } from '@/src/site/links';
@@ -24,7 +24,7 @@ const STORAGE: [string, string][] = [
 ];
 
 const PROVIDERS: [string, string][] = [
-  ['Vercel', 'hosts the website and runs the chat and the counter'],
+  ['Vercel', 'hosts the website, runs the chat and the counter, counts page views and measures loading speed'],
   ['Resend', 'delivers the chat messages to our inbox'],
   ['Upstash', 'a small database for the visit total and the chat’s hourly count'],
 ];
@@ -61,8 +61,9 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
         <p>Only what we need to run the site and answer you. Nothing is used to build a profile of you.</p>
         <p>
           <strong>The Let’s talk chat.</strong> What you type: your name, company, what you need, budget, when you want to
-          start, anything else you add, and your email. It reaches us as an email, with your address as the one we reply to.
-          We also see how many cheat codes you found, nothing else about your visit. We use it only to answer you and, if we
+          start, anything else you add, and your email. If you ask for our pitch deck, only your email and the line about you,
+          if you write one. It reaches us as an email, with your address as the one we reply to. We also see how many cheat
+          codes you found, nothing else about your visit. We use it only to answer you and, if we
           work together, for the project. Legal basis: you are asking us for something before a possible contract (GDPR
           art. 6(1)(b)).
         </p>
@@ -75,6 +76,18 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           <strong>Visit counter.</strong> If you answer OK to the cookie banner, your browser adds one to the “Unique visits”
           number on the home page, once. We store only the total, nothing about you. If you say no, nothing is counted. Legal
           basis: your consent (art. 6(1)(a)).
+        </p>
+        <p>
+          <strong>Visit statistics.</strong> Vercel Web Analytics counts page views, so we know which pages people look at:
+          the page, the site you came from, your country, and the type of device, browser and operating system. It uses no
+          cookies and keeps nothing in your browser. To tell one visit from another it makes a short code from the request,
+          deleted after 24 hours; your IP address is not stored. We only see totals. Legal basis: our legitimate interest in
+          knowing how the site is used (art. 6(1)(f)).
+        </p>
+        <p>
+          <strong>Speed.</strong> Vercel Speed Insights measures how fast each page loads and responds on your device (loading
+          times, the page, the type of device), so we can fix what is slow. No cookies, nothing about who you are. Legal basis:
+          legitimate interest (art. 6(1)(f)).
         </p>
         <p>
           <strong>Hosting.</strong> Like any website, our host receives your IP address and basic technical details (browser,
@@ -132,6 +145,9 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
         </p>
         <p>
           <strong>The visit counter:</strong> only a total, with no personal data in it.
+        </p>
+        <p>
+          <strong>Visit statistics:</strong> the code that tells visits apart, 24 hours. What stays are totals.
         </p>
         <p>
           <strong>The notes in your browser:</strong> until you clear them. The two marked “until you close the tab” go on

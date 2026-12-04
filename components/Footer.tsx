@@ -181,9 +181,8 @@ export default function Footer() {
         </nav>
         <div className="foot-col">
           <span className="foot-kicker">Studio</span>
-          <span>Garpez AS · Org. 938725128</span>
-          <span>Darres gate 12, 0175</span>
-          <span>Oslo, Norway</span>
+          {/* one paragraph that wraps on its own (Gyo, 4 dic) */}
+          <p className="foot-addr">{'Garpez\u00a0AS · Org.\u00a0938725128 · Darres gate\u00a012, 0175\u00a0Oslo, Norway'}</p>
         </div>
         <div className="foot-col">
           <span className="foot-kicker">Legal</span>

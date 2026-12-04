@@ -162,6 +162,17 @@ const inOutQuart = (t) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
  * @returns {{ destroy: () => void, dive: (ms?: number) => Promise<boolean> }}
  */
 export function mountLandingTv(stage, { reduce = false, onActivate, onHot, video: external, framing = 'wide' } = {}) {
+  /* "tv-ready" on the stage once the set is drawn (or has failed: detail null), with the screen's
+     rect in stage px. The home entry (components/HomeReveal.tsx) waits for it on phones.
+     data-tv-ready keeps the answer for a listener that comes late. */
+  delete stage.dataset.tvReady;
+  let told = false;
+  const ready = (rect) => {
+    if (told) return;
+    told = true;
+    stage.dataset.tvReady = rect ? JSON.stringify(rect) : 'none';
+    stage.dispatchEvent(new CustomEvent('tv-ready', { detail: rect }));
+  };
   let disposed = false;
   let raf = 0;
   let failed = false;
@@ -186,9 +197,11 @@ export function mountLandingTv(stage, { reduce = false, onActivate, onHot, video
     try {
     const THREE = await import('three');
     if (disposed) return;
-    const [{ GLTFLoader }, { RoomEnvironment }, { EffectComposer }, { RenderPass }, { OutputPass }, { ShaderPass }] =
+    const [{ GLTFLoader }, { MeshoptDecoder }, { RoomEnvironment }, { EffectComposer }, { RenderPass }, { OutputPass }, { ShaderPass }] =
       await Promise.all([
         import('three/addons/loaders/GLTFLoader.js'),
+        /* tv.glb is meshopt-compressed (2.45 MB → 0.55 MB; recipe in docs/HANDOFF.md) */
+        import('three/addons/libs/meshopt_decoder.module.js'),
         import('three/addons/environments/RoomEnvironment.js'),
         import('three/addons/postprocessing/EffectComposer.js'),
         import('three/addons/postprocessing/RenderPass.js'),
@@ -203,10 +216,12 @@ export function mountLandingTv(stage, { reduce = false, onActivate, onHot, video
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     } catch {
       failed = true;
+      ready(null);
       return;
     }
     if (!renderer.getContext()) {
       failed = true;
+      ready(null);
       return;
     }
 
@@ -284,6 +299,7 @@ export function mountLandingTv(stage, { reduce = false, onActivate, onHot, video
     let phosphor = null;
     const size = new THREE.Vector3();
     const loader = new GLTFLoader(manager);
+    loader.setMeshoptDecoder(MeshoptDecoder);
     loader.load(
       '/assets/landing/tv.glb',
       (g) => {
@@ -337,10 +353,12 @@ export function mountLandingTv(stage, { reduce = false, onActivate, onHot, video
       if (disposed) return;
       if (reduce) canvas.style.opacity = '1';
       else canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, fill: 'forwards', easing: 'ease-out' });
+      ready(tv && phosphor ? screenRect(stage.clientWidth, stage.clientHeight) : null);
     };
     manager.onError = () => {
       failed = true;
       canvas.style.opacity = '1';
+      ready(null);
     };
 
     let dive = null;
@@ -550,8 +568,13 @@ export function mountLandingTv(stage, { reduce = false, onActivate, onHot, video
       stage.classList.remove('is-hot', 'is-diving');
       composer?.dispose();
       video.pause();
-      video.removeAttribute('src');
-      video.load();
+      /* empty only the video made here. The Landing's own <video> must keep its src:
+         Next keeps the left page in the DOM (cacheComponents / Activity) and gives the
+         same element back on return, without setting src again: emptied, the TV stayed black. */
+      if (!external) {
+        video.removeAttribute('src');
+        video.load();
+      }
       tex.dispose();
       faceTex.dispose();
       keyTex.dispose();
@@ -568,6 +591,7 @@ export function mountLandingTv(stage, { reduce = false, onActivate, onHot, video
     });
     } catch (err) {
       failed = true;
+      ready(null);
       console.error(err);
     }
   })();
@@ -575,6 +599,7 @@ export function mountLandingTv(stage, { reduce = false, onActivate, onHot, video
   return {
     destroy() {
       disposed = true;
+      delete stage.dataset.tvReady;
       for (const fn of cleanups) fn();
       cleanups.length = 0;
     },
