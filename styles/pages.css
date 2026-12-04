@@ -1199,17 +1199,18 @@ html.cart-open {
     align-items: flex-start;
     gap: 48px;
   }
+  /* 64px from 1200 up (Gyo, 4 dic): gaps and GIF scaled with it */
   .info-title {
-    flex: 0 1 1180px;
-    column-gap: 27px;
-    row-gap: 12px;
-    font-size: 96px;
-    line-height: 114px;
+    flex: 0 1 800px;
+    column-gap: 18px;
+    row-gap: 8px;
+    font-size: 64px;
+    line-height: 76px;
   }
   .info-gif {
-    width: 101px;
-    height: 101px;
-    border-radius: var(--contenitore);
+    width: 68px;
+    height: 68px;
+    border-radius: 10px;
   }
   .info-intro {
     flex: 0 0 560px;

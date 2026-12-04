@@ -38,6 +38,26 @@ const SAFETY_MS = 2000;
 
 type Pending = { href: string; kind: 'dive' | 'wave' | 'glitch'; safety: number };
 
+/* the /tv channels' fonts (app/layout.tsx, preload off): fetched once the page has loaded and is idle,
+   so the first frames on /tv have them without slowing the first load */
+const TV_FONTS: [string, string][] = [
+  ['700', '--font-fredoka'],
+  ['400', '--font-serif'],
+  ['900', '--font-doto'],
+  ['500', '--font-chakra'],
+  ['italic 500', '--font-chakra'],
+  ['700', '--font-chakra'],
+  ['italic 700', '--font-chakra'],
+];
+function warmTvFonts() {
+  if (!document.fonts?.load) return;
+  const css = getComputedStyle(document.documentElement);
+  for (const [style, variable] of TV_FONTS) {
+    const family = css.getPropertyValue(variable).split(',')[0].trim();
+    if (family) document.fonts.load(`${style} 16px ${family}`).catch(() => {});
+  }
+}
+
 export default function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -46,6 +66,20 @@ export default function Shell({ children }: { children: ReactNode }) {
   const overlayRef = useRef<ReturnType<typeof createGlitchOverlay> | null>(null);
   const waveRef = useRef<ReturnType<typeof createPixelWave> | null>(null);
   const pendingRef = useRef<Pending | null>(null);
+
+  useEffect(() => {
+    let idle = 0;
+    const later = () => {
+      idle = window.requestIdleCallback ? window.requestIdleCallback(warmTvFonts, { timeout: 4000 }) : window.setTimeout(warmTvFonts, 2000);
+    };
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later, { once: true });
+    return () => {
+      window.removeEventListener('load', later);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;

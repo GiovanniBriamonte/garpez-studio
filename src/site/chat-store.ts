@@ -3,9 +3,10 @@
 /* Shared state between the chat panel and the Let's talk button. */
 import { useSyncExternalStore } from 'react';
 
-type ChatState = { open: boolean; unread: number; inbox: number };
+/* deck: bumped by the home's Pitch Deck card, the chat starts the deck request on each bump */
+type ChatState = { open: boolean; unread: number; inbox: number; deck: number };
 export type Posted = { who: 'andrea' | 'giovanni'; text: string; action?: { label: string; href: string } };
-let state: ChatState = { open: false, unread: 0, inbox: 0 };
+let state: ChatState = { open: false, unread: 0, inbox: 0, deck: 0 };
 /* messages posted from outside the chat (the 404 page…), picked up by the chat */
 const posted: Posted[] = [];
 const listeners = new Set<() => void>();
@@ -17,6 +18,8 @@ function set(next: Partial<ChatState>) {
 
 export const chat = {
   open: () => set({ open: true, unread: 0 }),
+  /** open the chat on the pitch deck request */
+  deck: () => set({ open: true, unread: 0, deck: state.deck + 1 }),
   close: () => set({ open: false }),
   ping: (n = 1) => set({ unread: state.open ? 0 : state.unread + n }),
   get: () => state,
@@ -28,7 +31,7 @@ export const chat = {
   take: () => posted.splice(0, posted.length),
 };
 
-const SERVER: ChatState = { open: false, unread: 0, inbox: 0 };
+const SERVER: ChatState = { open: false, unread: 0, inbox: 0, deck: 0 };
 
 export function useChat(): ChatState {
   return useSyncExternalStore(

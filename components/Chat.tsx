@@ -6,7 +6,8 @@
  * the right in blue. Their lines are typed one character every 20 ms after a
  * 260 ms pause, one message at a time; the choices appear when they're done.
  * "Start a project" asks one question at a time, shows the recap, sends it to
- * /api/lets-talk.
+ * /api/lets-talk. The home's Pitch Deck card opens the chat on the deck request
+ * (email, one line or skip, then sent as kind "deck"): we send the deck by hand.
  *
  * The panel grows out of the Let's talk button and shrinks back into it.
  */
@@ -24,7 +25,11 @@ import { cheatToast, toast } from './Toast';
 type Who = 'andrea' | 'giovanni' | 'you';
 type Msg = { id: number; who: Who; text: string };
 
-type Step = 'menu' | 'name' | 'company' | 'need' | 'budget' | 'start' | 'more' | 'email' | 'recap' | 'edit' | 'sending' | 'sent';
+type Step =
+  | 'menu' | 'name' | 'company' | 'need' | 'budget' | 'start' | 'more' | 'email' | 'recap' | 'edit' | 'sending' | 'sent'
+  | 'deckEmail' | 'deckWho' | 'deckSending' | 'deckRetry';
+
+type DeckAsk = { email: string; about: string };
 
 type Answers = { name: string; company: string; need: string[]; budget: string; start: string; more: string; email: string };
 
@@ -117,7 +122,7 @@ function smallTalk(text: string): { who: 'andrea' | 'giovanni'; text: string }[]
 }
 
 export default function Chat() {
-  const { open, inbox } = useChat();
+  const { open, inbox, deck } = useChat();
   const { found, active } = useCheats();
   const { bip, on: soundOn, toggle: toggleSound } = useSound();
   const go = useChannelNav();
@@ -127,6 +132,10 @@ export default function Chat() {
   const [shown, setShown] = useState({ index: 0, chars: 0 });
   const [step, setStep] = useState<Step>('menu');
   const [answers, setAnswers] = useState<Answers>(EMPTY);
+  const [deckAsk, setDeckAsk] = useState<DeckAsk>({ email: '', about: '' });
+  /* the address a deck request already went out for, this visit */
+  const deckTo = useRef('');
+  const deckSeen = useRef(0);
   const [editing, setEditing] = useState(false);
   const [input, setInput] = useState('');
   const [honey, setHoney] = useState('');
@@ -157,6 +166,27 @@ export default function Chat() {
     setAction(last.action ?? null);
     setStep('menu');
   }, [inbox, say]);
+
+  /* the Pitch Deck card: the deck request takes the place of the greeting below (declared first, runs first) */
+  useEffect(() => {
+    if (!deck || deck === deckSeen.current) return;
+    deckSeen.current = deck;
+    greeted.current = true;
+    setAction(null);
+    setEditing(false);
+    say({ who: 'you', text: 'Pitch deck, please' });
+    if (deckTo.current) {
+      say({ who: 'andrea', text: `Already asked for ${deckTo.current}. It's on our desk.` });
+      setStep('menu');
+      return;
+    }
+    say(
+      { who: 'andrea', text: 'Our pitch deck? We only send it to people who are worth it.' },
+      { who: 'giovanni', text: 'Leave your email. Pass the vibe check and it lands in your inbox.' },
+    );
+    setDeckAsk({ email: '', about: '' });
+    setStep('deckEmail');
+  }, [deck, say]);
 
   /* the conversation starts the first time the chat opens */
   useEffect(() => {
@@ -455,6 +485,28 @@ export default function Chat() {
     }
   };
 
+  /* ───────── the pitch deck request ───────── */
+  const sendDeck = async (a: DeckAsk) => {
+    setDeckAsk(a);
+    setStep('deckSending');
+    try {
+      const res = await fetch('/api/lets-talk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'deck', email: a.email, about: a.about, cheats: foundCount(), website: honey }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      bip([523, 659, 784], 0.09, 0.08);
+      toast('sent', 'Request sent', { description: 'Pass the vibe check and the deck is yours.' });
+      say({ who: 'giovanni', text: "Request in. We'll have a look and write to you within two days." });
+      deckTo.current = a.email;
+      setStep('sent');
+    } catch {
+      say({ who: 'andrea', text: `Something broke on our side. Write to ${EMAIL} and we'll blame the ladybug.` });
+      setStep('deckRetry');
+    }
+  };
+
   /* ───────── menu ───────── */
   const choose = (key: string, label: string) => {
     setAction(null);
@@ -550,6 +602,13 @@ export default function Chat() {
       if (/^(yes|send|ok|sure|yep)/i.test(text)) return void send();
       return ask('edit');
     }
+    if (step === 'deckEmail') {
+      if (!EMAIL_RE.test(text)) return void say({ who: 'giovanni', text: 'That email looks off. Check it?' });
+      setDeckAsk({ ...deckAsk, email: text });
+      setStep('deckWho');
+      return void say({ who: 'andrea', text: 'Now one line about you, for the vibe check. Or skip.' });
+    }
+    if (step === 'deckWho') return void sendDeck({ ...deckAsk, about: /^skip$/i.test(text) ? '' : text });
     const reply = smallTalk(text);
     if (reply) return void say(...reply);
     say({ who: 'andrea', text: 'Not sure I got that. Try one of these.' });
@@ -561,11 +620,13 @@ export default function Chat() {
       ? 'Pick one, or type it'
       : step === 'recap' || step === 'edit'
         ? 'Anything to change?'
-        : step === 'name' || step === 'company' || step === 'more' || step === 'email'
-          ? 'Type your answer'
-          : mobile
-            ? 'Say hi, or a cheat'
-            : 'Type a cheat, or just say hi';
+        : step === 'deckEmail'
+          ? 'Your email'
+          : step === 'name' || step === 'company' || step === 'more' || step === 'email' || step === 'deckWho'
+            ? 'Type your answer'
+            : mobile
+              ? 'Say hi, or a cheat'
+              : 'Type a cheat, or just say hi';
 
   /* ───────── what sits under the last message ───────── */
   let widget: ReactNode = null;
@@ -627,6 +688,20 @@ export default function Chat() {
               Done
             </SmallButton>
           ) : null}
+        </div>
+      );
+    if (step === 'deckWho' || step === 'deckRetry')
+      widget = (
+        <div className="chat-scelte">
+          {step === 'deckWho' ? (
+            <SmallButton after={null} onClick={() => (say({ who: 'you', text: 'Skip' }), sendDeck({ ...deckAsk, about: '' }))}>
+              Skip
+            </SmallButton>
+          ) : (
+            <SmallButton tint="giallo" onClick={() => (say({ who: 'you', text: 'Try again' }), sendDeck(deckAsk))}>
+              Try again
+            </SmallButton>
+          )}
         </div>
       );
     if (step === 'budget' || step === 'start')
@@ -754,7 +829,7 @@ export default function Chat() {
             aria-label="Write a message or a cheat"
             autoComplete="off"
             spellCheck={false}
-            maxLength={step === 'more' ? 600 : 200}
+            maxLength={step === 'more' ? 600 : step === 'deckWho' ? 300 : 200}
           />
           {/* honeypot: hidden from people, bots fill it */}
           <input className="chat-honey" tabIndex={-1} value={honey} onChange={(e) => setHoney(e.target.value)} aria-hidden="true" autoComplete="off" />

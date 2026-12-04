@@ -20,11 +20,14 @@ import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL } from '../src/site/links';
 import CookieBanner from '../components/CookieBanner';
 import HomeReveal from '../components/HomeReveal';
 import TalkButton from '../components/TalkButton';
-import { openChat } from '../components/Navbar';
+import { chat } from '../src/site/chat-store';
 import { ArrowNE, Ladybug, PauseIcon, PlayIcon } from '../components/icons';
 
 /* the reel on the hero TV */
 const REEL = '/tv/01-rai.mp4';
+/* phones and tablets: the same reel at 640×480 / 30 fps (0.8 MB instead of 1.9; SSIM 0.996),
+   plenty for a screen ~175px wide. Recipe in docs/HANDOFF.md. */
+const REEL_MOBILE = '/assets/landing/reel-mobile.mp4';
 /* length of the push into the screen */
 const DIVE_MS = 1150;
 const MOBILE = '(max-width: 1199px)';
@@ -320,8 +323,8 @@ export default function Landing() {
         </a>
       </p>
 
-      {/* desktop: pitch deck card */}
-      <button type="button" className="home-deck" onClick={openChat}>
+      {/* desktop: pitch deck card, opens the chat on the deck request (email, a line, sent to us) */}
+      <button type="button" className="home-deck" onClick={() => chat.deck()}>
         <span className="home-deck-title">Pitch Deck</span>
         <span className="home-deck-sub">Ask for download</span>
       </button>
@@ -357,14 +360,17 @@ export default function Landing() {
       <video
         ref={videoRef}
         className="home-video"
-        src={REEL}
         muted
         loop
         playsInline
         preload="auto"
         aria-hidden="true"
         tabIndex={-1}
-      />
+      >
+        {/* desktop first: a browser that ignores media on <source> keeps today's file */}
+        <source src={REEL} type="video/mp4" media="(min-width: 1200px)" />
+        <source src={REEL_MOBILE} type="video/mp4" />
+      </video>
 
       <PlaybackBar playing={playing} progress={progress} time={time} onToggle={toggle} />
       <HomeReveal videoRef={videoRef} />

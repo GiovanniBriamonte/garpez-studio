@@ -323,13 +323,13 @@ button {
 .foot {
   position: relative;
   box-sizing: border-box;
-  /* one screen, never taller: the gaps above the rule and the wordmark give way first */
-  height: 100svh;
-  max-height: 100svh;
+  /* phones and tablets: at least one screen, taller when the text needs it (short phones, text
+     enlarged by the browser). Squeezed into exactly one screen, the wordmark ran over the address. */
+  min-height: 100svh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--header-h) + 8px) var(--margine) 20px;
+  padding: calc(var(--header-h) + 8px) var(--margine) calc(20px + env(safe-area-inset-bottom));
   background: var(--blu);
   color: var(--bianco);
 }
@@ -347,6 +347,7 @@ button {
   flex: none;
   flex-direction: column;
   gap: 40px;
+  margin-bottom: 32px;
 }
 
 /* "Got [a] project? 🐞 / Let's talk." */
@@ -427,8 +428,9 @@ button {
 .foot-cols {
   display: grid;
   flex: none;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 32px 24px;
+  margin-bottom: 40px;
 }
 .foot-col {
   display: flex;
@@ -441,6 +443,10 @@ button {
 .foot-col a {
   color: var(--bianco);
   text-decoration: none;
+}
+/* Studio: the address is one paragraph */
+.foot-addr {
+  margin: 0;
 }
 @media (hover: hover) {
   .foot-col a:hover,
@@ -456,10 +462,9 @@ button {
 }
 
 .foot-wordmark {
-  /* takes the spare space above it; shrinks before the links do if the screen is short */
+  /* sits at the bottom, always whole */
+  flex: none;
   margin-top: auto;
-  min-height: 0;
-  overflow: hidden;
   color: var(--bianco);
 }
 .foot-wordmark svg {
@@ -476,18 +481,30 @@ button {
   }
   .foot-top {
     gap: 20px;
+    margin-bottom: 24px;
   }
   .foot-line {
-    margin-bottom: 16px;
+    margin-bottom: 20px;
   }
   .foot-cols {
-    gap: 16px;
+    gap: 20px 24px;
+    margin-bottom: 28px;
   }
 }
 
 @media (min-width: 1200px) {
+  /* desktop: exactly one screen (Figma 182:12) */
   .foot {
+    height: 100svh;
+    max-height: 100svh;
+    min-height: 0;
     padding: 120px var(--margine) 0;
+  }
+  .foot-top {
+    margin-bottom: 0;
+  }
+  .foot-cols {
+    margin-bottom: 0;
   }
   .foot-dots {
     display: block;
@@ -572,6 +589,8 @@ button {
   }
   /* the wordmark sinks into the bottom edge: 258 of its 311 units show */
   .foot-wordmark {
+    flex: 0 1 auto;
+    min-height: 0;
     margin-top: auto;
     aspect-ratio: 1928 / 258;
     overflow: hidden;

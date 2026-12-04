@@ -5,6 +5,7 @@ import { mountTv } from '../src/tv-engine';
 import geo from '../src/tv-geometry.json';
 import type { VideoChannel } from './channels';
 import { clearTvOn, onReveal, peekTvChannel, peekTvOn, takeArrival } from '../src/transition/store';
+import { EMAIL, INSTAGRAM_URL, LINKEDIN_URL } from '../src/site/links';
 
 /* set to false to arrive on /tv without the zoom-out from the screen */
 const ARRIVE_ZOOM = true;
@@ -98,9 +99,9 @@ export default function Television({ videos, models }: { videos: VideoChannel[];
                   <p>Two Italians in Oslo, making things we wish existed. We turn ideas into brands, websites and digital experiences for startups and people building something new. We think, design, code, animate, experiment, and obsess over the little details. Small studio. Big curiosity.</p>
                 </div>
                 <div className="infoch-links">
-                  <a href="mailto:ciao@garpez.studio">Email</a>
-                  <a href="https://google.com" target="_blank" rel="noopener">Insta</a>
-                  <a href="https://www.linkedin.com/company/garpezstudio/" target="_blank" rel="noopener">LinkedIn</a>
+                  <a href={`mailto:${EMAIL}`}>Email</a>
+                  <a href={INSTAGRAM_URL} target="_blank" rel="noopener">Insta</a>
+                  <a href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>
                 </div>
               </div>
               <div className="crt" />
